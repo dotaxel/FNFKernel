@@ -91,6 +91,7 @@ class SparrowSprite extends Mesh implements IUpdatable {
 		animator.update();
 
 		final frame:SparrowFrame = cast animator.currentFrame;
+		trace(animator, frame, animator.currentFrame);
 
 		final fflipX = frame.xFlip != flipX;
 		final fflipY = frame.yFlip != flipY;

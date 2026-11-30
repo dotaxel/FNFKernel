@@ -42,17 +42,20 @@ class KAnimator {
 
     public function playAnimation(key:String, force:Bool = true)
     {
-        if (currentAnim != null && !force)
+        final next = animations.get(key);
+        if (next == null || next.frames.length == 0)
+        {
+            trace('missing or empty animation: $key');
+            return false;
+        }
+        if (!force && currentAnim == next)
             return false;
 
-        currentAnim = animations.get(key);
+        currentAnim = next;
         currentFrameIdx = 0;
-
         frameDur = 1 / currentAnim.framerate;
         tmr = 0;
-        
         animFinished = false;
-
         return true;
     }
 
@@ -69,14 +72,14 @@ class KAnimator {
         {
             tmr -= frameDur;
 
-            if (currentAnim.loop && isLastFrame())
-                currentFrameIdx = currentAnim.loopPoint ?? 0;
-            else
+            if (!isLastFrame())
                 currentFrameIdx++;
-        }
+            else if (currentAnim.loop)
+                currentFrameIdx = currentAnim.loopPoint ?? 0;
 
-        if (!currentAnim.loop && isLastFrame())
-            animFinished = true;
+            if (!currentAnim.loop && isLastFrame())
+                animFinished = true;
+        }
     }
 
     inline function isLastFrame()
