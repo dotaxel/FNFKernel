@@ -1,9 +1,18 @@
 import kernel.game.Stage;
+import kernel.game.Character;
 
 class PhillyStreets extends Stage
 {
     public function new(id)
     {
         super("phillyStreets");
+    }
+
+    override public function setup()
+    {
+        super.setup();
+
+        var pico = Character.registry.fetchByID("pico-playable");
+        pico.x += 700;
     }
 }
