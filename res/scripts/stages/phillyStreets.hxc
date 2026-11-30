@@ -1,0 +1,9 @@
+import kernel.game.Stage;
+
+class PhillyStreets extends Stage
+{
+    public function new(id)
+    {
+        super("phillyStreets");
+    }
+}

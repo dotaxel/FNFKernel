@@ -1,0 +1,9 @@
+import kernel.game.arrows.skin.NoteSkin;
+
+class FunkinNoteStyle extends NoteSkin
+{
+    public function new()
+    {
+        super("funkin");
+    }
+}

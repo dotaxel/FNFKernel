@@ -1,0 +1,31 @@
+-cp src
+
+-lib heaps
+-lib hlsdl
+# -lib hldx
+-lib hlopenal
+-lib hlbass
+
+-lib emitter
+-lib actuate
+
+-lib hscript
+-lib polymod
+-lib moonchart
+
+--macro addGlobalMetadata('', '@:build(kernel.system.macros.RedirectMacro.build())', true, true)
+--macro addGlobalMetadata('', '@:build(kernel.system.macros.ReferenceMacro.build())', true, true)
+
+-D windowSize=1280x720
+-D windowTitle=Kernel
+
+-D POLYMOD_DEBUG
+-D POLYMOD_SCRIPT_EXT=.hxs
+-D POLYMOD_SCRIPT_CLASS_EXT=.hxc
+-D hscriptPos
+
+-hl output/hashlink/fnf-kernel.hl
+
+--cmd hl output/hashlink/fnf-kernel.hl
+
+-main Main

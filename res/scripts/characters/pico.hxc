@@ -1,0 +1,8 @@
+import kernel.game.Character;
+
+class Pico extends Character
+{
+    public function new() {
+        super("pico");
+    }    
+}

@@ -1,0 +1,39 @@
+-cp src
+
+-lib heaps
+-lib hldx
+-lib hlopenal
+-lib hlbass
+
+-lib emitter
+-lib actuate
+
+-lib hscript
+-lib polymod
+-lib moonchart
+
+--macro addGlobalMetadata('', '@:build(kernel.system.macros.RedirectMacro.build())', true, true)
+--macro addGlobalMetadata('', '@:build(kernel.system.macros.ReferenceMacro.build())', true, true)
+
+-D windowSize=1280x720
+-D windowTitle=Kernel
+
+-D POLYMOD_DEBUG
+-D POLYMOD_SCRIPT_EXT=.hxs
+-D POLYMOD_SCRIPT_CLASS_EXT=.hxc
+-D hscriptPos
+
+-D hlgen.makefile=vs2019
+-D hl-window
+
+-hl output/c/codegen/main.c
+
+--cmd buildc.bat
+
+# --cmd \"C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe\" output/c/codegen/main.sln /p:Configuration=Release /p:Platform=x64
+# --cmd editbin.exe /subsystem:windows output/c/codegen/x64/Release/Kernel.exe
+
+# --cmd gcc -O3 -o Kernel.exe output/c/codegen/main.c -I output/c/codegen -I "%HASHLINK%/include" -L "%HASHLINK%" -lhl
+# --cmd haxelib run hlc-compiler --srcDir output/c/codegen --copyRuntimeFiles -O3 -o Kernel.exe --exFile C:/Windows/System32/dbghelp.dll -mwindows
+
+-main Main

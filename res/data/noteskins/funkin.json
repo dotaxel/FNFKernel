@@ -1,0 +1,116 @@
+{
+    "id": "funkin",
+    "assetName": "notes",
+
+    "keyCount": 4,
+
+    "scaleX": 0.7,
+    "scaleY": 0.7,
+
+    "animations": [
+        {
+            "type": "strum.static.0",
+            "animation": "arrowLEFT"
+        },
+        {
+            "type": "strum.static.1",
+            "animation": "arrowDOWN"
+        },
+        {
+            "type": "strum.static.2",
+            "animation": "arrowUP"
+        },
+        {
+            "type": "strum.static.3",
+            "animation": "arrowRIGHT"
+        },
+        {
+            "type": "strum.pressed.0",
+            "animation": "left press"
+        },
+        {
+            "type": "strum.pressed.1",
+            "animation": "down press"
+        },
+        {
+            "type": "strum.pressed.2",
+            "animation": "up press"
+        },
+        {
+            "type": "strum.pressed.3",
+            "animation": "right press"
+        },
+        {
+            "type": "strum.confirm.0",
+            "animation": "left confirm",
+            "offsetX": -26,
+            "offsetY": -26
+        },
+        {
+            "type": "strum.confirm.1",
+            "animation": "down confirm",
+            "offsetX": -26,
+            "offsetY": -26
+        },
+        {
+            "type": "strum.confirm.2",
+            "animation": "up confirm",
+            "offsetX": -26,
+            "offsetY": -26
+        },
+        {
+            "type": "strum.confirm.3",
+            "animation": "right confirm",
+            "offsetX": -26,
+            "offsetY": -26
+        },
+        {
+            "type": "note.0",
+            "animation": "purple"
+        },
+        {
+            "type": "note.1",
+            "animation": "blue"
+        },
+        {
+            "type": "note.2",
+            "animation": "green"
+        },
+        {
+            "type": "note.3",
+            "animation": "red"
+        },
+        {
+            "type": "hold.body.0",
+            "animation": "purple hold piece"
+        },
+        {
+            "type": "hold.body.1",
+            "animation": "blue hold piece"
+        },
+        {
+            "type": "hold.body.2",
+            "animation": "green hold piece"
+        },
+        {
+            "type": "hold.body.3",
+            "animation": "red hold piece"
+        },
+        {
+            "type": "hold.end.0",
+            "animation": "pruple end hold"
+        },
+        {
+            "type": "hold.end.1",
+            "animation": "blue hold end"
+        },
+        {
+            "type": "hold.end.2",
+            "animation": "green hold end"
+        },
+        {
+            "type": "hold.end.3",
+            "animation": "red hold end"
+        }
+    ]
+}
