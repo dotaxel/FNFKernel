@@ -172,9 +172,9 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 			move = move.add(forward);
 		if (Key.isDown(Key.DOWN))
 			move = move.sub(forward);
-		if (Key.isDown(Key.RIGHT))
-			move = move.add(right);
 		if (Key.isDown(Key.LEFT))
+			move = move.add(right);
+		if (Key.isDown(Key.RIGHT))
 			move = move.sub(right);
 		if (Key.isDown(Key.SPACE))
 			move = move.add(cam.up);
