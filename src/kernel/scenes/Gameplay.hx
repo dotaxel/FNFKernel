@@ -156,6 +156,38 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 	}
 
 	public function update(dt:Float) {
+		var cam = gameCamera;
+
+		var forward = cam.target.sub(cam.pos);
+		forward.y = 0;
+		if (forward.lengthSq() > 0)
+			forward.normalize();
+
+		var right = forward.cross(cam.up);
+		if (right.lengthSq() > 0)
+			right.normalize();
+
+		var move = new Vector();
+		if (Key.isDown(Key.UP))
+			move = move.add(forward);
+		if (Key.isDown(Key.DOWN))
+			move = move.sub(forward);
+		if (Key.isDown(Key.RIGHT))
+			move = move.add(right);
+		if (Key.isDown(Key.LEFT))
+			move = move.sub(right);
+		if (Key.isDown(Key.SPACE))
+			move = move.add(cam.up);
+		if (Key.isDown(Key.SHIFT))
+			move = move.sub(cam.up);
+
+		if (move.lengthSq() > 0) {
+			move.normalize();
+			move.scale(1000 * dt);
+
+			cam.pos = cam.pos.add(move);
+			cam.target = cam.target.add(move);
+		}
 	}
 
 	override function render(engine:Engine) {
