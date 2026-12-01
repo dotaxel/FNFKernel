@@ -9,11 +9,17 @@
 -lib emitter
 -lib actuate
 
--lib hscript
+# -lib hscript
 -lib polymod
+-lib heaps-animate
 
 --macro addGlobalMetadata('', '@:build(kernel.system.macros.RedirectMacro.build())', true, true)
 --macro addGlobalMetadata('', '@:build(kernel.system.macros.ReferenceMacro.build())', true, true)
+
+--macro include('kernel.system.graphics')
+--macro include('kernel.impl')
+
+--dce no
 
 -D windowSize=1280x720
 -D windowTitle=Kernel

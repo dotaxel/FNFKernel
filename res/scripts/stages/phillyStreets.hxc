@@ -1,18 +1,17 @@
 import kernel.game.Stage;
 import kernel.game.Character;
+import kernel.system.graphics.K3Sprite;
+import kernel.system.graphics.K3SparrowSprite;
+import kernel.impl.KSparrow;
+import kernel.Assets;
+import h3d.mat.Texture;
+import h2d.BlendMode;
+// import h3d.mat.BlendMode;
 
 class PhillyStreets extends Stage
 {
     public function new(id)
     {
         super("phillyStreets");
-    }
-
-    override public function setup()
-    {
-        super.setup();
-
-        var pico = Character.registry.fetchByID("pico-playable");
-        pico.x += 700;
     }
 }

@@ -1,5 +1,10 @@
 package kernel.scenes;
 
+import h3d.Vector;
+import h3d.Matrix;
+import hxd.Key;
+import hxd.Event;
+import kernel.system.graphics.K3Sprite;
 import h3d.scene.Graphics;
 import kernel.game.Character;
 import kernel.game.Stage;
@@ -62,9 +67,10 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 			gameContainer = new Object(this);
 			hudContainer = new Object(this);
 
-			gameCamera.pos.set(Main.HWIDTH, Main.HHEIGHT, KMath.matchOrthoZ(gameCamera.fovY) + 500);
+			gameCamera.pos.set(Main.HWIDTH, Main.HHEIGHT, KMath.matchOrthoZ(gameCamera.fovY));
 			gameCamera.target.set(Main.HWIDTH, Main.HHEIGHT, 0);
 			gameCamera.up.set(0, -1, 0);
+			gameCamera.zFar = 10000000;
 
 			hudCamera.pos.set(Main.HWIDTH, Main.HHEIGHT, KMath.matchOrthoZ(hudCamera.fovY));
 			hudCamera.target.set(Main.HWIDTH, Main.HHEIGHT, 0);
@@ -147,9 +153,50 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 			stage.setup();
 		}
 		Updater.register(this);
+
+		Window.getInstance().addEventTarget(onEvent);
+	}
+
+	var xVel = 0;
+	var yVel = 0;
+
+	public function onEvent(e:Event) {
+		switch (e.kind) {
+			case EKeyDown:
+				xVel = e.keyCode == Key.LEFT ? -1 : (e.keyCode == Key.RIGHT ? 1 : 0);
+				yVel = e.keyCode == Key.UP ? -1 : (e.keyCode == Key.DOWN ? 1 : 0);
+			case EKeyUp:
+				xVel = (e.keyCode == Key.LEFT || e.keyCode == Key.RIGHT) ? 0 : xVel;
+				yVel = (e.keyCode == Key.UP || e.keyCode == Key.DOWN) ? 0 : xVel;
+            case _:
+		}
 	}
 
 	public function update(dt:Float) {
+		var cam = gameCamera;
+
+		var forward = cam.target.sub(cam.pos);
+		forward.y = 0;
+		if (forward.lengthSq() > 0) forward.normalize();
+
+		var right = forward.cross(cam.up);
+		if (right.lengthSq() > 0) right.normalize();
+
+		var move = new Vector();
+		if (Key.isDown(Key.W)) move = move.add(forward);
+		if (Key.isDown(Key.S)) move = move.sub(forward);
+		if (Key.isDown(Key.D)) move = move.add(right);
+		if (Key.isDown(Key.A)) move = move.sub(right);
+		if (Key.isDown(Key.SPACE)) move = move.add(cam.up); // Up (-Y)
+		if (Key.isDown(Key.SHIFT)) move = move.sub(cam.up); // Down (+Y)
+
+		if (move.lengthSq() > 0) {
+			move.normalize();
+			move.scale(1000 * dt);
+
+			cam.pos = cam.pos.add(move);
+			cam.target = cam.target.add(move);
+		}
 	}
 
 	override function render(engine:Engine) {

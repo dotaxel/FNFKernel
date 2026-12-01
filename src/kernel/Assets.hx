@@ -8,6 +8,7 @@ import hxd.res.Any;
 
 using StringTools;
 
+@:keep
 @:publicFields
 class Assets
 {

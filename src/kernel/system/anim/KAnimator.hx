@@ -20,8 +20,8 @@ class KAnimator {
 
     public var currentAnim:AnimationSet;
 
-    @:redirect(currentAnim.frames[currentFrameIdx])
-    public var currentFrame:Tile;
+    @:redirect(currentAnim?.frames[currentFrameIdx] ?? null)
+    public var currentFrame:Null<Tile>;
 
     public var currentFrameIdx(default, null):Int = 0;
     public var animFinished:Bool = false;

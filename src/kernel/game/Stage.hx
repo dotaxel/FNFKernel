@@ -1,5 +1,7 @@
 package kernel.game;
 
+import kernel.system.interfaces.IKSprite;
+import h3d.scene.RenderContext;
 import kernel.scenes.Gameplay;
 import kernel.system.Updater;
 import kernel.system.IUpdatable;
@@ -10,33 +12,72 @@ import haxe.Json;
 import kernel.system.fmt.StageFmt;
 
 // This is like the main scene
+
 @:registryClassName("StageRegistry")
-class Stage extends Object implements IRegistryGen<StageFmt> implements IUpdatable
-{
-    public var id:String;
-    public var data:StageFmt;
+class Stage extends Object implements IRegistryGen<StageFmt> implements IUpdatable {
+	public var id:String;
+	public var data:StageFmt;
 
-    public function new(id:String) {
-        super(null);
+	var _parallaxProps:Array<ParallaxProp>;
 
-        this.id = id;
-        data = cast Json.parse(Assets.pData('stages/$id.json').toText());
-    }
+	public function new(id:String) {
+		super(null);
 
-    public function addProp(o)
-        addChild(o);
+		this.id = id;
+		data = cast Json.parse(Assets.pData('stages/$id.json').toText());
 
-    public function addCharacter(c:Character)
-        addChild(c);
+		_parallaxProps = [];
+	}
 
-    public function setup()
-    {
-        Updater.register(this);
-    }
+	override function sync(ctx:RenderContext) {
+		var cam = ctx.camera;
 
-    public function update(dt)
-    {
-    }
+        var dx = cam.target.x - Main.HWIDTH;
+        var dy = cam.target.y - Main.HHEIGHT;
 
-    public function dispose() {}
+        for (e in _parallaxProps)
+        {
+            e.wrap.x = dx * (1 - e.spr.kParallax.x);
+            e.wrap.y = dy * (1 - e.spr.kParallax.y);
+        }
+
+		super.sync(ctx);
+	}
+
+	override function addChild(o:Object) {
+		super.addChild(o);
+
+		if (Std.isOfType(o, IKSprite)) {
+			var wrap = new Object(this);
+			wrap.addChild(o);
+			_parallaxProps.push({wrap: wrap, spr: cast o});
+		}
+	}
+
+	override function removeChild(o:Object) {
+		super.removeChild(o);
+
+		for (e in _parallaxProps)
+			if (e.spr == cast o) {
+				o.remove();
+				e.wrap.remove();
+				_parallaxProps.remove(e);
+				return;
+			}
+	}
+
+	public function addProp(o)
+		addChild(o);
+
+	public function addCharacter(c:Character)
+		addChild(c);
+
+	public function setup()
+		Updater.register(this);
+
+	public function update(dt) {}
+
+	public function dispose() {}
 }
+
+private typedef ParallaxProp = {wrap:Object, spr:IKSprite};

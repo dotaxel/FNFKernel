@@ -1,7 +1,8 @@
 package kernel.game;
 
+import h3d.Vector;
 import kernel.impl.KSparrow;
-import kernel.impl.sparrow.SparrowSprite;
+import kernel.system.graphics.K3SparrowSprite;
 import h3d.scene.Mesh;
 import kernel.system.Updater;
 import kernel.system.IUpdatable;
@@ -14,12 +15,14 @@ import haxe.ds.StringMap;
 
 // TODO: allow altlases and sheets, make BaseCharacter
 @:registryClassName("CharacterRegistry")
-class Character extends SparrowSprite implements IRegistryGen<CharacterFmt>
+class Character extends K3SparrowSprite implements IRegistryGen<CharacterFmt>
 {
 	static var CHARACTER_ANIMATIONS:Array<String> = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'];
 
 	public var id:String;
 	public var data:CharacterFmt;
+
+	public var characterOrigin:Vector;
 
 	var idleQueue:Bool = false;
 	var missed:Bool = false;
@@ -32,8 +35,6 @@ class Character extends SparrowSprite implements IRegistryGen<CharacterFmt>
 
 		super(new KSparrow(Assets.pImages('${data.image}.png'), Assets.pImages('${data.image}.xml')));
 
-		scaleX = scaleY = data.scale;
-
 		for (anim in data.animations) {
 			addAnimation(anim.anim, anim.name, anim.fps, anim.loop);
 			offsetTable.set(anim.anim, anim.offsets);
@@ -41,7 +42,10 @@ class Character extends SparrowSprite implements IRegistryGen<CharacterFmt>
 
 		flipX = data.flip_x;
 
-		animationScale.set(data.scale, data.scale);
+		kScale.set(data.scale, data.scale);
+
+		final idleFrame = animator.animations.get("idle").frames[0];
+		characterOrigin = new Vector(idleFrame.width * kScale.x, idleFrame.height * kScale.y);
 
 		dance();
 	}
@@ -75,8 +79,8 @@ class Character extends SparrowSprite implements IRegistryGen<CharacterFmt>
 			return false;
 
 		final o = offsetTable.get(name);
-		animationOffset.x = o != null ? o[0] : 0;
-		animationOffset.y = o != null ? o[1] : 0;
+		kOffset.x = o != null ? o[0] : 0;
+		kOffset.y = o != null ? o[1] : 0;
 		return true;
 	}
 

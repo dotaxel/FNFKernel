@@ -1,5 +1,8 @@
-package kernel.impl.sparrow;
+package kernel.system.graphics;
 
+import kernel.system.interfaces.IKSprite;
+import kernel.system.graphics.shaders.K3SpriteShader;
+import kernel.impl.KSparrow;
 import h3d.prim.UV;
 import kernel.impl.KSparrow.SparrowFrame;
 import h3d.Matrix;
@@ -17,21 +20,22 @@ import h3d.prim.Quads;
 import h3d.scene.Mesh;
 
 @:access(h2d.Tile)
-class SparrowSprite extends Mesh implements IUpdatable {
+class K3SparrowSprite extends Mesh implements IUpdatable implements IKSprite {
 	var sparrow:KSparrow;
 
 	var quads:Quads;
 	var animator:KAnimator;
 
-	var animationOffset:Vector;
-	var animationScale:Vector;
+	public var kOffset:Vector;
+	public var kScale:Vector;
+	public var kParallax:Vector;
 
-    var flipX:Bool = false;
-    var flipY:Bool = false;
+    public var kPivot:Vector;
 
-    var pivot:Vector = new Vector(0.5, 0.5);
+    public var flipX:Bool = false;
+    public var flipY:Bool = false;
 
-	var shader:SparrowShader;
+	public var shader:K3SpriteShader;
 
 	public function new(sparrow:KSparrow) {
 		this.sparrow = sparrow;
@@ -41,7 +45,7 @@ class SparrowSprite extends Mesh implements IUpdatable {
 		quads = new Quads([new Point(0, 0), new Point(1, 0), new Point(0, 1), new Point(1, 1)], [new UV(0, 0), new UV(1, 0), new UV(0, 1), new UV(1, 1)]);
 		quads.addNormals();
 
-		shader = new SparrowShader();
+		shader = new K3SpriteShader();
 		shader.texture = sparrow.tex;
 
 		material = Material.create(sparrow.tex);
@@ -50,11 +54,16 @@ class SparrowSprite extends Mesh implements IUpdatable {
         material.mainPass.depthWrite = false;
         material.mainPass.depthTest = LessEqual;
         material.mainPass.culling = None;
+        material.mainPass.enableLights = false;
+        material.castShadows = false;
+        material.receiveShadows = false;
 
 		super(quads, material);
 
-		animationOffset = new Vector();
-		animationScale = new Vector(1, 1);
+		kOffset = new Vector();
+		kScale = new Vector(1, 1);
+        kPivot = new Vector(0.5, 0.5);
+        kParallax = new Vector(1, 1);
 
 		Updater.register(this);
 	}
@@ -90,19 +99,21 @@ class SparrowSprite extends Mesh implements IUpdatable {
 	public function update(dt:Float) {
 		animator.update();
 
+		if (animator.currentFrame == null)
+			return;
+		
 		final frame:SparrowFrame = cast animator.currentFrame;
-		trace(animator, frame, animator.currentFrame);
 
 		final fflipX = frame.xFlip != flipX;
 		final fflipY = frame.yFlip != flipY;
 
 		shader.frame = new Vector4(frame.u, frame.v, frame.u2, frame.v2);
 
-		final px = pivot.x * frame.sourceSize.x;
-		final py = pivot.y * frame.sourceSize.y;
+		final px = kPivot.x * frame.sourceSize.x;
+		final py = kPivot.y * frame.sourceSize.y;
 
-		final sx = animationScale.x * (fflipX ? -1 : 1);
-		final sy = animationScale.y * (fflipY ? -1 : 1);
+		final sx = kScale.x * (fflipX ? -1 : 1);
+		final sy = kScale.y * (fflipY ? -1 : 1);
 
 		tr.identity();
 		tr.scale(frame.width, frame.height);
@@ -110,23 +121,8 @@ class SparrowSprite extends Mesh implements IUpdatable {
 		tr.translate(-px, -py);
 		tr.scale(sx, sy);
 		tr.translate(px, py);
-		tr.translate(-animationOffset.x, animationOffset.y);
+		tr.translate(-kOffset.x, kOffset.y);
 
 		defaultTransform = tr;
-	}
-}
-
-class SparrowShader extends Shader {
-	static var SRC = {
-		@param var texture:Sampler2D;
-		@param var frame:Vec4;
-		var calculatedUV:Vec2;
-		var pixelColor:Vec4;
-		function fragment() {
-			var uv1:Vec2 = frame.xy;
-			var uv2:Vec2 = frame.zw;
-
-			pixelColor = texture.get(mix(uv1, uv2, calculatedUV));
-		}
 	}
 }
