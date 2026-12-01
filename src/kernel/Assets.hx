@@ -12,7 +12,7 @@ using StringTools;
 @:publicFields
 class Assets
 {
-    static function resolve(path:String)
+    static function reoslveRes(path:String)
     {
         if (exists(path))
             return Res.load(path);
@@ -23,24 +23,30 @@ class Assets
     {
         return Res.loader.fs.exists(path);
     }
-
+    // PATH CALLS //
     static function pImages(path:String)
     {
-        return resolve('images/$path');
+        return 'images/$path';
     }
 
-    static function pSongs(path:String)
+    // RESOURCE CALLS //
+    static function rImages(path:String)
     {
-        return resolve('songs/$path');
+        return reoslveRes(pImages(path));
     }
 
-    static function pData(path:String)
+    static function rSongs(path:String)
     {
-        return resolve('data/$path');
+        return reoslveRes('songs/$path');
+    }
+
+    static function rData(path:String)
+    {
+        return reoslveRes('data/$path');
     }
 
     static function loadFont(name:String):Font
     {
-        return new BitmapFont(resolve('fonts/$name.fnt').entry).toFont();
+        return new BitmapFont(reoslveRes('fonts/$name.fnt').entry).toFont();
     }
 }

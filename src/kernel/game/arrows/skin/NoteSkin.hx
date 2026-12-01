@@ -15,26 +15,26 @@ class NoteSkin implements IRegistryGen<NoteSkinFmt>
 
     public var frames:KSparrow;
 
-    public var noteFrames:Array<SparrowFrame>;
-    public var holdBody:Array<SparrowFrame>;
-    public var holdEnd:Array<SparrowFrame>;
+    public var noteFrames:Array<KSparrowFrame>;
+    public var holdBody:Array<KSparrowFrame>;
+    public var holdEnd:Array<KSparrowFrame>;
 
-    public var strumStatic:Array<Array<SparrowFrame>>;
-    public var strumPressed:Array<Array<SparrowFrame>>;
-    public var strumConfirm:Array<Array<SparrowFrame>>;
+    public var strumStatic:Array<Array<KSparrowFrame>>;
+    public var strumPressed:Array<Array<KSparrowFrame>>;
+    public var strumConfirm:Array<Array<KSparrowFrame>>;
 
-    var animations:StringMap<Array<SparrowFrame>>;
+    var animations:StringMap<Array<KSparrowFrame>>;
 
     public function new(id:String) {
         this.id = id;
-        data = cast Json.parse(Assets.pData('noteskins/$id.json').toText());
+        data = cast Json.parse(Assets.rData('noteskins/$id.json').toText());
     }
 
     public function setup()
     {
-        frames = new KSparrow(Assets.pImages('noteskins/$id/${data.assetName}.png'), Assets.pImages('noteskins/$id/${data.assetName}.xml'));
+        frames = new KSparrow(Assets.rImages('noteskins/$id/${data.assetName}.png'), Assets.rImages('noteskins/$id/${data.assetName}.xml'));
 
-        animations = new StringMap<Array<SparrowFrame>>();
+        animations = new StringMap<Array<KSparrowFrame>>();
         for (animation in data.animations)
         {
             final found = frames.getByPrefix(animation.animation);
@@ -63,10 +63,10 @@ class NoteSkin implements IRegistryGen<NoteSkinFmt>
         }
     }
 
-    public inline function getFrames(type:String):Array<SparrowFrame>
+    public inline function getFrames(type:String):Array<KSparrowFrame>
         return animations.get(type);
 
-    function resolve(type:String):Array<SparrowFrame>
+    function resolve(type:String):Array<KSparrowFrame>
     {
         final f = animations.get(type);
         if (f == null)

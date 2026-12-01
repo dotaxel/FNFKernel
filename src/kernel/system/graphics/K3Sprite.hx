@@ -1,91 +1,152 @@
 package kernel.system.graphics;
 
-import kernel.system.interfaces.IKSprite;
-import kernel.system.graphics.shaders.K3SpriteShader;
-import h3d.mat.Texture;
-import kernel.impl.KSparrow;
-import h3d.prim.UV;
-import kernel.impl.KSparrow.SparrowFrame;
+import h2d.BlendMode;
 import h3d.Matrix;
-import h3d.prim.Plane2D;
 import h3d.Vector;
 import h3d.Vector4;
-import hxsl.Shader;
-import kernel.system.Updater;
-import kernel.system.IUpdatable;
-import h3d.scene.RenderContext;
-import kernel.system.anim.KAnimator;
 import h3d.col.Point;
 import h3d.mat.Material;
+import h3d.mat.Texture;
 import h3d.prim.Quads;
+import h3d.prim.UV;
 import h3d.scene.Mesh;
+import kernel.impl.KSparrow;
+import kernel.system.IUpdatable;
+import kernel.system.Updater;
+import kernel.system.anim.KFrame;
+import kernel.system.anim.KAnimator;
+import kernel.system.graphics.shaders.K3SpriteShader;
+import kernel.system.interfaces.IKSprite;
 
-@:access(h2d.Tile)
-class K3Sprite extends Mesh implements IUpdatable implements IKSprite {
-	var texture:Texture;
-	var quads:Quads;
+@:access(kernel.system.anim.KFrame)
+class K3Sprite extends Mesh implements IUpdatable {
+	public var kOffset:Vector = new Vector();
+	public var kScale:Vector = new Vector(1, 1);
+	public var kPivot:Vector = new Vector(0.5, 0.5);
+	public var kParallax:Vector = new Vector(1, 1);
 
-	public var kOffset:Vector;
-	public var kScale:Vector;
-	public var kParallax:Vector;
+	public var flipX:Bool = false;
+	public var flipY:Bool = false;
 
-    public var kPivot:Vector;
+	public var shader(default, null):K3SpriteShader;
+	public var animator(default, null):KAnimator;
 
-    public var flipX:Bool = false;
-    public var flipY:Bool = false;
-
-	public var shader:K3SpriteShader;
-
-	public function new(texture:Texture) {
-		this.texture = texture;
-
-		quads = new Quads([new Point(0, 0), new Point(1, 0), new Point(0, 1), new Point(1, 1)], [new UV(0, 0), new UV(1, 0), new UV(0, 1), new UV(1, 1)]);
-		quads.addNormals();
-
-		shader = new K3SpriteShader();
-		shader.texture = texture;
-		shader.frame = new Vector4(0, 0, 1, 1);
-
-		material = Material.create(texture);
-		material.mainPass.addShader(shader);
-        material.blendMode = Alpha;
-        material.mainPass.depthWrite = false;
-        material.mainPass.depthTest = LessEqual;
-        material.mainPass.culling = None;
-        material.mainPass.enableLights = false;
-		material.castShadows = false;
-        material.receiveShadows = false;
-
-		super(quads, material);
-
-		kOffset = new Vector();
-		kScale = new Vector(1, 1);
-        kPivot = new Vector(0.5, 0.5);
-        kParallax = new Vector(1, 1);
-
-		Updater.register(this);
-	}
-
+	var sparrow:Null<KSparrow> = null;
+	var frame:Null<KFrame> = null;
 	var tr = new Matrix();
 
-	override function draw(ctx:RenderContext) {
-		super.draw(ctx);
+	public function new(?texture:Texture) {
+		final quads = new Quads([
+			new Point(0, 0),
+			new Point(1, 0),
+			new Point(0, 1),
+			new Point(1, 1)
+		], [
+			new UV(0, 0),
+			new UV(1, 0),
+			new UV(0, 1),
+			new UV(1, 1)
+		]);
+		quads.addNormals();
+
+		final sh = new K3SpriteShader();
+		final mat = Material.create(texture ?? Texture.fromColor(0xFFFFFF, 1.));
+		mat.mainPass.addShader(sh);
+		mat.blendMode = BlendMode.Alpha;
+		mat.mainPass.depthWrite = false;
+		mat.mainPass.depthTest = LessEqual;
+		mat.mainPass.culling = None;
+		mat.mainPass.enableLights = false;
+		mat.castShadows = false;
+		mat.receiveShadows = false;
+
+		super(quads, mat);
+
+		shader = sh;
+		animator = new KAnimator();
+
+		Updater.register(this);
+
+		if (texture != null)
+			loadTexture(texture);
 	}
 
-	override function emit(ctx:RenderContext) {
-		super.emit(ctx);
+	public function loadTexture(tex:Texture) {
+		sparrow = null;
+		setTexture(tex);
+
+		animator.clear();
+		animator.register("default", {
+			frames: [new KFrame(tex, 0, 0, tex.width, tex.height)],
+			framerate: 1,
+			loop: true
+		});
+		animator.play("default");
+	}
+
+	public function loadSparrow(s:KSparrow) {
+		sparrow = s;
+		setTexture(s.tex);
+
+		animator.clear();
+		frame = null;
+	}
+
+	public function addAnimation(name:String, prefix:String, framerate:Int = 24, loop:Bool = true, flipX:Bool = false, flipY:Bool = false):Bool {
+		if (sparrow == null)
+			throw "sprite doesnt have an sparrow";
+
+		final src = sparrow.getByPrefix(prefix);
+		if (src.length == 0) {
+			trace('unknown anim prefix: $prefix');
+			return false;
+		}
+
+		animator.register(name, {
+			frames: [for (f in src) KFrame.fromSparrow(f)],
+			framerate: framerate,
+			loop: loop,
+			flipX: flipX,
+			flipY: flipY
+		});
+		return true;
+	}
+
+	public function play(name:String, force:Bool = false):Bool
+		return animator.play(name, force);
+
+	public var finished(get, never):Bool;
+
+	function get_finished()
+		return animator.finished;
+
+	function setTexture(tex:Texture) {
+		material.texture = tex;
+		shader.texture = tex;
 	}
 
 	public function update(dt:Float) {
-		final px = kPivot.x * texture.width;
-		final py = kPivot.y * texture.height;
+		animator.update(dt * Main.TIME_SCALE);
+		frame = animator.currentFrame;
+		if (frame == null)
+			return;
 
-		final sx = kScale.x * (flipX ? -1 : 1);
-		final sy = kScale.y * (flipY ? -1 : 1);
+		final animFlipX = animator.currentAnim.flipX ?? false;
+		final animFlipY = animator.currentAnim.flipY ?? false;
+		final fflipX = (frame.xFlip != animFlipX) != flipX;
+		final fflipY = (frame.yFlip != animFlipY) != flipY;
+
+		shader.frame = new Vector4(frame.u, frame.v, frame.u2, frame.v2);
+
+		final px = kPivot.x * frame.sourceWidth;
+		final py = kPivot.y * frame.sourceHeight;
+
+		final sx = kScale.x * (fflipX ? -1 : 1);
+		final sy = kScale.y * (fflipY ? -1 : 1);
 
 		tr.identity();
-		tr.scale(texture.width, texture.height);
-		// tr.translate(frame.dx, frame.dy);
+		tr.scale(frame.width, frame.height);
+		tr.translate(frame.dx, frame.dy);
 		tr.translate(-px, -py);
 		tr.scale(sx, sy);
 		tr.translate(px, py);

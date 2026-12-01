@@ -1,5 +1,6 @@
 package kernel.game;
 
+import kernel.system.graphics.K3Sprite;
 import kernel.system.interfaces.IKSprite;
 import h3d.scene.RenderContext;
 import kernel.scenes.Gameplay;
@@ -24,7 +25,7 @@ class Stage extends Object implements IRegistryGen<StageFmt> implements IUpdatab
 		super(null);
 
 		this.id = id;
-		data = cast Json.parse(Assets.pData('stages/$id.json').toText());
+		data = cast Json.parse(Assets.rData('stages/$id.json').toText());
 
 		_parallaxProps = [];
 	}
@@ -47,7 +48,7 @@ class Stage extends Object implements IRegistryGen<StageFmt> implements IUpdatab
 	override function addChild(o:Object) {
 		super.addChild(o);
 
-		if (Std.isOfType(o, IKSprite)) {
+		if (Std.isOfType(o, K3Sprite)) {
 			var wrap = new Object(this);
 			wrap.addChild(o);
 			_parallaxProps.push({wrap: wrap, spr: cast o});

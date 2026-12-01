@@ -1,3 +1,4 @@
+import kernel.scenes.AnimateTest;
 import kernel.Assets;
 import hxd.res.BitmapFont;
 import hxd.fmt.bfnt.FontParser;
@@ -126,8 +127,10 @@ class Main extends hxd.App {
         NoteSkin.registry.loadEntries();
 
         gameplay = new Gameplay("2hot");
-        // gameplay.scaleMode = Fixed(1280, 720, 1, Center, Center);
 		setScene(gameplay);
+
+        // final test = new AnimateTest();
+        // setScene(test);
 
         mustReload = true;
     }

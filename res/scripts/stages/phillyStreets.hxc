@@ -1,17 +1,138 @@
 import kernel.game.Stage;
 import kernel.game.Character;
 import kernel.system.graphics.K3Sprite;
-import kernel.system.graphics.K3SparrowSprite;
 import kernel.impl.KSparrow;
 import kernel.Assets;
 import h3d.mat.Texture;
 import h2d.BlendMode;
-// import h3d.mat.BlendMode;
 
 class PhillyStreets extends Stage
 {
+    var skybox:Array<K3Sprite> = [];
+    var skyboxW = 0;
+
     public function new(id)
     {
         super("phillyStreets");
+    }
+
+    var nzv = -1;
+    function nz()
+        return nzv += 0.01;
+
+    override function setup()
+    {
+        final t = Assets.rImages("stages/phillyStreets/philly-skybox.png").toTexture();
+        skyboxW = t.width * .65;
+
+        var sz = nz();
+
+        for (i in 0...3)
+        {
+            var s = new K3Sprite();
+            s.loadTexture(t);
+            s.setPosition(-800, -375, sz);
+            s.kParallax.set(0.1, 0.1);
+            s.kScale.set(0.65, 0.65);
+            addProp(s);
+
+            skybox.push(s);
+        }
+
+        var skyline = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-skyline.png").toTexture());
+        skyline.setPosition(-545, -273, nz());
+        skyline.kParallax.set(.2,.2);
+        addProp(skyline);
+
+        var foregroundCity = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-foreground-city.png").toTexture());
+        foregroundCity.setPosition(625, 94, nz());
+        foregroundCity.kParallax.set(.3,.3);
+        addProp(foregroundCity);
+
+        var construction = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-construction.png").toTexture());
+        construction.setPosition(1800, 364, nz());
+        construction.kParallax.set(0.7, 1);
+        addProp(construction);
+
+        var highwayLights = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-highway-lights.png").toTexture());
+        highwayLights.setPosition(284, 305, nz());
+        addProp(highwayLights);
+
+        var highwayLightmap = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-highway-lightmap.png").toTexture());
+        highwayLightmap.setPosition(284, 305, nz());
+        highwayLightmap.material.blendMode = BlendMode.Add;
+		highwayLightmap.material.color.a = 0.6;
+        addProp(highwayLightmap);
+
+        var highway = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-highway.png").toTexture());
+        highway.setPosition(139, 209, nz());
+        addProp(highway);
+
+        var smog = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-smog.png").toTexture());
+        smog.setPosition(-6, 245, nz());
+        smog.kParallax.set(0.8, 1);
+        addProp(smog);
+
+        // for (i in 0...2)
+        // {
+        //     var car:BGSprite = new BGSprite('phillyStreets/phillyCars', 1200, 818, 0.9, 1, ['car1', 'car2', 'car3', 'car4'], false);
+        //     add(car);
+        //     switch(i)
+        //     {
+        //         case 0: phillyCars = car;
+        //         case 1: phillyCars2 = car;
+        //     }
+        //     darkenable.push(car);
+        // }
+        // phillyCars2.flipX = true;
+
+        var traffic = new K3Sprite();
+        traffic.loadSparrow(KSparrow.fromPath("stages/phillyStreets/philly-traffic"));
+        traffic.addAnimation("redtogreen", "redtogreen");
+        traffic.addAnimation("greentored", "greentored");
+        traffic.play("greentored");
+        traffic.setPosition(1840, 608, nz());
+        traffic.kParallax.set(0.9, 1);
+        addProp(traffic);
+
+        var trafficLightmap = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-traffic-lightmap.png").toTexture());
+        trafficLightmap.setPosition(1840, 608, nz());
+        trafficLightmap.kParallax.set(0.9, 1);
+        trafficLightmap.material.blendMode = BlendMode.Add;
+		trafficLightmap.material.color.a = 0.6;
+        addProp(trafficLightmap);
+
+        var foreground = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-foreground.png").toTexture());
+        foreground.setPosition(88, 317, nz());
+        addProp(foreground);
+
+        var spraycanPile = new K3Sprite(Assets.rImages("stages/phillyStreets/spraycans.png").toTexture());
+        spraycanPile.setPosition(920, 1045, -1);
+        addProp(spraycanPile);
+
+        final darnell = Character.registry.fetchByID("darnell");
+        darnell.x = 620 + 0;
+        darnell.y = 445 + 200;
+
+        final pico = Character.registry.fetchByID("pico-playable");
+        pico.x = 1930 + 0;
+        pico.y = 450 + 300;
+
+        super.setup();
+    }
+
+    var addX = 0;
+    override function update(dt)
+    {
+        super.update(dt);
+
+        addX -= 22 * dt;
+        if (addX < -skyboxW)
+            addX = 0;
+
+        for (i => s in skybox)
+        {
+            s.x = (skyboxW * (-.5 + i)) + -800 + addX;
+        }
     }
 }

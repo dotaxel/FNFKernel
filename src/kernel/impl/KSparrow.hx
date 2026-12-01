@@ -10,7 +10,7 @@ import haxe.ds.ArraySort;
 
 using StringTools;
 
-class SparrowFrame extends Tile
+class KSparrowFrame extends Tile
 {
     public var name:String;
 
@@ -35,19 +35,19 @@ class KSparrow
 
     public var tex:Texture;
 
-    public var animationTable:StringMap<SparrowFrame>;
-    public var animationArray:Array<SparrowFrame>;
+    public var animationTable:StringMap<KSparrowFrame>;
+    public var animationArray:Array<KSparrowFrame>;
 
-    var prefixCache:StringMap<Array<SparrowFrame>>;
+    var prefixCache:StringMap<Array<KSparrowFrame>>;
 
     public function new(textureRes:Any, xmlRes:Any)
     {
         tex = textureRes.toTexture();
         final data = new Access(Xml.parse(xmlRes.toText()).firstElement());
 
-        animationTable = new StringMap<SparrowFrame>();
+        animationTable = new StringMap<KSparrowFrame>();
         animationArray = [];
-        prefixCache = new StringMap<Array<SparrowFrame>>();
+        prefixCache = new StringMap<Array<KSparrowFrame>>();
 
         if (emptyTex == null)
             emptyTex = Texture.fromColor(0x000000, 0.);
@@ -83,7 +83,7 @@ class KSparrow
 
             if (rectW == 0 || rectH == 0)
             {
-                var frame = new SparrowFrame(emptyTex, 0, 0, 1, 1, offset.x, offset.y);
+                var frame = new KSparrowFrame(emptyTex, 0, 0, 1, 1, offset.x, offset.y);
                 frame.sourceSize = sourceSize;
                 frame.name = name;
                 frame.offset = offset;
@@ -93,8 +93,8 @@ class KSparrow
             }
 
             var frame = rotated
-                ? new SparrowFrame(tex, rectX, rectY, rectW, rectH)
-                : new SparrowFrame(tex, rectX, rectY, rectW, rectH, offset.x, offset.y);
+                ? new KSparrowFrame(tex, rectX, rectY, rectW, rectH)
+                : new KSparrowFrame(tex, rectX, rectY, rectW, rectH, offset.x, offset.y);
 
             frame.name = name;
             frame.offset = offset;
@@ -113,19 +113,19 @@ class KSparrow
     public function getByName(id:String)
         return animationTable.get(id);
 
-    public function appendFrame(frame:SparrowFrame)
+    public function appendFrame(frame:KSparrowFrame)
     {
         animationTable.set(frame.name, frame);
         animationArray.push(frame);
     }
 
-    public function getByPrefix(prefix:String):Array<SparrowFrame>
+    public function getByPrefix(prefix:String):Array<KSparrowFrame>
     {
         var cached = prefixCache.get(prefix);
         if (cached != null)
             return cached;
 
-        var found:Array<SparrowFrame> = [];
+        var found:Array<KSparrowFrame> = [];
         for (frame in animationArray)
         {
             if (frame.name != null && frame.name.startsWith(prefix))
@@ -150,5 +150,10 @@ class KSparrow
     {
         final num:Null<Int> = Std.parseInt(name.substring(prefixLength, name.length - suffixLength));
         return if (num == null) 0 else (num > 0) ? num : -num;
+    }
+
+    public static function fromPath(path:String)
+    {
+        return new KSparrow(Assets.rImages(path + ".png"), Assets.rImages(path + ".xml"));
     }
 }

@@ -1,87 +1,88 @@
 package kernel.system.anim;
 
-import hxd.Timer;
-import h3d.mat.Texture;
 import haxe.ds.StringMap;
-import h2d.Tile;
 
-typedef AnimationSet = {
-    frames:Array<Tile>,
-    framerate: Int,
-    loop: Bool,
-    flipX: Bool,
-    flipY: Bool,
-    ?loopPoint:Null<Int>
+typedef KAnimationSet = {
+	frames:Array<KFrame>,
+	framerate:Float,
+	loop:Bool,
+	?flipX:Bool,
+	?flipY:Bool,
+	?loopPoint:Int
 };
 
 class KAnimator {
-    public var texture:Texture;
-    public var animations:StringMap<AnimationSet>;
+	var animations:StringMap<KAnimationSet> = new StringMap();
 
-    public var currentAnim:AnimationSet;
+    @:redirect(currentAnim == null ? null : currentAnim.frames[currentFrameIdx])
+    public var currentFrame:Null<KFrame>;
 
-    @:redirect(currentAnim?.frames[currentFrameIdx] ?? null)
-    public var currentFrame:Null<Tile>;
+	public var currentAnim(default, null):Null<KAnimationSet> = null;
+	public var currentAnimFrame(default, null):Null<String> = null;
+	public var currentFrameIdx(default, null):Int = 0;
 
-    public var currentFrameIdx(default, null):Int = 0;
-    public var animFinished:Bool = false;
+	public var finished(default, null):Bool = false;
 
-    var tmr = .0;
-    var frameDur = 0.;
+	var tmr:Float = .0;
+	var frameDur:Float = .0;
 
-    public function new(texture)
-    {
-        this.texture = texture;
-        this.animations = new StringMap();
-    }
+	public function new() {}
 
-    public function registerAnimation(key:String, set:AnimationSet)
-    {
-        animations.set(key, set);
-    }
+	public function register(name:String, set:KAnimationSet) {
+		if (set.frames == null || set.frames.length == 0)
+			throw 'animation "$name" has no frames';
+		animations.set(name, set);
+	}
 
-    public function playAnimation(key:String, force:Bool = true)
-    {
-        final next = animations.get(key);
-        if (next == null || next.frames.length == 0)
-        {
-            trace('missing or empty animation: $key');
-            return false;
-        }
-        if (!force && currentAnim == next)
-            return false;
+	public function has(name:String):Bool
+		return animations.exists(name);
 
-        currentAnim = next;
-        currentFrameIdx = 0;
-        frameDur = 1 / currentAnim.framerate;
-        tmr = 0;
-        animFinished = false;
-        return true;
-    }
+	public function clear() {
+		animations = new StringMap();
+		currentAnim = null;
+		currentAnimFrame = null;
+		currentFrameIdx = 0;
+		finished = false;
+		tmr = 0;
+	}
 
-    public function update()
-    {
-        if (animFinished || currentAnim == null)
-            return;
+	public function play(name:String, force:Bool = false):Bool {
+		final next = animations.get(name);
+		if (next == null) {
+			trace('missing animation: $name');
+			return false;
+		}
+		if (!force && next == currentAnim)
+			return false;
 
-        final dt = Timer.dt;
+		currentAnim = next;
+		currentAnimFrame = name;
+		currentFrameIdx = 0;
+		finished = false;
+		tmr = 0;
+		frameDur = 1 / currentAnim.framerate;
+		return true;
+	}
 
-        tmr += dt * Main.TIME_SCALE;
+	public function get(name:String):Null<KAnimationSet>
+		return animations.get(name);
 
-        while (tmr >= frameDur && !animFinished)
-        {
-            tmr -= frameDur;
+	public function update(dt:Float) {
+		if (currentAnim == null || finished || dt <= 0)
+			return;
 
-            if (!isLastFrame())
+		tmr += dt;
+
+		while (tmr >= frameDur && !finished) {
+			tmr -= frameDur;
+            final last = currentAnim.frames.length - 1;
+
+            if (currentFrameIdx < last)
                 currentFrameIdx++;
             else if (currentAnim.loop)
-                currentFrameIdx = currentAnim.loopPoint ?? 0;
-
-            if (!currentAnim.loop && isLastFrame())
-                animFinished = true;
-        }
-    }
-
-    inline function isLastFrame()
-        return currentFrameIdx >= currentAnim.frames.length - 1;
+                currentFrameIdx = hxd.Math.iclamp(currentAnim.loopPoint ?? 0, 0, last);
+            else
+                finished = true;
+		}
+	}
 }

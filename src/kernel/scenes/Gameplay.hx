@@ -57,7 +57,7 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 
 		currentSong = song;
 
-		chart = cast Json.parse(Assets.pSongs('$currentSong/chart.json').toText());
+		chart = cast Json.parse(Assets.rSongs('$currentSong/chart.json').toText());
 
 		// cameras
 		{
@@ -86,19 +86,19 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 
 			vocalTracks = [];
 
-			inst = Util.buildAudioStream(Assets.pSongs('$currentSong/Inst.ogg'));
+			inst = Util.buildAudioStream(Assets.rSongs('$currentSong/Inst.ogg'));
 			audio.uploadChannel(inst);
 
 			// TODO: resolve playerVocal or sum
 			switch (chart.vocals) {
 				case SINGLE:
-					final track = Util.buildAudioStream(Assets.pSongs('$currentSong/Voices.ogg'));
+					final track = Util.buildAudioStream(Assets.rSongs('$currentSong/Voices.ogg'));
 					audio.uploadChannel(track);
 					vocalTracks.push(track);
 				case SPLIT_BY_ROLE | SPLIT_BY_SINGER:
 					final list = chart.vocals == SPLIT_BY_ROLE ? ["Opponent", "Player", "Extra"] : chart.characters;
 					for (option in list) {
-						final asset = Assets.pSongs('$currentSong/Voices-$option.ogg');
+						final asset = Assets.rSongs('$currentSong/Voices-$option.ogg');
 						if (asset != null) {
 							final track = Util.buildAudioStream(asset);
 							audio.uploadChannel(track);
@@ -153,50 +153,9 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 			stage.setup();
 		}
 		Updater.register(this);
-
-		Window.getInstance().addEventTarget(onEvent);
-	}
-
-	var xVel = 0;
-	var yVel = 0;
-
-	public function onEvent(e:Event) {
-		switch (e.kind) {
-			case EKeyDown:
-				xVel = e.keyCode == Key.LEFT ? -1 : (e.keyCode == Key.RIGHT ? 1 : 0);
-				yVel = e.keyCode == Key.UP ? -1 : (e.keyCode == Key.DOWN ? 1 : 0);
-			case EKeyUp:
-				xVel = (e.keyCode == Key.LEFT || e.keyCode == Key.RIGHT) ? 0 : xVel;
-				yVel = (e.keyCode == Key.UP || e.keyCode == Key.DOWN) ? 0 : xVel;
-            case _:
-		}
 	}
 
 	public function update(dt:Float) {
-		var cam = gameCamera;
-
-		var forward = cam.target.sub(cam.pos);
-		forward.y = 0;
-		if (forward.lengthSq() > 0) forward.normalize();
-
-		var right = forward.cross(cam.up);
-		if (right.lengthSq() > 0) right.normalize();
-
-		var move = new Vector();
-		if (Key.isDown(Key.W)) move = move.add(forward);
-		if (Key.isDown(Key.S)) move = move.sub(forward);
-		if (Key.isDown(Key.D)) move = move.add(right);
-		if (Key.isDown(Key.A)) move = move.sub(right);
-		if (Key.isDown(Key.SPACE)) move = move.add(cam.up); // Up (-Y)
-		if (Key.isDown(Key.SHIFT)) move = move.sub(cam.up); // Down (+Y)
-
-		if (move.lengthSq() > 0) {
-			move.normalize();
-			move.scale(1000 * dt);
-
-			cam.pos = cam.pos.add(move);
-			cam.target = cam.target.add(move);
-		}
 	}
 
 	override function render(engine:Engine) {
