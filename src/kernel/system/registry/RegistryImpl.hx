@@ -8,6 +8,8 @@ import kernel.system.registry.IRegistryEntry;
  * heavly based on vslice one
  * BUT we require a script ALWAYS, fuck unscripted entries
  * 
+ * FUCK YOU AXEL FROM MONTHS AGO
+ * TOODO: UNSCRIPTED ENTRIES
  * 
  * IDEA FOR VERSIONING: we could have like a json or xml with the versions
  * it gets parsed by a macro and conveted to an array of data
