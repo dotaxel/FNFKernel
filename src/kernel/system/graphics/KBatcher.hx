@@ -17,6 +17,7 @@ import hxd.FloatBuffer;
 import hxd.IndexBuffer;
 
 // TODO: make this start with a smallest capacity
+
 @:access(h2d.Tile)
 class KBatcher extends Object {
 	// x y z, nx ny nz, u v, r g b a
@@ -28,11 +29,18 @@ class KBatcher extends Object {
 	var buffer:FloatBuffer;
 	var vertCount:Int = 0;
 	var quadCount:Int = 0;
-	var capacity:Int = 65536;
+	var capacity:Int = 8192;
 	var insideBatch:Bool = false;
 
 	var prim:KBatcherPrim;
 	var mesh:Mesh;
+
+	var minX = 0.;
+	var minY = 0.;
+	var minZ = 0.;
+	var maxX = 0.;
+	var maxY = 0.;
+	var maxZ = 0.;
 
 	public function new(tex:Texture, ?parent:Object) {
 		super(parent);
@@ -40,7 +48,7 @@ class KBatcher extends Object {
 		buffer = new FloatBuffer();
 		buffer.grow(capacity * FLOATS_PER_QUAD);
 
-		prim = new KBatcherPrim();
+		prim = new KBatcherPrim(capacity);
 
 		var mat = h3d.mat.Material.create(tex);
 		mat.mainPass.addShader(new VertexColorAlpha());
@@ -49,8 +57,12 @@ class KBatcher extends Object {
 		mat.mainPass.depthWrite = false;
 		mat.mainPass.depthTest = Always;
 		mat.blendMode = Alpha;
-
 		mat.mainPass.enableLights = false;
+
+		// THIS FIXED THE MASSIVE MEMORY LEAK ON HLDX
+		// WHY? NO FUCKING CLUE
+		mat.receiveShadows = false;
+		mat.castShadows = false;
 
 		mesh = new Mesh(prim, mat, this);
 	}
@@ -61,6 +73,9 @@ class KBatcher extends Object {
 		insideBatch = true;
 		vertCount = 0;
 		quadCount = 0;
+
+		minX = minY = minZ = Math.POSITIVE_INFINITY;
+		maxX = maxY = maxZ = Math.NEGATIVE_INFINITY;
 	}
 
 	public function uploadQuad(pos:Vector, scale:Vector, color:Vector4, s:Tile) {
@@ -101,11 +116,25 @@ class KBatcher extends Object {
 			throw "not in batch";
 		insideBatch = false;
 
+		prim.setBounds(minX, minY, minZ, maxX, maxY, maxZ);
 		prim.upload(buffer, vertCount, quadCount);
 	}
 
 	inline function pushVert(x:Float, y:Float, z:Float, u:Float, v:Float, c:Vector4) {
 		var i = vertCount * FLOATS_PER_VERT;
+
+		if (x < minX)
+			minX = x;
+		if (x > maxX)
+			maxX = x;
+		if (y < minY)
+			minY = y;
+		if (y > maxY)
+			maxY = y;
+		if (z < minZ)
+			minZ = z;
+		if (z > maxZ)
+			maxZ = z;
 
 		// position
 		buffer[i] = x;
@@ -140,7 +169,6 @@ class KBatcher extends Object {
 
 @:access(h3d.Engine)
 private class KBatcherPrim extends Primitive {
-	static var BOUNDS:Bounds;
 	static final FORMAT:BufferFormat = BufferFormat.make([
 		{
 			name: "position",
@@ -163,51 +191,40 @@ private class KBatcherPrim extends Primitive {
 	var gpuVerts:Buffer;
 	var gpuIdx:Indexes;
 	var trisCount:Int = 0;
-	var lastIdxQuads:Int = -1;
+	var maxQuads:Int;
+	var bounds:Bounds;
 
-	public function new() {}
+	public function new(maxQuads:Int) {
+		this.maxQuads = maxQuads;
+
+		gpuVerts = new Buffer(maxQuads * 4, FORMAT, [Dynamic]);
+		bounds = new Bounds();
+
+		var idx = new IndexBuffer();
+		for (q in 0...maxQuads) {
+			var o = q * 4;
+			idx.push(o);
+			idx.push(o + 1);
+			idx.push(o + 2);
+			idx.push(o + 2);
+			idx.push(o + 1);
+			idx.push(o + 3);
+		}
+		gpuIdx = Indexes.alloc(idx);
+	}
 
 	public function upload(cpu:FloatBuffer, verts:Int, quads:Int) {
-		trisCount = quads * TRIS_PER_QUAD;
-
-		if (verts == 0) {
-			trisCount = 0;
-			return;
-		}
-
-		if (gpuVerts != null && !gpuVerts.isDisposed() && gpuVerts.vertices >= verts) {
+		trisCount = quads * 2;
+		if (verts > 0)
 			gpuVerts.uploadFloats(cpu, 0, verts);
-		} else {
-			if (gpuVerts != null && !gpuVerts.isDisposed())
-				gpuVerts.dispose();
-			gpuVerts = Buffer.ofSubFloats(cpu, verts, FORMAT, [Dynamic]);
-		}
-
-		if (lastIdxQuads != quads) {
-			if (gpuIdx != null)
-				gpuIdx.dispose();
-			var idx = new IndexBuffer();
-			idx.grow(quads * 6);
-			for (q in 0...quads) {
-				var o = q * 4;
-				idx.push(o);
-				idx.push(o + 1);
-				idx.push(o + 2);
-				idx.push(o + 2);
-				idx.push(o + 1);
-				idx.push(o + 3);
-			}
-			gpuIdx = Indexes.alloc(idx);
-			lastIdxQuads = quads;
-		}
 	}
 
 	override function alloc(engine:Engine) {}
 
 	override function render(engine:Engine) {
-		if (gpuVerts == null || gpuIdx == null || trisCount == 0)
+		if (trisCount == 0)
 			return;
-		engine.renderIndexed(gpuVerts, gpuIdx);
+		engine.renderIndexed(gpuVerts, gpuIdx, 0, trisCount);
 	}
 
 	override function dispose() {
@@ -222,17 +239,17 @@ private class KBatcherPrim extends Primitive {
 		super.dispose();
 	}
 
+	public function setBounds(minx, miny, minz, maxx, maxy, maxz) {
+		bounds.xMin = minx;
+		bounds.yMin = miny;
+		bounds.zMin = minz;
+		bounds.xMax = maxx;
+		bounds.yMax = maxy;
+		bounds.zMax = maxz;
+	}
+
 	override function getBounds():Bounds {
-		if (BOUNDS == null) {
-			BOUNDS = new Bounds();
-			BOUNDS.xMin = -1e9;
-			BOUNDS.xMax = 1e9;
-			BOUNDS.yMin = -1e9;
-			BOUNDS.yMax = 1e9;
-			BOUNDS.zMin = -1e9;
-			BOUNDS.zMax = 1e9;
-		}
-		return BOUNDS;
+		return bounds;
 	}
 
 	static inline var TRIS_PER_QUAD = 2;
