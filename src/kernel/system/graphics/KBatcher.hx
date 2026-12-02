@@ -17,7 +17,6 @@ import hxd.FloatBuffer;
 import hxd.IndexBuffer;
 
 // TODO: make this start with a smallest capacity
-
 @:access(h2d.Tile)
 class KBatcher extends Object {
 	// x y z, nx ny nz, u v, r g b a

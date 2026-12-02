@@ -18,6 +18,7 @@ import kernel.system.anim.KAnimator;
 import kernel.system.graphics.shaders.K3SpriteShader;
 import kernel.system.interfaces.IKSprite;
 
+// TODO: make a proper getBounds
 @:access(kernel.system.anim.KFrame)
 class K3Sprite extends Mesh implements IUpdatable {
 	public var kOffset:Vector = new Vector();

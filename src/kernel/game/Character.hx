@@ -1,5 +1,6 @@
 package kernel.game;
 
+import h3d.col.Bounds;
 import h3d.Vector;
 import kernel.impl.KSparrow;
 import kernel.system.graphics.K3Sprite;
@@ -16,6 +17,8 @@ class Character extends K3Sprite implements IRegistryGen<CharacterFmt> {
 	public var id:String;
 	public var data:CharacterFmt;
 	public var characterOrigin:Vector;
+
+	public var idleBounds:Bounds;
 
 	var idleQueue:Bool = false;
 	var missed:Bool = false;
@@ -86,6 +89,11 @@ class Character extends K3Sprite implements IRegistryGen<CharacterFmt> {
 		idleQueue = false;
 		missed = false;
 		tmr = 0;
+
+		if (idleBounds == null)
+		{
+			idleBounds = getBounds();
+		}
 	}
 
 	public function playDirection(dir:Int) {

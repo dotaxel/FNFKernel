@@ -1,5 +1,7 @@
 package kernel.scenes;
 
+import motion.easing.IEasing;
+import kernel.game.events.SongEventTimeline;
 import h3d.Vector;
 import h3d.Matrix;
 import hxd.Key;
@@ -9,6 +11,7 @@ import h3d.scene.Graphics;
 import kernel.game.Character;
 import kernel.game.Stage;
 import kernel.system.util.KMath;
+import hxd.Math as HMath;
 import h3d.Engine;
 import h3d.Camera;
 import haxe.ds.StringMap;
@@ -30,11 +33,28 @@ import h3d.scene.CameraController;
 class Gameplay extends h3d.scene.Scene implements IUpdatable {
 	public static var instance:Gameplay;
 
-	public var currentSong:String;
+	static final basePos = new Vector();
+	static final baseTarget = new Vector();
 
+	public var currentSong:String;
 	public var chart:ChartFmt;
 
 	public var audio:Playback;
+	public var gameCamera:Camera;
+	public var gameContainer:Object;
+	public var hudCamera:Camera;
+	public var hudContainer:Object;
+
+	public var cameraPosition:Vector;
+
+	public var focusCharacter:Character;
+	public var focusPoint:Vector = new Vector();
+	public var focusEasing:IEasing;
+	public var focusDuration:Float;
+
+	var focus:Bool = false;
+	var focusElapsed:Float = 0;
+
 	public var inst:Channel;
 	public var vocalTracks:Array<Channel>;
 
@@ -44,11 +64,7 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 	public var characters:StringMap<Character>;
 	public var strumLines:Array<StrumLine>;
 
-	public var gameCamera:Camera;
-	public var gameContainer:Object;
-
-	public var hudCamera:Camera;
-	public var hudContainer:Object;
+	public var eventTimeline:SongEventTimeline;
 
 	public function new(song:String) {
 		super();
@@ -76,6 +92,8 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 			hudCamera.target.set(Main.HWIDTH, Main.HHEIGHT, 0);
 			hudCamera.up.set(0, -1, 0);
 
+			cameraPosition = new Vector();
+
 			gameContainer.visible = hudContainer.visible = false;
 		}
 
@@ -96,9 +114,9 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 					audio.uploadChannel(track);
 					vocalTracks.push(track);
 				case SPLIT_BY_ROLE | SPLIT_BY_SINGER:
-					final list = chart.vocals == SPLIT_BY_ROLE ? ["Opponent", "Player", "Extra"] : chart.characters;
+					final list = chart.vocals == SPLIT_BY_ROLE ? ["opponent", "player", "extra"] : chart.characters;
 					for (option in list) {
-						final asset = Assets.rSongs('$currentSong/Voices-$option.ogg');
+						final asset = Assets.rSongs('$currentSong/Voices-$option.ogg', true);
 						if (asset != null) {
 							final track = Util.buildAudioStream(asset);
 							audio.uploadChannel(track);
@@ -151,42 +169,79 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 			}
 
 			stage.setup();
+
+			eventTimeline = new SongEventTimeline();
+			eventTimeline.build(chart.events);
 		}
 		Updater.register(this);
 	}
 
+	public function focusCamera(character, x, y, z, easing, dur)
+	{
+		focusCharacter = character;
+		focusPoint.set(x,y,z);
+		focusEasing = easing;
+		focusDuration = dur;
+
+		focus = true;
+		focusElapsed = 0;
+	}
+
+	public function defocus()
+	{
+		focus = false;
+	}
+
 	public function update(dt:Float) {
-		var cam = gameCamera;
+		eventTimeline.update(audio.currentDecStep);
 
-		var forward = cam.target.sub(cam.pos);
-		forward.y = 0;
-		if (forward.lengthSq() > 0)
-			forward.normalize();
+		// focus point
+		if (focus)
+		{
+			var desiredX = focusPoint.x;
+			var desiredY = focusPoint.y;
+			var desiredZ = focusPoint.z;
+		
+			if (focusCharacter != null) {
+				// final idleBounds = focusCharacter.idleBounds;
 
-		var right = forward.cross(cam.up);
-		if (right.lengthSq() > 0)
-			right.normalize();
+				// desiredX += focusCharacter.x + (idleBounds.xMax - idleBounds.xMin) * .5;
+				// desiredY += focusCharacter.y + (idleBounds.yMax - idleBounds.yMin) * .5;
+				final or = focusCharacter.characterOrigin;
 
-		var move = new Vector();
-		if (Key.isDown(Key.UP))
-			move = move.add(forward);
-		if (Key.isDown(Key.DOWN))
-			move = move.sub(forward);
-		if (Key.isDown(Key.LEFT))
-			move = move.add(right);
-		if (Key.isDown(Key.RIGHT))
-			move = move.sub(right);
-		if (Key.isDown(Key.SPACE))
-			move = move.add(cam.up);
-		if (Key.isDown(Key.SHIFT))
-			move = move.sub(cam.up);
+				desiredX += focusCharacter.x + or.x * .5;
+				desiredY += focusCharacter.y + or.y * .5;
+			}
+		
+			final k = focusEasing.calculate(focusElapsed);
 
-		if (move.lengthSq() > 0) {
-			move.normalize();
-			move.scale(1000 * dt);
+			cameraPosition.set(
+				HMath.lerpTime(cameraPosition.x, desiredX, k, dt),
+				HMath.lerpTime(cameraPosition.y, desiredY, k, dt),
+				HMath.lerpTime(cameraPosition.z, desiredZ, k, dt)
+			);
+			focusElapsed = Math.min(1, focusElapsed + dt);
+		}
+		// sync cameraPosition
+		{
+			basePos.set();
+			baseTarget.set();
 
-			cam.pos = cam.pos.add(move);
-			cam.target = cam.target.add(move);
+			basePos.z = KMath.matchOrthoZ(gameCamera.fovY);
+
+			var forward = baseTarget.sub(basePos);
+			forward.y = 0;
+			if (forward.lengthSq() > 0)
+				forward.normalize();
+
+			var right = forward.cross(gameCamera.up);
+			if (right.lengthSq() > 0)
+				right.normalize();
+
+			final offset:Vector = (right * cameraPosition.x) + (gameCamera.up * cameraPosition.y) + (forward * cameraPosition.z);
+
+			gameCamera.pos = basePos - offset;
+			gameCamera.target = baseTarget - offset;
 		}
 	}
 

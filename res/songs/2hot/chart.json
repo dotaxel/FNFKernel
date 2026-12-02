@@ -4,6 +4,19 @@
         "pico-playable",
         "gf"
     ],
+    "events": [
+        {
+            "event": "FocusCamera",
+            "step": 24,
+            "params": [
+                "darnell",
+                0,
+                0,
+                "expoOut",
+                8
+            ]
+        }
+    ],
     "strumlines": [
         {
             "notes": [

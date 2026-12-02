@@ -12,10 +12,19 @@ using StringTools;
 @:publicFields
 class Assets
 {
-    static function reoslveRes(path:String)
+    static function resolveRes(path:String, ?fileCaseUnsensitive:Null<Bool>)
     {
-        if (exists(path))
+        if (fileCaseUnsensitive == true)
+        {
+            final dir = Path.directory(path);
+            final file = Path.withoutDirectory(path);
+
+            for (entry in Res.loader.fs.dir(dir))
+                if (entry.name.toLowerCase() == file.toLowerCase())
+                    return Res.load(entry.path);
+        } else if (exists(path))
             return Res.load(path);
+
         return null;
     }
 
@@ -23,6 +32,7 @@ class Assets
     {
         return Res.loader.fs.exists(path);
     }
+
     // PATH CALLS //
     static function pImages(path:String)
     {
@@ -30,23 +40,23 @@ class Assets
     }
 
     // RESOURCE CALLS //
-    static function rImages(path:String)
+    static function rImages(path:String, ?fcu:Bool)
     {
-        return reoslveRes(pImages(path));
+        return resolveRes(pImages(path), fcu);
     }
 
-    static function rSongs(path:String)
+    static function rSongs(path:String, ?fcu:Bool)
     {
-        return reoslveRes('songs/$path');
+        return resolveRes('songs/$path', fcu);
     }
 
-    static function rData(path:String)
+    static function rData(path:String, ?fcu:Bool)
     {
-        return reoslveRes('data/$path');
+        return resolveRes('data/$path', fcu);
     }
 
     static function loadFont(name:String):Font
     {
-        return new BitmapFont(reoslveRes('fonts/$name.fnt').entry).toFont();
+        return new BitmapFont(resolveRes('fonts/$name.fnt').entry).toFont();
     }
 }

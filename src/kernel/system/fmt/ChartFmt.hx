@@ -1,13 +1,15 @@
 package kernel.system.fmt;
 
 typedef ChartFmt = {
-    characters:Array<String>,
-    strumlines: Array<KStrumLine>,
-    stage:String,
     displayName:String,
     bpm:Float,
     speed:Float,
-    vocals:KVocals
+    vocals:KVocals,
+    stage:String,
+
+    characters:Array<String>,
+    strumlines: Array<KStrumLine>,
+    events:Array<KChartEvent>
 }
 
 enum abstract KVocals(String) to String
@@ -25,6 +27,11 @@ enum abstract KStrumLineRole(String) to String
     public var EXTRA:KStrumLineRole = "extra";    
 }
 
+typedef KChartEvent = {
+    event: String,
+    step: Float,
+    params: Array<Dynamic>
+}
 typedef KStrumLine = {
     singers:Array<String>,
     role: KStrumLineRole,

@@ -1,5 +1,6 @@
 package kernel;
 
+import motion.easing.*;
 import kernel.game.arrows.Note;
 import kernel.system.audio.IClockSource;
 import hxd.res.Resource;
@@ -18,6 +19,52 @@ class Util
             current: channel,
             buffer: bytes
         };
+    }
+
+    inline public static function easeFromString(s:String):IEasing
+    {
+        return switch (s.toLowerCase())
+        {
+            case "backin": Back.easeIn;
+            case "backout": Back.easeOut;
+            case "backinout": Back.easeInOut;
+
+            case "bouncein": Bounce.easeIn;
+            case "bounceout": Bounce.easeOut;
+            case "bounceinout": Bounce.easeInOut;
+
+            case "cubicin": Cubic.easeIn;
+            case "cubicout": Cubic.easeOut;
+            case "cubicinout": Cubic.easeInOut;
+
+            case "elasticin": Elastic.easeIn;
+            case "elasticout": Elastic.easeOut;
+            case "elasticinout": Elastic.easeInOut;
+
+            case "expoin": Expo.easeIn;
+            case "expoout": Expo.easeOut;
+            case "expoinout": Expo.easeInOut;
+
+            case "linear", "linearnone", "none": Linear.easeNone;
+
+            case "quadin": Quad.easeIn;
+            case "quadout": Quad.easeOut;
+            case "quadinout": Quad.easeInOut;
+
+            case "quartin": Quart.easeIn;
+            case "quartout": Quart.easeOut;
+            case "quartinout": Quart.easeInOut;
+
+            case "quintin": Quint.easeIn;
+            case "quintout": Quint.easeOut;
+            case "quintinout": Quint.easeInOut;
+
+            case "sinein": Sine.easeIn;
+            case "sineout": Sine.easeOut;
+            case "sineinout": Sine.easeInOut;
+
+            default: Linear.easeNone;
+        }
     }
 
     inline public static function calcNoteYPos(n:Note, clock:IClockSource, scrollSpeed:Float = 1)

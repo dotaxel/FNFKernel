@@ -61,6 +61,9 @@ class KAnimator {
 		finished = false;
 		tmr = 0;
 		frameDur = 1 / currentAnim.framerate;
+
+		update(0);
+		
 		return true;
 	}
 
