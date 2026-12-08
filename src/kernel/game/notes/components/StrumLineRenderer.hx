@@ -157,10 +157,12 @@ class StrumLineRenderer extends Object {
 			var sample0 = modSamples[i - 1];
 			var sample1 = modSamples[i];
 
-			var v0 = new Vector(sample0.x, sample0.y, sample0.z);
-			var v1 = new Vector(sample1.x, sample1.y, sample1.z);
+			var v0 = new Vector(sample0.x, sample0.y);
+			var v1 = new Vector(sample1.x, sample1.y);
 			var norm = (v1 - v0).normalized();
 			norm.scale(halfWidth);
+
+			v1.z = sample1.z;
 
 			var left = new Vector(-norm.y, norm.x) + v1;
 			var right = new Vector(norm.y, -norm.x) + v1;

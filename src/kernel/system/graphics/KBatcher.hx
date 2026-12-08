@@ -90,10 +90,10 @@ class KBatcher extends Object {
 		var x1 = x0 + s.width * scale.x;
 		var y1 = y0 + s.height * scale.y;
 
-		pushVertColorVec(x0, y0, 0, s.u, s.v, color);
-		pushVertColorVec(x1, y0, 0, s.u2, s.v, color);
-		pushVertColorVec(x0, y1, 0, s.u, s.v2, color);
-		pushVertColorVec(x1, y1, 0, s.u2, s.v2, color);
+		pushVertColorVec(x0, y0, pos.z, s.u, s.v, color);
+		pushVertColorVec(x1, y0, pos.z, s.u2, s.v, color);
+		pushVertColorVec(x0, y1, pos.z, s.u, s.v2, color);
+		pushVertColorVec(x1, y1, pos.z, s.u2, s.v2, color);
 		quadCount++;
 	}
 

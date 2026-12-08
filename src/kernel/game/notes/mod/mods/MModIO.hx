@@ -31,6 +31,9 @@ typedef MModInput = {
 	// Song data
 	sSpeed:Float,
 
+	// Some more helpful data
+	dTotalColumns:Int,
+
 	// Default/base column position
 	baseX:Float,
 	baseY:Float

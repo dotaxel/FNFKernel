@@ -110,7 +110,7 @@ class ModProcessor {
 			for (segment in 0...1 + segmentCount + 2)
 			{
 			      final interpTime = time + (grain * (segment - 1));
-				final smp = getSampleCommon(Util.calcNoteXPos(column, sl.data.spacing), 0, interpTime, column, player, len,
+				final smp = getSampleCommon(Util.calcNoteXPos(column, sl.data.spacing), 0, interpTime, column, sl.bStrum.length, player, len,
 				Util.calcNoteYPos(interpTime, Gameplay.instance.audio));
 
 				samples.push(smp);
@@ -145,11 +145,11 @@ class ModProcessor {
 				sm = sl.bStrum[column];
 			}
 
-			return getSampleCommon(Util.calcNoteXPos(column, sl.data.spacing) + Constants.NOTE_WIDTH * .5,  Constants.NOTE_WIDTH * .5, time, column, player, len,
+			return getSampleCommon(Util.calcNoteXPos(column, sl.data.spacing) + Constants.NOTE_WIDTH * .5,  Constants.NOTE_WIDTH * .5, time, column, sl.bStrum.length, player, len,
 				prop.isStrum() ? 0 : Util.calcNoteYPos(time, Gameplay.instance.audio));
 		}
 
-		inline private function getSampleCommon(baseX, baseY, time, column, player, length, yDist) {
+		inline private function getSampleCommon(baseX, baseY, time, column, totalColumns, player, length, yDist) {
 			// Setup input
 			_modInput.baseX = baseX;
 			_modInput.baseY = baseY;
@@ -166,6 +166,7 @@ class ModProcessor {
 			_modInput.mBar = Gameplay.instance.audio.currentDecBar;
 
 			_modInput.sSpeed = 1;
+			_modInput.dTotalColumns = totalColumns;
 
 			var modOutput:MModOutput = {
 				x: _modInput.baseX,
@@ -223,6 +224,7 @@ class ModProcessor {
 		mBeat: 0,
 		mBar: 0,
 		sSpeed: 0,
+		dTotalColumns: 0,
 		baseX: 0,
 		baseY: 0
 	};
@@ -262,6 +264,7 @@ class ModProcessor {
 			mBeat: 0,
 			mBar: 0,
 			sSpeed: 1,
+			dTotalColumns: 0,
 			baseX: 0,
 			baseY: 0
 		};
