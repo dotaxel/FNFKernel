@@ -5,7 +5,6 @@ import kernel.system.interfaces.IKSprite;
 import h3d.scene.RenderContext;
 import kernel.scenes.Gameplay;
 import kernel.system.Updater;
-import kernel.system.IUpdatable;
 import kernel.system.registry.IRegistryGen;
 import h3d.scene.Object;
 import hxd.Window;
@@ -15,7 +14,7 @@ import kernel.system.fmt.StageFmt;
 // This is like the main scene
 
 @:registryClassName("StageRegistry")
-class Stage extends Object implements IRegistryGen<StageFmt> implements IUpdatable {
+class Stage extends Object implements IRegistryGen<StageFmt> {
 	public var id:String;
 	public var data:StageFmt;
 
@@ -43,6 +42,8 @@ class Stage extends Object implements IRegistryGen<StageFmt> implements IUpdatab
         }
 
 		super.sync(ctx);
+
+		update(Util.getDeltaTime());
 	}
 
 	override function addChild(o:Object) {
@@ -73,9 +74,7 @@ class Stage extends Object implements IRegistryGen<StageFmt> implements IUpdatab
 	public function addCharacter(c:Character)
 		addChild(c);
 
-	public function setup()
-		Updater.register(this);
-
+	public function setup() {}
 	public function update(dt) {}
 
 	public function dispose() {}

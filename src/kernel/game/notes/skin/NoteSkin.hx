@@ -1,4 +1,4 @@
-package kernel.game.arrows.skin;
+package kernel.game.notes.skin;
 
 import kernel.impl.KSparrow;
 import kernel.system.registry.IRegistryGen;

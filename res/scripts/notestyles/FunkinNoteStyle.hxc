@@ -1,4 +1,4 @@
-import kernel.game.arrows.skin.NoteSkin;
+import kernel.game.notes.skin.NoteSkin;
 
 class FunkinNoteStyle extends NoteSkin
 {

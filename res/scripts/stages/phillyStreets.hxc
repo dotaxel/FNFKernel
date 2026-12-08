@@ -1,5 +1,6 @@
 import kernel.game.Stage;
 import kernel.game.Character;
+import kernel.scenes.Gameplay;
 import kernel.system.graphics.K3Sprite;
 import kernel.impl.KSparrow;
 import kernel.Assets;
@@ -119,6 +120,16 @@ class PhillyStreets extends Stage
         pico.y = 450 + 300;
 
         super.setup();
+
+        Gameplay.instance.modman.mods.setValueByName(1, "drunk", 1, 0);
+        Gameplay.instance.modman.mods.setValueByName(1, "drunk", 1, 1);
+        Gameplay.instance.modman.mods.setValueByName(1, "drunk", 1, 2);
+        Gameplay.instance.modman.mods.setValueByName(1, "drunk", 1, 3);
+
+        Gameplay.instance.modman.mods.setValueByName(1, "drunk", 0, 0);
+        Gameplay.instance.modman.mods.setValueByName(1, "drunk", 0, 1);
+        Gameplay.instance.modman.mods.setValueByName(1, "drunk", 0, 2);
+        Gameplay.instance.modman.mods.setValueByName(1, "drunk", 0, 3);
     }
 
     var addX = 0;

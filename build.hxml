@@ -11,6 +11,7 @@
 
 # -lib hscript
 -lib polymod
+-lib moonchart
 -lib heaps-animate
 
 --macro addGlobalMetadata('', '@:build(kernel.system.macros.RedirectMacro.build())', true, true)

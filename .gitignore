@@ -2,3 +2,4 @@ dump/
 .bench/
 output/
 build/
+src/kernel/game/notes/mod/*

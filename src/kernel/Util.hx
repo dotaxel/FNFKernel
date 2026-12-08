@@ -1,7 +1,7 @@
 package kernel;
 
 import motion.easing.*;
-import kernel.game.arrows.Note;
+import kernel.game.notes.Note;
 import kernel.system.audio.IClockSource;
 import hxd.res.Resource;
 import hl.Bytes;
@@ -19,6 +19,16 @@ class Util
             current: channel,
             buffer: bytes
         };
+    }
+
+    static var _fakeDt:Null<Float>;
+
+    inline public static function setFakeDeltaTime(dt:Null<Float> = null)
+        _fakeDt = dt;
+
+    inline public static function getDeltaTime()
+    {
+        return _fakeDt ?? hxd.Timer.dt;
     }
 
     inline public static function easeFromString(s:String):IEasing
@@ -67,25 +77,20 @@ class Util
         }
     }
 
-    inline public static function calcNoteYPos(n:Note, clock:IClockSource, scrollSpeed:Float = 1)
-    {
-        return calcScroll(scrollSpeed) * (n.time - clock.getCurrentTime());
-    }
+    inline public static function calcNoteXPos(lane:Int, spacing:Float)
+        return lane * (Constants.NOTE_WIDTH * spacing);
 
-    inline public static function calcHoldHeight(n:Note, clock:IClockSource, scrollSpeed:Float = 1)
-    {
-        return calcScroll(scrollSpeed) * (n.length);
-    }
+    inline public static function calcNoteYPos(time:Float, clock:IClockSource, scrollSpeed:Float = 1)
+        return calcScroll(scrollSpeed) * (time - clock.getCurrentTime());
+
+    inline public static function calcHoldHeight(length:Float, clock:IClockSource, scrollSpeed:Float = 1)
+        return calcScroll(scrollSpeed) * (length);
 
     inline public static function calcScroll(scrollSpeed:Float = 1)
-    {
-        return Constants.MS_PER_PIXEL * scrollSpeed * 1.3;
-    }
+        return Constants.MS_PER_PIXEL * scrollSpeed * 1;
 
     inline public static function pixelsToScroll(size:Float, scrollSpeed:Float = 1)
-    {
         return size / calcScroll(scrollSpeed);
-    }
 
     // not rlly sure where i borrow those ones but im pretty sure i didnt make them !!
     // (i grabbed these from an old project of mine)

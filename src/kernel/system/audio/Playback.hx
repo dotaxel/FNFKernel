@@ -19,11 +19,11 @@ class Playback implements IClockSource implements IUpdatable
 		return BASS.channel_bytes2seconds(mixer, BASS.channel_getposition(mixer, 0));
 
 	var stepsPerBeat:Int = 4;
-	var beatsPerMeasure:Int = 4;
+	var beatsPerBar:Int = 4;
 
 	var lastStep:Int = -1;
 	var lastBeat:Int = -1;
-	var lastMeasure:Int = -1;
+	var lastBar:Int = -1;
 
 	public var stepDuration(get, never):Float;
 	inline function get_stepDuration()
@@ -33,20 +33,20 @@ class Playback implements IClockSource implements IUpdatable
 
 	public var currentStep:Int;
 	public var currentBeat:Int;
-	public var currentMeasure:Int;
+	public var currentBar:Int;
 
 	public var currentDecStep:Float;
 	public var currentDecBeat:Float;
-	public var currentDecMeasure:Float;
+	public var currentDecBar:Float;
 
 	public var onStep:Emitter;
 	public var onBeat:Emitter;
-	public var onMeasure:Emitter;
+	public var onBar:Emitter;
 
 	public function new() {
 		onStep = new Emitter();
 		onBeat = new Emitter();
-		onMeasure = new Emitter();
+		onBar = new Emitter();
 
 		mixer = BASS.mixer_streamcreate(44100, 2, 0);
 
@@ -65,19 +65,19 @@ class Playback implements IClockSource implements IUpdatable
 		onBeat.on(signalType, fn);
 	}
 
-	public function addOnMeasure(fn:Int->Void)
+	public function addOnBar(fn:Int->Void)
 	{
-		onMeasure.on(signalType, fn);
+		onBar.on(signalType, fn);
 	}
 
 	public function update(dt) {
 		currentDecStep = time * (bpm * stepsPerBeat / 60);
 		currentDecBeat = currentDecStep / stepsPerBeat;
-		currentDecMeasure = currentDecBeat / beatsPerMeasure;
+		currentDecBar = currentDecBeat / beatsPerBar;
 
 		currentStep = Math.floor(currentDecStep);
 		currentBeat = Math.floor(currentDecBeat);
-		currentMeasure = Math.floor(currentDecMeasure);
+		currentBar = Math.floor(currentDecBar);
 
 		if (currentStep != lastStep)
 			onStep.emit(signalType, currentStep);
@@ -85,12 +85,12 @@ class Playback implements IClockSource implements IUpdatable
 		if (currentBeat != lastBeat)
 			onBeat.emit(signalType, currentBeat);
 
-		if (currentMeasure != lastMeasure)
-			onMeasure.emit(signalType, currentMeasure);
+		if (currentBar != lastBar)
+			onBar.emit(signalType, currentBar);
 
 		lastStep = currentStep;
 		lastBeat = currentBeat;
-		lastMeasure = currentMeasure;
+		lastBar = currentBar;
 	}
 
 	public function uploadChannel(channel:Channel) {

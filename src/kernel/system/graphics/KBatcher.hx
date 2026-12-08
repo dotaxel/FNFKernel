@@ -17,6 +17,7 @@ import hxd.FloatBuffer;
 import hxd.IndexBuffer;
 
 // TODO: make this start with a smallest capacity
+
 @:access(h2d.Tile)
 class KBatcher extends Object {
 	// x y z, nx ny nz, u v, r g b a
@@ -49,6 +50,7 @@ class KBatcher extends Object {
 
 		prim = new KBatcherPrim(capacity);
 
+		//var mat = h3d.mat.Material.create();
 		var mat = h3d.mat.Material.create(tex);
 		mat.mainPass.addShader(new VertexColorAlpha());
 
@@ -88,24 +90,44 @@ class KBatcher extends Object {
 		var x1 = x0 + s.width * scale.x;
 		var y1 = y0 + s.height * scale.y;
 
-		pushVert(x0, y0, 0, s.u, s.v, color);
-		pushVert(x1, y0, 0, s.u2, s.v, color);
-		pushVert(x0, y1, 0, s.u, s.v2, color);
-		pushVert(x1, y1, 0, s.u2, s.v2, color);
+		pushVertColorVec(x0, y0, 0, s.u, s.v, color);
+		pushVertColorVec(x1, y0, 0, s.u2, s.v, color);
+		pushVertColorVec(x0, y1, 0, s.u, s.v2, color);
+		pushVertColorVec(x1, y1, 0, s.u2, s.v2, color);
 		quadCount++;
 	}
 
-	public function uploadVerts(verts:Array<Float>, color:Vector4, sourceRect:Tile) {
+	public function uploadVertsBasic(verts:Array<Float>, color:Vector4, sourceRect:Tile) {
 		if (!insideBatch)
 			throw "not in batch";
 		if (quadCount >= capacity)
 			wtf();
 
-		pushVert(verts[0], verts[1], verts[2], sourceRect.u, sourceRect.v, color);
-		pushVert(verts[3], verts[4], verts[5], sourceRect.u2, sourceRect.v, color);
-		pushVert(verts[6], verts[7], verts[8], sourceRect.u, sourceRect.v2, color);
-		pushVert(verts[9], verts[10], verts[11], sourceRect.u2, sourceRect.v2, color);
+		pushVertColorVec(verts[0], verts[1], verts[2], sourceRect.u, sourceRect.v, color);
+		pushVertColorVec(verts[3], verts[4], verts[5], sourceRect.u2, sourceRect.v, color);
+		pushVertColorVec(verts[6], verts[7], verts[8], sourceRect.u, sourceRect.v2, color);
+		pushVertColorVec(verts[9], verts[10], verts[11], sourceRect.u2, sourceRect.v2, color);
 		quadCount++;
+	}
+
+	// x y z u v r g b a
+	public function uploadVerts(verts:Array<Float>) {
+		if (!insideBatch)
+			throw "not in batch";
+		if (quadCount >= capacity)
+			wtf();
+
+		var vertexTotal = Math.floor(verts.length / 9);
+		var vertexIdx = 0;
+
+		while (vertexIdx < vertexTotal) {
+			final stride = vertexIdx * 9;
+			pushVert(verts[stride + 0], verts[stride + 1], verts[stride + 2], verts[stride + 3], verts[stride + 4], verts[stride + 5], verts[stride + 6],
+				verts[stride + 7], verts[stride + 8]);
+			vertexIdx++;
+		}
+
+		quadCount += Math.floor(vertexTotal / VERTS_PER_QUAD);
 	}
 
 	// public function uploadVertsSparrow()
@@ -119,7 +141,43 @@ class KBatcher extends Object {
 		prim.upload(buffer, vertCount, quadCount);
 	}
 
-	inline function pushVert(x:Float, y:Float, z:Float, u:Float, v:Float, c:Vector4) {
+	inline function pushVert(x:Float, y:Float, z:Float, u:Float, v:Float, r:Float, g:Float, b:Float, a:Float) {
+		var i = vertCount * FLOATS_PER_VERT;
+
+		if (x < minX)
+			minX = x;
+		if (x > maxX)
+			maxX = x;
+		if (y < minY)
+			minY = y;
+		if (y > maxY)
+			maxY = y;
+		if (z < minZ)
+			minZ = z;
+		if (z > maxZ)
+			maxZ = z;
+
+		// position
+		buffer[i] = x;
+		buffer[i + 1] = y;
+		buffer[i + 2] = z;
+		// normals
+		buffer[i + 3] = 0.0;
+		buffer[i + 4] = 0.0;
+		buffer[i + 5] = 1.0;
+		// uv
+		buffer[i + 6] = u;
+		buffer[i + 7] = v;
+		// color
+		buffer[i + 8] = r;
+		buffer[i + 9] = g;
+		buffer[i + 10] = b;
+		buffer[i + 11] = a;
+
+		vertCount++;
+	}
+
+	inline function pushVertColorVec(x:Float, y:Float, z:Float, u:Float, v:Float, c:Vector4) {
 		var i = vertCount * FLOATS_PER_VERT;
 
 		if (x < minX)

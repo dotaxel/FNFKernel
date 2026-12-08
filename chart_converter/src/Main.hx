@@ -1,5 +1,11 @@
 package;
 
+// mooonchart is straight shit bruh
+
+import moonchart.formats.fnf.legacy.FNFLegacy.FNFLegacyEvent;
+import moonchart.formats.fnf.legacy.FNFLegacy.FNFLegacyBasic;
+import moonchart.formats.fnf.FNFVSlice;
+import sys.FileSystem;
 import moonchart.formats.fnf.FNFCodename;
 import haxe.Json;
 import sys.io.File;
@@ -10,6 +16,7 @@ enum abstract ChartInput(Int) from Int to Int
 {
     public var PSYCH:ChartInput = 0;
     public var CODENAME:ChartInput = 1;
+    public var VSLICE:ChartInput = 2;
 
     public function toString()
     {
@@ -17,6 +24,7 @@ enum abstract ChartInput(Int) from Int to Int
         {
             case PSYCH: "psych";
             case CODENAME: "codename";
+            case VSLICE: "vslice";
             case _: return "alaverga we";
         }
     }
@@ -29,7 +37,7 @@ class Main
 
         while (true)
         {
-            Sys.print("escribe el tipo de chart de input (0 = psych, 1 = codename): ");
+            Sys.print("escribe el tipo de chart de input (0 = psych, 1 = codename, 2 = vslice): ");
             var sdinInp = Std.parseInt(Sys.stdin().readLine());
 
             if (!Math.isNaN(sdinInp))
@@ -48,7 +56,8 @@ class Main
             case PSYCH:
                 var strumLines:Array<KStrumLine> = [];
 
-                var psychFmt = new FNFPsych().fromJson(File.getContent('input.json'));
+                var events = FileSystem.exists('events.json') ? File.getContent('events.json') : null;
+                var psychFmt = new FNFPsych().fromJson(File.getContent('input.json'), events);
 
                 for (i => plr in [psychFmt.data.song.player2, psychFmt.data.song.player1, psychFmt.data.song.gfVersion])
                 {
@@ -96,6 +105,21 @@ class Main
                 }
 
                 // detectar eventos de mierda
+                // var fmtEvents = psychFmt.getEvents();
+                // var events = [];
+
+                // for (ev in fmtEvents)
+                // {
+                //     switch (ev.name)
+                //     {
+                //         case FNFLegacyEvent.MUST_HIT_SECTION:
+                //             event.push({
+                //                 event: "FocusCamera",
+                //                 step: ev.time
+                //             });
+                //     }
+                // }
+
                 chart = {
                     characters: [psychFmt.data.song.player2, psychFmt.data.song.player1, psychFmt.data.song.gfVersion],
                     strumlines: strumLines,
@@ -103,6 +127,7 @@ class Main
                     displayName: psychFmt.data.song.song,
                     bpm: psychFmt.data.song.bpm,
                     speed: psychFmt.data.song.speed,
+                    events: [],
                     vocals: psychFmt.data.song.needsVoices ? SINGLE : NONE
                 };
 
@@ -137,23 +162,30 @@ class Main
                     displayName: codenameFmt.meta.displayName,
                     bpm: codenameFmt.meta.bpm,
                     speed: codenameFmt.data.scrollSpeed,
+                    events: [],
                     vocals: codenameFmt.meta.needsVoices ? SINGLE : NONE
                 };
 
+            case VSLICE:
+                var vslice = new FNFVSlice().fromJson(File.getContent('input.json'), File.getContent('meta.json'));
+                // var psychFmt = new FNFPsych().fromJson(File.getContent('input.json'), events);
+
         }
 
-        File.saveContent(Sys.getCwd() + '/output.json', Json.stringify(chart));
+        File.saveContent(Sys.getCwd() + '/chart.json', Json.stringify(chart));
     }
 }
 
 typedef ChartFmt = {
-    characters:Array<String>,
-    strumlines: Array<KStrumLine>,
-    stage:String,
     displayName:String,
     bpm:Float,
     speed:Float,
-    vocals:KVocals
+    vocals:KVocals,
+    stage:String,
+
+    characters:Array<String>,
+    strumlines: Array<KStrumLine>,
+    events:Array<KChartEvent>
 }
 
 enum abstract KVocals(String) to String
@@ -171,6 +203,11 @@ enum abstract KStrumLineRole(String) to String
     public var EXTRA:KStrumLineRole = "extra";    
 }
 
+typedef KChartEvent = {
+    event: String,
+    step: Float,
+    params: Array<Dynamic>
+}
 typedef KStrumLine = {
     singers:Array<String>,
     role: KStrumLineRole,

@@ -3,22 +3,23 @@ package kernel;
 class Constants
 {
 	public static var NOTE_ANIM_PREFIXES:Array<String> = ['purple', 'blue', 'green', 'red'];
-	
+
 	public static var HOLD_BODY_ANIMS:Array<String> = ['purple hold piece', 'blue hold piece', 'green hold piece', 'red hold piece'];
 	public static var HOLD_END_ANIMS:Array<String> = ['pruple end hold', 'blue hold end', 'green hold end', 'red hold end'];
-	
+
 	public static var STRUM_STATIC_ANIMS:Array<String> = ['arrowLEFT', 'arrowDOWN', 'arrowUP', 'arrowRIGHT'];
 	public static var STRUM_PRESS_ANIMS:Array<String> = ['left press', 'down press', 'up press', 'right press'];
 	public static var STRUM_CONFIRM_ANIMS:Array<String> = ['left confirm', 'down confirm', 'up confirm', 'right confirm'];
-	
+
 	public static var CHARACTER_ANIMATIONS:Array<String> = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'];
-	
+
 	public static var LANE_COUNT:Int = 4;
-	
+
 	public static var HOLD_END_LENGTH:Int = 55; // px
-	
+	public static var HOLD_MOD_GRAIN:Float = 1.5;
+
 	public static var MS_PER_PIXEL:Int = 700; // px
-	
+
 	public static final NOTE_WIDTH = 160 * 0.7;
 	public static final NOTE_SCALE = 0.7;
 

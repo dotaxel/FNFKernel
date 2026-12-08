@@ -1,10 +1,8 @@
-package kernel.game.arrows;
+package kernel.game.notes;
 
 import h3d.scene.Mesh;
-import kernel.game.arrows.skin.NoteSkin;
-import kernel.game.arrows.components.StrumLineRenderer;
-import kernel.system.IUpdatable;
-import kernel.system.Updater;
+import kernel.game.notes.skin.NoteSkin;
+import kernel.game.notes.components.StrumLineRenderer;
 import h3d.Vector4;
 import kernel.scenes.Gameplay;
 import kernel.system.audio.Playback;
@@ -19,7 +17,7 @@ import hxd.FloatBuffer;
 import h3d.Buffer;
 import h2d.SpriteBatch;
 import kernel.system.fmt.ChartFmt;
-import kernel.game.arrows.input.IController;
+import kernel.game.notes.input.IController;
 import kernel.system.audio.IClockSource;
 import h3d.scene.Object;
 import h3d.scene.Object as Object3D;
@@ -39,7 +37,7 @@ abstract LaneBufferElem<T:Any>(Array<Null<T>>) from Array<Null<T>> to Array<Null
 		return this[i] = v;
 }
 
-class StrumLine extends Object implements IUpdatable
+class StrumLine extends Object
 {
 	public var data:KStrumLine;
 	@:redirect(data.role)
@@ -57,24 +55,27 @@ class StrumLine extends Object implements IUpdatable
 
 	public var noteSkin:NoteSkin;
 
+	public var playerId:Int;
+
 	var renderer:StrumLineRenderer;
 
-	public function new(data:KStrumLine, clock:IClockSource, singers:Array<Character>, ?controller:Null<IController>) {
+	public function new(data:KStrumLine, playerId:Int, clock:IClockSource, singers:Array<Character>, ?controller:Null<IController>) {
 		super(null);
 
 		this.data = data;
+		this.playerId = playerId;
 		this.controller = controller;
 		this.clock = clock;
 		this.singers = singers;
 
 		setupLaneBuffers();
 		setupRendering();
-
-		Updater.register(this);
 	}
 
-	public function update(dt)
+	override function sync(ctx)
 	{
+		final dt = Util.getDeltaTime();
+
 		controller.update(dt);
 
 		// recieve input events
@@ -113,6 +114,8 @@ class StrumLine extends Object implements IUpdatable
 		}
 
 		sweep(clock.getCurrentTime());
+
+		super.sync(ctx);
 	}
 
 	public function forEachSinger(fn:Character->Void)
@@ -148,7 +151,7 @@ class StrumLine extends Object implements IUpdatable
 
 		for (lane in 0...laneCount) {
 			bNotes[lane] = [];
-			bStrum[lane] = new Strum(lane);
+			bStrum[lane] = new Strum(lane, playerId);
 			bNextUnjudgedPtr[lane] = 0;
 		}
 
@@ -157,6 +160,7 @@ class StrumLine extends Object implements IUpdatable
 				time: kNote.time,
 				length: kNote.length > 0 ? Math.max(Gameplay.instance.audio.stepDuration, kNote.length - Gameplay.instance.audio.stepDuration) : 0,
 				lane: kNote.lane,
+				player: playerId,
 				state: Upcoming,
 				hit: false,
 				missed: false,

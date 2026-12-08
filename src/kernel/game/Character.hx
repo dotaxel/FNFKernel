@@ -61,15 +61,15 @@ class Character extends K3Sprite implements IRegistryGen<CharacterFmt> {
 
 	var tmr = 0.;
 
-	override public function update(dt:Float) {
+	override function sync(ctx) {
 		if (idleQueue) {
-			tmr += dt;
+			tmr += Util.getDeltaTime();
 
 			if (tmr >= Gameplay.instance.audio.stepDuration * (missed ? 8 : 4))
 				dance();
 		}
 
-		super.update(dt);
+		super.sync(ctx);
 	}
 
 	public function dispose() {}
@@ -92,6 +92,10 @@ class Character extends K3Sprite implements IRegistryGen<CharacterFmt> {
 
 		if (idleBounds == null)
 		{
+			Util.setFakeDeltaTime(0);
+			updateInternal();
+			Util.setFakeDeltaTime();
+			
 			idleBounds = getBounds();
 		}
 	}

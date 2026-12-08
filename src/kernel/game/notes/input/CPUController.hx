@@ -1,8 +1,8 @@
-package kernel.game.arrows.input;
+package kernel.game.notes.input;
 
 import kernel.system.fmt.ChartFmt.KNote;
 import kernel.system.audio.IClockSource;
-import kernel.game.arrows.input.IController;
+import kernel.game.notes.input.IController;
 
 class CPUController implements IController {
 	public var owner:StrumLine;

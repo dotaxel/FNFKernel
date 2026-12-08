@@ -2,8 +2,8 @@ package kernel.system;
 
 import hxd.Timer;
 
-// this class controlls the update cycle of stuff IN GAME
-// why?? so we can control what updates when paused
+// this class should be used in classes that dont have any update/sync function
+// runs after the whole application updated
 class Updater {
     public static var items:Array<IUpdatable> = [];
     public static var paused:Bool = false;

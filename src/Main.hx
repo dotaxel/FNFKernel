@@ -2,7 +2,7 @@ import kernel.scenes.AnimateTest;
 import kernel.Assets;
 import hxd.res.BitmapFont;
 import hxd.fmt.bfnt.FontParser;
-import kernel.game.arrows.skin.NoteSkin;
+import kernel.game.notes.skin.NoteSkin;
 import hxd.Timer;
 import kernel.Util;
 import hl.Gc;

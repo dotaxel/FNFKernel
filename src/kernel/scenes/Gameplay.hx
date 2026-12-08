@@ -1,5 +1,7 @@
 package kernel.scenes;
 
+import kernel.game.notes.mod.Modman;
+import kernel.system.K3Scene;
 import motion.easing.IEasing;
 import kernel.game.events.SongEventTimeline;
 import h3d.Vector;
@@ -15,13 +17,11 @@ import hxd.Math as HMath;
 import h3d.Engine;
 import h3d.Camera;
 import haxe.ds.StringMap;
-import kernel.system.IUpdatable;
-import kernel.system.Updater;
 import h3d.scene.Object;
-import kernel.game.arrows.input.CPUController;
-import kernel.game.arrows.input.InputController;
+import kernel.game.notes.input.CPUController;
+import kernel.game.notes.input.InputController;
 import hxd.Window;
-import kernel.game.arrows.StrumLine;
+import kernel.game.notes.StrumLine;
 import haxe.Json;
 import kernel.system.fmt.ChartFmt;
 import kernel.Util;
@@ -30,7 +30,7 @@ import kernel.system.audio.Playback;
 import h3d.scene.RenderContext;
 import h3d.scene.CameraController;
 
-class Gameplay extends h3d.scene.Scene implements IUpdatable {
+class Gameplay extends K3Scene {
 	public static var instance:Gameplay;
 
 	static final basePos = new Vector();
@@ -49,6 +49,7 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 
 	public var focusCharacter:Character;
 	public var focusPoint:Vector = new Vector();
+	public var focusZoom:Float = 1;
 	public var focusEasing:IEasing;
 	public var focusDuration:Float;
 
@@ -63,8 +64,13 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 
 	public var characters:StringMap<Character>;
 	public var strumLines:Array<StrumLine>;
+	public var modman:Modman;
 
 	public var eventTimeline:SongEventTimeline;
+
+	var gDebugGfx:Graphics;
+	var hDebugGfx:Graphics;
+	var debugMode:Bool;
 
 	public function new(song:String) {
 		super();
@@ -132,7 +138,7 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 		// gameplay
 		{
 			stage = Stage.registry.fetchByID(chart.stage);
-			gameContainer.addChild(stage);
+			addChildGame(stage);
 
 			// load characters
 			characters = new StringMap();
@@ -150,6 +156,7 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 			}
 
 			strumLines = [];
+			modman = new Modman();
 
 			for (i => data in chart.strumlines) {
 				var singers = [
@@ -160,40 +167,43 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 					}
 				];
 
-				var strumLine = new StrumLine(data, audio, singers);
+				var strumLine = new StrumLine(data, i, audio, singers);
 				strumLine.x = -Constants.NOTE_WIDTH * 2 + data.pivot * Main.WIDTH;
+				strumLine.y = 75;
 				strumLine.controller = data.role == PLAYER ? new InputController(strumLine, audio) : new CPUController(strumLine, audio);
-				hudContainer.addChild(strumLine);
+				addChildHUD(strumLine);
 
 				strumLines.push(strumLine);
 			}
+
+			modman.attachStrumlines(strumLines);
 
 			stage.setup();
 
 			eventTimeline = new SongEventTimeline();
 			eventTimeline.build(chart.events);
 		}
-		Updater.register(this);
+
+		gDebugGfx = new Graphics();
+		addChild(gDebugGfx);
+
+		hDebugGfx = new Graphics();
+		addChild(hDebugGfx);
+
+		gDebugGfx.visible = hDebugGfx.visible = false;
+		gDebugGfx.material.mainPass.depthTest = hDebugGfx.material.mainPass.depthTest = Always;
 	}
 
-	public function focusCamera(character, x, y, z, easing, dur)
-	{
-		focusCharacter = character;
-		focusPoint.set(x,y,z);
-		focusEasing = easing;
-		focusDuration = dur;
+	override function sync(ctx:RenderContext) {
+		final dt = Util.getDeltaTime();
 
-		focus = true;
-		focusElapsed = 0;
-	}
+		if (Key.isPressed(Key.F2))
+			debugMode = !debugMode;
 
-	public function defocus()
-	{
-		focus = false;
-	}
-
-	public function update(dt:Float) {
 		eventTimeline.update(audio.currentDecStep);
+
+		emitDebugGfx(gDebugGfx, gameContainer, 0xFF0000);
+		emitDebugGfx(hDebugGfx, hudContainer, 0x00FF00);
 
 		// focus point
 		if (focus)
@@ -201,26 +211,32 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 			var desiredX = focusPoint.x;
 			var desiredY = focusPoint.y;
 			var desiredZ = focusPoint.z;
-		
+
 			if (focusCharacter != null) {
-				// final idleBounds = focusCharacter.idleBounds;
+				final charBounds = focusCharacter.idleBounds;
 
-				// desiredX += focusCharacter.x + (idleBounds.xMax - idleBounds.xMin) * .5;
-				// desiredY += focusCharacter.y + (idleBounds.yMax - idleBounds.yMin) * .5;
-				final or = focusCharacter.characterOrigin;
+				desiredX += focusCharacter.x + (charBounds.xMax - charBounds.xMin) * .5;
+				desiredY += focusCharacter.y + (charBounds.yMax - charBounds.yMin) * .5;
+				// final or = focusCharacter.characterOrigin;
 
-				desiredX += focusCharacter.x + or.x * .5;
-				desiredY += focusCharacter.y + or.y * .5;
+				// desiredX += focusCharacter.x + or.x * .5;
+				// desiredY += focusCharacter.y + or.y * .5;
 			}
-		
-			final k = focusEasing.calculate(focusElapsed);
 
-			cameraPosition.set(
-				HMath.lerpTime(cameraPosition.x, desiredX, k, dt),
-				HMath.lerpTime(cameraPosition.y, desiredY, k, dt),
-				HMath.lerpTime(cameraPosition.z, desiredZ, k, dt)
-			);
-			focusElapsed = Math.min(1, focusElapsed + dt);
+			desiredZ = focusPoint.z;
+
+			if (focusDuration == 0)
+				cameraPosition.set(desiredX, desiredY, desiredZ);
+			else {
+				final k = focusEasing.calculate(focusElapsed);
+
+				cameraPosition.set(
+					HMath.lerpTime(cameraPosition.x, desiredX, k, dt),
+					HMath.lerpTime(cameraPosition.y, desiredY, k, dt),
+					HMath.lerpTime(cameraPosition.z, desiredZ, k, dt)
+				);
+				focusElapsed = Math.min(1, focusElapsed + dt);
+			}
 		}
 		// sync cameraPosition
 		{
@@ -243,9 +259,18 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 			gameCamera.pos = basePos - offset;
 			gameCamera.target = baseTarget - offset;
 		}
+
+		super.sync(ctx);
 	}
 
 	override function render(engine:Engine) {
+		// sync pass
+		{
+			gDebugGfx.visible = hDebugGfx.visible = gameContainer.visible = hudContainer.visible = true;
+			_syncPass(engine);
+			gDebugGfx.visible = hDebugGfx.visible = gameContainer.visible = hudContainer.visible = false;
+		}
+
 		// game render pass
 		{
 			camera = gameCamera;
@@ -253,9 +278,8 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 			gameContainer.visible = true;
 			hudContainer.visible = false;
 
-			super.render(engine);
+			_renderNoSyncPass(engine);
 		}
-
 		// clear depth buf
 		engine.clear(null, 1);
 
@@ -266,11 +290,24 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 			gameContainer.visible = false;
 			hudContainer.visible = true;
 
-			super.render(engine);
+			_renderNoSyncPass(engine);
 		}
 
-		// jst in case
-		camera = gameCamera;
+		// debug render pass
+		if (debugMode) {
+			gameContainer.visible = false;
+			hudContainer.visible = false;
+
+			gDebugGfx.visible = true;
+			hDebugGfx.visible = false;
+			camera = gameCamera;
+			_renderNoSyncPass(engine);
+
+			gDebugGfx.visible = false;
+			hDebugGfx.visible = true;
+			camera = hudCamera;
+			_renderNoSyncPass(engine);
+		}
 	}
 
 	override function dispose() {
@@ -279,7 +316,60 @@ class Gameplay extends h3d.scene.Scene implements IUpdatable {
 		audio.stop();
 	}
 
-	override function sync(ctx:RenderContext) {
-		super.sync(ctx);
+	public function focusCamera(character, x, y, z, dur, ?easing)
+	{
+		focusCharacter = character;
+		focusPoint.set(x,y,z);
+		focusEasing = easing;
+		focusDuration = dur;
+
+		focus = true;
+		focusElapsed = 0;
+	}
+
+	public function defocus()
+	{
+		focus = false;
+	}
+
+	public function addChildGame(o)
+		return gameContainer.addChild(o);
+	public function removeChildGame(o)
+		return gameContainer.removeChild(o);
+
+	public function addChildHUD(o)
+		return hudContainer.addChild(o);
+	public function removeChildHUD(o)
+		return hudContainer.removeChild(o);
+
+	private function emitDebugGfx(gfx, src, col)
+	{
+		gfx.clear();
+		gfx.lineStyle(2, col, 1);
+
+		inline function drawBounds(bounds)
+		{
+			// top l
+			gfx.moveTo(bounds.xMin, bounds.yMin, bounds.zMin);
+			// top r
+			gfx.lineTo(bounds.xMax, bounds.yMin, bounds.zMin);
+			// bottom r
+			gfx.lineTo(bounds.xMax, bounds.yMax, bounds.zMin);
+			// bottom l
+			gfx.lineTo(bounds.xMin, bounds.yMax, bounds.zMin);
+			// top l
+			gfx.lineTo(bounds.xMin, bounds.yMin, bounds.zMin);
+		}
+
+		function walk(obj:Object)
+		{
+			for (o in obj)
+			{
+				drawBounds(o.getBounds());
+				walk(o);
+			}
+		}
+
+		walk(src);
 	}
 }

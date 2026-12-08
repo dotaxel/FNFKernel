@@ -92,7 +92,7 @@ class FocusCameraEvent extends SongEvent
     {
         final character = Character.registry.fetchByID(characterName);
 
-        Gameplay.instance.focusCamera(character, x, y, 0, easing, duration);
+        Gameplay.instance.focusCamera(character, x, y, 0, duration, easing);
 
         // Actuate.stop(Gameplay.instance.cameraPosition);
 

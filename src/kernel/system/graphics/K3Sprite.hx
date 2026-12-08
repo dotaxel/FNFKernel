@@ -1,5 +1,6 @@
 package kernel.system.graphics;
 
+import h3d.col.Bounds;
 import h2d.BlendMode;
 import h3d.Matrix;
 import h3d.Vector;
@@ -11,20 +12,23 @@ import h3d.prim.Quads;
 import h3d.prim.UV;
 import h3d.scene.Mesh;
 import kernel.impl.KSparrow;
-import kernel.system.IUpdatable;
-import kernel.system.Updater;
 import kernel.system.anim.KFrame;
 import kernel.system.anim.KAnimator;
 import kernel.system.graphics.shaders.K3SpriteShader;
 import kernel.system.interfaces.IKSprite;
 
 // TODO: make a proper getBounds
+// with this we will kinda need width and height
+// a similar method to updateHitbox.. and so
 @:access(kernel.system.anim.KFrame)
-class K3Sprite extends Mesh implements IUpdatable {
+class K3Sprite extends Mesh {
 	public var kOffset:Vector = new Vector();
 	public var kScale:Vector = new Vector(1, 1);
 	public var kPivot:Vector = new Vector(0.5, 0.5);
 	public var kParallax:Vector = new Vector(1, 1);
+
+	public var kWidth:Float;
+	public var kHeight:Float;
 
 	public var flipX:Bool = false;
 	public var flipY:Bool = false;
@@ -35,38 +39,27 @@ class K3Sprite extends Mesh implements IUpdatable {
 	var sparrow:Null<KSparrow> = null;
 	var frame:Null<KFrame> = null;
 	var tr = new Matrix();
+	var quad:K3SpriteQuad;
 
 	public function new(?texture:Texture) {
-		final quads = new Quads([
-			new Point(0, 0),
-			new Point(1, 0),
-			new Point(0, 1),
-			new Point(1, 1)
-		], [
-			new UV(0, 0),
-			new UV(1, 0),
-			new UV(0, 1),
-			new UV(1, 1)
-		]);
-		quads.addNormals();
+		final quads = new K3SpriteQuad();
 
 		final sh = new K3SpriteShader();
 		final mat = Material.create(texture ?? Texture.fromColor(0xFFFFFF, 1.));
+		
 		mat.mainPass.addShader(sh);
 		mat.blendMode = BlendMode.Alpha;
-		mat.mainPass.depthWrite = false;
-		mat.mainPass.depthTest = LessEqual;
+
+		mat.mainPass.depth(false, LessEqual);
 		mat.mainPass.culling = None;
 		mat.mainPass.enableLights = false;
-		mat.castShadows = false;
-		mat.receiveShadows = false;
+		mat.shadows = false;
 
 		super(quads, mat);
 
+		quad = quads;
 		shader = sh;
 		animator = new KAnimator();
-
-		Updater.register(this);
 
 		if (texture != null)
 			loadTexture(texture);
@@ -126,7 +119,16 @@ class K3Sprite extends Mesh implements IUpdatable {
 		shader.texture = tex;
 	}
 
-	public function update(dt:Float) {
+	override function sync(ctx) {
+		updateInternal();
+
+		super.sync(ctx);
+	}
+
+	function updateInternal()
+	{
+		final dt = Util.getDeltaTime();
+		
 		animator.update(dt * Main.TIME_SCALE);
 		frame = animator.currentFrame;
 		if (frame == null)
@@ -154,5 +156,50 @@ class K3Sprite extends Mesh implements IUpdatable {
 		tr.translate(-kOffset.x, kOffset.y);
 
 		defaultTransform = tr;
+
+		updateBounds();
 	}
+
+	function updateBounds() {
+		kWidth = frame.sourceWidth * Math.abs(kScale.x);
+		kHeight = frame.sourceHeight * Math.abs(kScale.y);
+
+		if (frame.width <= 0 || frame.height <= 0)
+			return;
+
+		final b = quad._bounds;
+		b.xMin = -frame.dx / frame.width;
+		b.xMax = (frame.sourceWidth - frame.dx) / frame.width;
+		b.yMin = -frame.dy / frame.height;
+		b.yMax = (frame.sourceHeight - frame.dy) / frame.height;
+	}
+}
+
+private class K3SpriteQuad extends Quads {
+	public final _bounds = new Bounds();
+
+	public function new() {
+		super([
+			new Point(0, 0),
+			new Point(1, 0),
+			new Point(0, 1),
+			new Point(1, 1)
+		], [
+			new UV(0, 0),
+			new UV(1, 0),
+			new UV(0, 1),
+			new UV(1, 1)
+		]);
+		addNormals();
+
+		_bounds.xMin = 0;
+		_bounds.yMin = 0;
+		_bounds.zMin = 0;
+		_bounds.xMax = 1;
+		_bounds.yMax = 1;
+		_bounds.zMax = 0;
+	}
+
+	override function getBounds():Bounds
+		return _bounds;
 }

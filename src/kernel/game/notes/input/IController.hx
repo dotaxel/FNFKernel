@@ -1,4 +1,4 @@
-package kernel.game.arrows.input;
+package kernel.game.notes.input;
 
 import kernel.system.audio.IClockSource;
 

@@ -1,10 +1,10 @@
-package kernel.game.arrows.input;
+package kernel.game.notes.input;
 
 import kernel.system.audio.IClockSource;
 import hxd.Key;
 import hxd.Event;
 import hxd.Window;
-import kernel.game.arrows.input.IController;
+import kernel.game.notes.input.IController;
 
 // TODO: Make UnfilledArray (array that its preallocated but safe)
 // so we dont make push here

@@ -1,4 +1,4 @@
-package kernel.game.arrows;
+package kernel.game.notes;
 
 enum NoteState {
     Upcoming;
@@ -15,6 +15,7 @@ class Note
     var time:Float;
     var length:Float;
     var lane:Int;
+    var player:Int;
     var hit:Bool;
     var missed:Bool;
     var state:NoteState;
