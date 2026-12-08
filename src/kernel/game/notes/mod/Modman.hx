@@ -122,6 +122,13 @@ class Modman {
 			},
 			entries: ["reverse", "split", "alternate", "cross", "centered", "mini"]
 		};
+		final stealthMods:MMod = {
+			name: "Stealth",
+			type: WARP,
+			fn: (data, output) -> {
+			},
+			entries: []
+		};
 		final drunkMod:MMod = {
 			name: "Drunk",
 			type: WARP,
@@ -156,6 +163,7 @@ class Modman {
 
 		mods.register(accelMods);
 		mods.register(reverseMods);
+		mods.register(stealthMods);
 
 		mods.register(drunkMod);
 	}

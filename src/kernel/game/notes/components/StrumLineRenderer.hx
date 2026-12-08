@@ -17,6 +17,7 @@ class StrumLineRenderer extends Object {
 	static final posVec:Vector = new Vector();
 	static final scaleVec:Vector = new Vector();
 	static final colorVec:Vector4 = new Vector4();
+	static final colorOffVec:Vector4 = new Vector4();
 	static final vertexArray:Array<Float> = [
 		0, 0,
 		0, 0,
@@ -91,24 +92,22 @@ class StrumLineRenderer extends Object {
 		// posVec.set(Util.calcNoteXPos(strum.lane, strumLine.data.spacing));
 		posVec.set(modSample.x - Constants.NOTE_WIDTH * .5, modSample.y - Constants.NOTE_WIDTH * .5, modSample.z);
 		scaleVec.set(Constants.NOTE_SCALE, Constants.NOTE_SCALE);
-		colorVec.set(1, 1, 1, 1);
+		colorVec.set(modSample.r, modSample.g, modSample.b, modSample.a);
+		colorOffVec.set(modSample.or, modSample.og, modSample.ob, modSample.oa);
 
 		if (tmr > 0) {
 			posVec.x -= 26;
 			posVec.y -= 26;
 		}
 
-		renderer.uploadQuad(posVec, scaleVec, colorVec, frame);
+		renderer.uploadQuad(posVec, scaleVec, colorVec, colorOffVec, frame);
 	}
 
 	inline function drawNote(note:Note) {
 		if (note.state == Done || note.state == Uncompleted)
 			return;
 
-		if (note.state == Missed)
-			colorVec.set(0.7, 0.7, 0.7, 1);
-		else
-			colorVec.set(1, 1, 1, 1);
+		final colorMult = note.state == Missed ? 0.7 : 1;
 
 		if (note.length > 0) {
 			drawHold(note);
@@ -125,10 +124,13 @@ class StrumLineRenderer extends Object {
 		posVec.set(modSample.x - Constants.NOTE_WIDTH * .5, modSample.y - Constants.NOTE_WIDTH * .5, modSample.z);
 		scaleVec.set(Constants.NOTE_SCALE, Constants.NOTE_SCALE);
 
-		renderer.uploadQuad(posVec, scaleVec, colorVec, frame);
+		colorVec.set(colorMult * modSample.r, colorMult * modSample.g, colorMult * modSample.b, modSample.a);
+		colorOffVec.set(modSample.or, modSample.og, modSample.ob, modSample.oa);
+
+		renderer.uploadQuad(posVec, scaleVec, colorVec, colorOffVec, frame);
 	}
 
-	// this only should be called by drawNote soo we skiping checks
+	//  TODO: optimize this (until the logic its finished first)
 	inline function drawHold(note:Note) {
 		final modSamples = Modman.instance.mods.getHoldSamples(note);
 
@@ -139,8 +141,10 @@ class StrumLineRenderer extends Object {
 
 		var verts = [];
 		var normals = [];
+		var color = [];
+		var colorOff = [];
 
-		inline function pushVert(x, y, z, u, v, r, g, b, a) {
+		inline function pushVert(x, y, z, u, v, r, g, b, a, or, og, ob, oa) {
 			verts.push(x);
 			verts.push(y);
 			verts.push(z);
@@ -150,6 +154,10 @@ class StrumLineRenderer extends Object {
 			verts.push(g);
 			verts.push(b);
 			verts.push(a);
+			verts.push(or);
+			verts.push(og);
+			verts.push(ob);
+			verts.push(oa);
 		}
 
 		// compute normals
@@ -175,6 +183,13 @@ class StrumLineRenderer extends Object {
 
 			normals.push(left);
 			normals.push(right);
+
+			color.push(
+			      new Vector4(sample1.r, sample1.g, sample1.b, sample1.a)
+			);
+			colorOff.push(
+			      new Vector4(sample1.or, sample1.og, sample1.ob, sample1.oa)
+			);
 
 			i++;
 		}
@@ -222,10 +237,16 @@ class StrumLineRenderer extends Object {
 				tv = hxd.Math.lerp(tv, bv, factor);
 			}
 
-			pushVert(left0.x, left0.y, left0.z, frame.u, tv, 1, 1, 1, 1);
-			pushVert(right0.x, right0.y, right0.z, frame.u2, tv, 1, 1, 1, 1);
-			pushVert(left1.x, left1.y, left1.z, frame.u, bv, 1, 1, 1, 1);
-			pushVert(right1.x, right1.y, right1.z, frame.u2, bv, 1, 1, 1, 1);
+			var c0 = color[nIdx];
+			var co0 = colorOff[nIdx];
+
+			var c1 = color[1 + nIdx];
+			var co1 = colorOff[1 + nIdx];
+
+			pushVert(left0.x, left0.y, left0.z, frame.u, tv, c0.x, c0.y, c0.z, c0.w, co0.x, co0.y, co0.z, co0.w);
+			pushVert(right0.x, right0.y, right0.z, frame.u2, tv, c0.x, c0.y, c0.z, c0.w, co0.x, co0.y, co0.z, co0.w);
+			pushVert(left1.x, left1.y, left1.z, frame.u, bv, c1.x, c1.y, c1.z, c1.w, co1.x, co1.y, co1.z, co1.w);
+			pushVert(right1.x, right1.y, right1.z, frame.u2, bv, c1.x, c1.y, c1.z, c1.w, co1.x, co1.y, co1.z, co1.w);
 
 			nIdx++;
 		}

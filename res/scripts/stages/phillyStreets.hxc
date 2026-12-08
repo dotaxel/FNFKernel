@@ -121,7 +121,8 @@ class PhillyStreets extends Stage
 
         super.setup();
 
-        Gameplay.instance.modman.setValueByName(1, "cross");
+        Gameplay.instance.modman.setValueByName(1, "drunk");
+        //Gameplay.instance.modman.setValueByName(1, "drunk");
     }
 
     var addX = 0;
