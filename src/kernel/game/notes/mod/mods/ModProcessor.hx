@@ -1,0 +1,290 @@
+package kernel.game.notes.mod.mods;
+
+import kernel.scenes.Gameplay;
+import kernel.game.notes.mod.mods.MModIO;
+import kernel.game.notes.mod.Util;
+import kernel.game.notes.Note;
+import kernel.game.notes.Strum;
+import haxe.ds.StringMap;
+import haxe.ds.Vector;
+
+class ModProcessor {
+	static var __entriesArray:Array<Float> = {
+		final _ = [];
+		_.resize(32);
+		_;
+	};
+
+	var modLookup:StringMap<MMod>;
+	var modList:Array<MMod>;
+
+	var entryValues:Vector<Float>;
+
+	public function new(modman:Modman) {
+		modList = [];
+		modLookup = new StringMap<MMod>();
+
+		entryValues = new Vector(Modman.MAX_MODS * Modman.MAX_PLAYERS * Modman.MAX_COLS, 0.);
+	}
+
+	public function register(mod:Null<MMod>) {
+		if (!validate(mod))
+			return;
+
+		mod.__entriesID = [];
+
+		for (name in mod.entries)
+			mod.__entriesID.push(rRegister(name));
+
+		mod.__aliasesID = new Map<Int, Int>();
+		if (mod.aliases != null)
+			for (alias => dest in mod.aliases)
+				mod.__aliasesID.set(rGetId(alias), rRegisterAlias(alias, dest));
+
+		modLookup.set(mod.name, mod);
+		modList.push(mod);
+	}
+
+	inline private function validate(mod:Null<MMod>):Bool {
+		if (mod == null || mod.entries == null || mod.fn == null) {
+			trace("Failed to register modifier: The given modifier its null or one of its properties is. ");
+			return false;
+		}
+
+		if (modLookup.exists(mod.name)) {
+			trace("Failed to register modifier: The name of the given modifier is already in the list, is it already added? ");
+			return false;
+		}
+
+		return true;
+	}
+
+	inline public function setValue(value:Float, entryID:Int, player:Int, col:Int)
+		entryValues[entryID * Modman.MAX_PLAYERS * Modman.MAX_COLS + player * Modman.MAX_COLS + col] = value;
+
+	inline public function setValueByName(value:Float, entryName:String, player:Int, col:Int)
+		setValue(value, rGetId(entryName), player, col);
+
+	@:pure
+	inline public function getValue(entryID:Int, player:Int, col:Int):Float
+		return entryValues[entryID * Modman.MAX_PLAYERS * Modman.MAX_COLS + player * Modman.MAX_COLS + col];
+
+	var rNextID:Int = 0;
+	var rNameToID:StringMap<Int> = new StringMap<Int>();
+
+	inline function rRegister(name:String):Int {
+		var id = rNextID++;
+		rNameToID.set(name.toLowerCase(), id);
+		return id;
+	}
+
+	inline function rRegisterAlias(alias:String, dest:String):Int {
+		var destID = rGetId(dest);
+		rNameToID.set(alias.toLowerCase(), destID);
+		return destID;
+	}
+
+	inline function rGetId(name:String):Int
+		return rNameToID.get(name.toLowerCase());
+
+		// Sample for Hold Note
+		inline public function getHoldSamples(prop:MProp):Array<MModOutput> {
+			resetIO();
+
+			final note = prop.asNote();
+
+			final time = note.time;
+			final column = note.lane;
+			final player = note.player;
+			final sl = Gameplay.instance.strumLines[player];
+			final sm = sl.bStrum[column];
+
+			var grain = Gameplay.instance.audio.stepDuration / Constants.HOLD_MOD_GRAIN;
+			var len = note.length;
+
+			var segmentCount = Math.floor(len / grain);
+
+			var samples = [];
+
+			// TODO: document/explain dis
+			for (segment in 0...1 + segmentCount + 2)
+			{
+			      final interpTime = time + (grain * (segment - 1));
+				final smp = getSampleCommon(Util.calcNoteXPos(column, sl.data.spacing), 0, interpTime, column, player, len,
+				Util.calcNoteYPos(interpTime, Gameplay.instance.audio));
+
+				samples.push(smp);
+			}
+			return samples;
+		}
+
+		// Sample for Tap note or strum
+		inline public function getTapSample(prop:MProp):MModOutput {
+			resetIO();
+
+			var sl = null;
+			var sm = null;
+			var time = 0.;
+			var len = 0.;
+			var prog = 0.;
+			var column = 0;
+			var player = 0;
+
+			if (prop.isStrum()) {
+				final strum = prop.asStrum();
+				column = strum.lane;
+				player = strum.player;
+				sl = Gameplay.instance.strumLines[player];
+				sm = strum;
+			} else if (prop.isNote()) {
+				final tap = prop.asNote();
+				time = tap.time;
+				column = tap.lane;
+				player = tap.player;
+				sl = Gameplay.instance.strumLines[player];
+				sm = sl.bStrum[column];
+			}
+
+			return getSampleCommon(Util.calcNoteXPos(column, sl.data.spacing) + Constants.NOTE_WIDTH * .5,  Constants.NOTE_WIDTH * .5, time, column, player, len,
+				prop.isStrum() ? 0 : Util.calcNoteYPos(time, Gameplay.instance.audio));
+		}
+
+		inline private function getSampleCommon(baseX, baseY, time, column, player, length, yDist) {
+			// Setup input
+			_modInput.baseX = baseX;
+			_modInput.baseY = baseY;
+
+			_modInput.nTime = time;
+			_modInput.nColumn = column;
+			_modInput.nPlayer = player;
+
+			_modInput.yDistance = yDist;
+
+			_modInput.mTime = Gameplay.instance.audio.getCurrentTime();
+			_modInput.mStep = Gameplay.instance.audio.currentDecStep;
+			_modInput.mBeat = Gameplay.instance.audio.currentDecBeat;
+			_modInput.mBar = Gameplay.instance.audio.currentDecBar;
+
+			_modInput.sSpeed = 1;
+
+			var modOutput:MModOutput = {
+				x: _modInput.baseX,
+				y: _modInput.baseY,
+				z: 0,
+
+				sx: 1,
+				sy: 1,
+
+				r: 1,
+				g: 1,
+				b: 1,
+				a: 1,
+
+				or: 0,
+				og: 0,
+				ob: 0,
+				oa: 0,
+
+				rx: 0,
+				ry: 0,
+				rz: 0,
+
+				skx: 0,
+				sky: 0
+			};
+
+			for (mod in modList) {
+				var i:Int = 0;
+				var fn = mod.fn;
+				var entries = mod.__entriesID;
+
+				for (i => entryID in entries) {
+					var value = getValue(entryID, player, column);
+					__entriesArray[i] = value;
+				}
+
+				_modInput.inputs = __entriesArray;
+				fn(_modInput, modOutput);
+			}
+
+			return modOutput;
+		}
+
+	var _modInput:MModInput = {
+		inputs: [],
+		yDistance: 0,
+		nTime: 0,
+		nLength: 0,
+		nProgress: 0,
+		nColumn: 0,
+		nPlayer: 0,
+		mTime: 0,
+		mStep: 0,
+		mBeat: 0,
+		mBar: 0,
+		sSpeed: 0,
+		baseX: 0,
+		baseY: 0
+	};
+
+	var _modOutput:MModOutput = {
+		x: 0,
+		y: 0,
+		z: 0,
+		r: 0,
+		g: 0,
+		b: 0,
+		a: 0,
+		or: 0,
+		og: 0,
+		ob: 0,
+		oa: 0,
+		rx: 0,
+		ry: 0,
+		rz: 0,
+		sx: 0,
+		sy: 0,
+		skx: 0,
+		sky: 0
+	};
+
+	inline function resetIO() {
+		_modInput = {
+			inputs: [],
+			yDistance: 0,
+			nTime: 0,
+			nLength: 0,
+			nProgress: 0,
+			nColumn: 0,
+			nPlayer: 0,
+			mTime: 0,
+			mStep: 0,
+			mBeat: 0,
+			mBar: 0,
+			sSpeed: 1,
+			baseX: 0,
+			baseY: 0
+		};
+
+		_modOutput = {
+			x: 0,
+			y: 0,
+			z: 0,
+			r: 0,
+			g: 0,
+			b: 0,
+			a: 0,
+			or: 0,
+			og: 0,
+			ob: 0,
+			oa: 0,
+			rx: 0,
+			ry: 0,
+			rz: 0,
+			sx: 0,
+			sy: 0,
+			skx: 0,
+			sky: 0
+		};
+	}
+}

@@ -217,7 +217,7 @@ class StrumLineRenderer extends Object {
 				right0.y = hxd.Math.lerp(right0.y, right1.y, factor);
 				right0.z = hxd.Math.lerp(right0.z, right1.z, factor);
 
-				tv = hxd.Math.lerp(tv, bv, k);
+				tv = hxd.Math.lerp(tv, bv, factor);
 			}
 
 			pushVert(left0.x, left0.y, left0.z, frame.u, tv, 1, 1, 1, 1);
