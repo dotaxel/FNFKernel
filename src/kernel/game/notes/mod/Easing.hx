@@ -201,11 +201,13 @@ class Easing {
 		return t * t * ((a + 1) * t + a) + 1;
 	}
 
-	static function inOutBackInternal(t:Float, a:Float)
-		return t < 0.5 && 0.5 * inBackInternal(t * 2, a) || 0.5 + 0.5 * outBackInternal(t * 2 - 1, a);
+	static function inOutBackInternal(t:Float, a:Float):Float {
+		return t < 0.5 ? 0.5 * inBackInternal(t * 2, a) : 0.5 + 0.5 * outBackInternal(t * 2 - 1, a);
+	}
 
-	static function outInBackInternal(t:Float, a:Float)
-		return t < 0.5 && 0.5 * outBackInternal(t * 2, a) || 0.5 + 0.5 * inBackInternal(t * 2 - 1, a);
+	static function outInBackInternal(t:Float, a:Float):Float {
+		return t < 0.5 ? 0.5 * outBackInternal(t * 2, a) : 0.5 + 0.5 * inBackInternal(t * 2 - 1, a);
+	}
 
 	public static function inBack(t:Float)
 		return inBackInternal(t, 1.70158);
