@@ -1,3 +1,4 @@
+import kernel.game.Song;
 import kernel.scenes.AnimateTest;
 import kernel.Assets;
 import hxd.res.BitmapFont;
@@ -27,31 +28,32 @@ import hxd.Window;
 import hxd.System;
 
 class Main extends hxd.App {
-    inline public static var WIDTH:Float = 1280;
-    inline public static var HEIGHT:Float = 720;
+	inline public static var WIDTH:Float = 1280;
+	inline public static var HEIGHT:Float = 720;
 
-    inline public static var HWIDTH:Float = .5 * WIDTH;
-    inline public static var HHEIGHT:Float = .5 * HEIGHT;
+	inline public static var HWIDTH:Float = .5 * WIDTH;
+	inline public static var HHEIGHT:Float = .5 * HEIGHT;
 
-    public static var TIME_SCALE:Float = 1;
-    static var MODS_ROOT:String = "./mods/";
+	public static var TIME_SCALE:Float = 1;
+	static var MODS_ROOT:String = "./mods/";
 
-    // workaround to display things on top of the main scene
+	// workaround to display things on top of the main scene
 	var globalOverlay:Scene;
 
 	var gameplay:Gameplay;
 
 	static function main() {
 		hxd.Res.initLocal();
-        BASS.init(-1, 44100, 0);
+		BASS.init(-1, 44100, 0);
 
-        Polymod.onError = (err) -> {
-            trace(err.message);
-        };
+		Polymod.onError = (err) -> {
+			trace(err.message);
+		};
 
-        Stage.initRegistry();
-        Character.initRegistry();
-        NoteSkin.initRegistry();
+		Stage.initRegistry();
+		Character.initRegistry();
+		NoteSkin.initRegistry();
+		Song.initRegistry();
 
 		new Main();
 	}
@@ -59,16 +61,16 @@ class Main extends hxd.App {
 	override function init() {
 		super.init();
 
-        @:privateAccess
-        KSparrow.emptyTex = Texture.fromColor(0, 0);
+		@:privateAccess
+		KSparrow.emptyTex = Texture.fromColor(0, 0);
 
-        setupOverlay();
+		setupOverlay();
 
-        loadApp();
+		loadApp();
 
-        Window.getInstance().addEventTarget(onEvent);
-        Window.getInstance().vsync = true;
-        
+		Window.getInstance().addEventTarget(onEvent);
+		Window.getInstance().vsync = true;
+
 		h3d.Engine.getCurrent().backgroundColor = 0xFF202020;
 	}
 
@@ -77,76 +79,75 @@ class Main extends hxd.App {
 		overlay.render(e);
 	}
 
-    override function update(dt:Float) {
-        super.update(dt);
+	override function update(dt:Float) {
+		super.update(dt);
 
-        updateOverlay();
+		updateOverlay();
 
-        Updater.run();
-    }
+		Updater.run();
+	}
 
-    override function dispose() {
-        super.dispose();
+	override function dispose() {
+		super.dispose();
 
-        BASS.bfree();
-    }
+		BASS.bfree();
+	}
 
-    function onEvent(event : Event) {
-        switch(event.kind) {
-            case EKeyDown:
-                if (event.keyCode == Key.F5)
-                    loadApp();
-            case _:
-        }
-    }
+	function onEvent(event:Event) {
+		switch (event.kind) {
+			case EKeyDown:
+				if (event.keyCode == Key.F5)
+					loadApp();
+			case _:
+		}
+	}
 
-    var mustReload = false;
-    function loadApp()
-    {
-        if (mustReload)
-        {
-            trace("RELOADING, RELOADING");
+	var mustReload = false;
 
-            setScene(new Scene(), true);
-            
-            Polymod.clearScripts();
-        }
+	function loadApp() {
+		if (mustReload) {
+			trace("RELOADING, RELOADING");
 
-        Polymod.addDefaultImport(hxd.Math, "HeapsMath");
+			setScene(new Scene(), true);
 
-        Polymod.init({
-            modRoot: MODS_ROOT,
-            dirs:[""],
-            useScriptedClasses: true
-        });
+			Polymod.clearScripts();
+		}
 
-        // Polymod.registerAllScriptClasses();
+		Polymod.addDefaultImport(hxd.Math, "HeapsMath");
 
-        Stage.registry.loadEntries();
-        Character.registry.loadEntries();
-        NoteSkin.registry.loadEntries();
+		Polymod.init({
+			modRoot: MODS_ROOT,
+			dirs: ["mod0"],
+			useScriptedClasses: true
+		});
 
-        gameplay = new Gameplay("2hot");
+		// Polymod.registerAllScriptClasses();
+
+		Stage.registry.loadEntries();
+		Character.registry.loadEntries();
+		NoteSkin.registry.loadEntries();
+		Song.registry.loadEntries();
+
+		gameplay = new Gameplay("test");
 		setScene(gameplay);
 
-        // final test = new AnimateTest();
-        // setScene(test);
+		// final test = new AnimateTest();
+		// setScene(test);
 
-        mustReload = true;
-    }
+		mustReload = true;
+	}
 
-    // overlay stuff
+	// overlay stuff
 	var overlay:Scene;
 	var fpsBack:Graphics;
 	var fpsCounter:Text;
 	var fpsLabel:Text;
 	var memLabel:Text;
 
-    function setupOverlay()
-    {
+	function setupOverlay() {
 		overlay = new Scene();
 		overlay.defaultSmooth = true;
-        // overlay.scaleMode = Fixed(1280, 720, 1, Center, Center);
+		// overlay.scaleMode = Fixed(1280, 720, 1, Center, Center);
 		overlay.scaleMode = AutoZoom(1280, 720);
 
 		fpsBack = new Graphics();
@@ -157,7 +158,7 @@ class Main extends hxd.App {
 		fpsBack.endFill();
 		overlay.addChild(fpsBack);
 
-        var font = Assets.loadFont("consolas");
+		var font = Assets.loadFont("consolas");
 		font.resizeTo(28);
 
 		fpsCounter = new Text(font);
@@ -182,17 +183,16 @@ class Main extends hxd.App {
 		memLabel.scale(0.7);
 		memLabel.color = new Vector4(185 / 255, 185 / 255, 185 / 255, 1);
 		overlay.addChild(memLabel);
-    }
+	}
 
-    var fpsTmr = 0.;
+	var fpsTmr = 0.;
 
-    function updateOverlay()
-    {
-        fpsTmr -= Timer.dt;
+	function updateOverlay() {
+		fpsTmr -= Timer.dt;
 
-        if (fpsTmr > 0)
-            return;
-        
+		if (fpsTmr > 0)
+			return;
+
 		var currentFps = hxd.Timer.fps();
 		var currentMem = Gc.stats().currentMemory;
 		fpsCounter.text = Std.string(Math.round(currentFps));
@@ -206,5 +206,5 @@ class Main extends hxd.App {
 		fpsBack.scaleY = fpsLabel.textHeight + memLabel.textHeight - 4;
 
 		fpsTmr = 1.5;
-    }
+	}
 }

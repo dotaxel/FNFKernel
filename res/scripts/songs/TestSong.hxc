@@ -1,0 +1,20 @@
+import kernel.game.Song;
+import kernel.scenes.Gameplay;
+import kernel.Constants;
+
+class TestSong extends Song
+{
+      public function new(id)
+      {
+            super("test");
+      }
+
+      override public function setup()
+      {
+            trace(1);
+
+            Constants.HOLD_MOD_GRAIN = 2;
+            Gameplay.instance.modman.setValueByName(.5, "scrollspeedmult");
+            Gameplay.instance.modman.setValueByName(1, "drunk");
+      }
+}
