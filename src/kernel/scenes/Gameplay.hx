@@ -1,5 +1,6 @@
 package kernel.scenes;
 
+import kernel.game.Song;
 import kernel.game.notes.mod.Modman;
 import kernel.system.K3Scene;
 import motion.easing.IEasing;
@@ -36,7 +37,9 @@ class Gameplay extends K3Scene {
 	static final basePos = new Vector();
 	static final baseTarget = new Vector();
 
-	public var currentSong:String;
+	public var song:Song;
+
+	@:redirect(song.chart)
 	public var chart:ChartFmt;
 
 	public var audio:Playback;
@@ -72,14 +75,12 @@ class Gameplay extends K3Scene {
 	var hDebugGfx:Graphics;
 	var debugMode:Bool;
 
-	public function new(song:String) {
+	public function new(id:String) {
 		super();
 
 		instance = this;
 
-		currentSong = song;
-
-		chart = cast Json.parse(Assets.rSongs('$currentSong/chart.json').toText());
+		song = Song.registry.fetchByID(id);
 
 		// cameras
 		{
@@ -110,19 +111,19 @@ class Gameplay extends K3Scene {
 
 			vocalTracks = [];
 
-			inst = Util.buildAudioStream(Assets.rSongs('$currentSong/Inst.ogg'));
+			inst = Util.buildAudioStream(Assets.rData('songs/${song.id}/Inst.ogg'));
 			audio.uploadChannel(inst);
 
 			// TODO: resolve playerVocal or sum
 			switch (chart.vocals) {
 				case SINGLE:
-					final track = Util.buildAudioStream(Assets.rSongs('$currentSong/Voices.ogg'));
+					final track = Util.buildAudioStream(Assets.rData('songs/${song.id}/Voices.ogg'));
 					audio.uploadChannel(track);
 					vocalTracks.push(track);
 				case SPLIT_BY_ROLE | SPLIT_BY_SINGER:
 					final list = chart.vocals == SPLIT_BY_ROLE ? ["opponent", "player", "extra"] : chart.characters;
 					for (option in list) {
-						final asset = Assets.rSongs('$currentSong/Voices-$option.ogg', true);
+						final asset = Assets.rSongs('${song.id}/Voices-$option.ogg', true);
 						if (asset != null) {
 							final track = Util.buildAudioStream(asset);
 							audio.uploadChannel(track);
@@ -137,7 +138,7 @@ class Gameplay extends K3Scene {
 
 		// gameplay
 		{
-			stage = Stage.registry.fetchByID(chart.stage);
+			stage = Stage.registry.fetchByID(chart.stage) ?? Stage.registry.fetchByID("default");
 			addChildGame(stage);
 
 			// load characters
@@ -149,7 +150,7 @@ class Gameplay extends K3Scene {
 				if (character == null)
 					continue;
 
-				character.setup();
+				//character.setup();
 				characters.set(charID, character);
 
 				stage.addCharacter(character);
@@ -178,10 +179,20 @@ class Gameplay extends K3Scene {
 
 			modman.attachStrumlines(strumLines);
 
-			stage.setup();
+			//stage.setup();
 
 			eventTimeline = new SongEventTimeline();
 			eventTimeline.build(chart.events);
+		}
+
+		// setup all stuff
+		{
+		      for (char in characters)
+			      char.setup();
+
+			stage.setup();
+
+			song.setup();
 		}
 
 		gDebugGfx = new Graphics();

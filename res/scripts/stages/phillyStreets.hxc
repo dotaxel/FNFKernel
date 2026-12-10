@@ -122,7 +122,7 @@ class PhillyStreets extends Stage
         super.setup();
 
         //Gameplay.instance.modman.setValueByName(1, "bumpy");
-        Gameplay.instance.modman.setValueByName(1, "drunk");
+        Gameplay.instance.modman.setValueByName(1, "sudden");
         //Gameplay.instance.modman.setValueByName(0.5, "scrollmod");
         //Gameplay.instance.modman.setValueByName(1, "drunk");
     }

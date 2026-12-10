@@ -14,6 +14,8 @@ import kernel.system.registry.IRegistryEntry;
  * then there we say if it does have breaking changes
  * then with that inf we compare the entry version with the current
  * or pasts and check changes ns tuff
+ *
+ * no fucking clue what i was tellin up there
  */
 abstract class RegistryImpl<T:IRegistryEntry<J>, J> {
 	public var registryIdent:String;
