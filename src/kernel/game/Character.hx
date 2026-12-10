@@ -10,7 +10,7 @@ import haxe.Json;
 import kernel.system.fmt.CharacterFmt;
 import haxe.ds.StringMap;
 
-@:registryClassName("CharacterRegistry")
+@:registryConstructor("CharacterRegistry", "characters")
 class Character extends K3Sprite implements IRegistryGen<CharacterFmt> {
 	static final CHARACTER_ANIMATIONS:Array<String> = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'];
 
@@ -95,7 +95,7 @@ class Character extends K3Sprite implements IRegistryGen<CharacterFmt> {
 			Util.setFakeDeltaTime(0);
 			updateInternal();
 			Util.setFakeDeltaTime();
-			
+
 			idleBounds = getBounds();
 		}
 	}

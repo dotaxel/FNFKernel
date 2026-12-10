@@ -39,6 +39,12 @@ class Assets
         return 'images/$path';
     }
 
+    static function pData(path:String)
+    {
+        return 'data/$path';
+    }
+
+
     // RESOURCE CALLS //
     static function rImages(path:String, ?fcu:Bool)
     {
@@ -52,7 +58,7 @@ class Assets
 
     static function rData(path:String, ?fcu:Bool)
     {
-        return resolveRes('data/$path', fcu);
+        return resolveRes(pData(path), fcu);
     }
 
     static function loadFont(name:String):Font

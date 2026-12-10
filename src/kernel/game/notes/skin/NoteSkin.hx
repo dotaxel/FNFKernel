@@ -7,7 +7,7 @@ import haxe.ds.StringMap;
 import kernel.system.fmt.NoteSkinFmt;
 import kernel.system.registry.IRegistryEntry;
 
-@:registryClassName("NoteSkinRegistry")
+@:registryConstructor("NoteSkinRegistry", "noteskins")
 class NoteSkin implements IRegistryGen<NoteSkinFmt>
 {
     public var id:String;

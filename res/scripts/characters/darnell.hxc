@@ -1,8 +1,0 @@
-import kernel.game.Character;
-
-class Darnell extends Character
-{
-    public function new() {
-        super("darnell");
-    }    
-}

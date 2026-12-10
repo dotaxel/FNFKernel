@@ -13,7 +13,7 @@ import kernel.system.fmt.StageFmt;
 
 // This is like the main scene
 
-@:registryClassName("StageRegistry")
+@:registryConstructor("StageRegistry", "stages")
 class Stage extends Object implements IRegistryGen<StageFmt> {
 	public var id:String;
 	public var data:StageFmt;

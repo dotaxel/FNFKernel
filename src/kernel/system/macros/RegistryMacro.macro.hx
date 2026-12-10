@@ -34,6 +34,7 @@ class RegistryMacro {
 
 		var dataFormatPath:TypePath = null;
 		var registryClassName:String = "Unknown";
+		var registryDataFolder:String = "";
 
 		for (itf in cls.interfaces) {
 			if (itf.t.get().name == "IRegistryGen") {
@@ -52,10 +53,15 @@ class RegistryMacro {
 		debug("Data format for current class its: " + dataFormatPath.name);
 
 		for (meta in cls.meta.get()) {
-			if (meta.name == ":registryClassName") {
+			if (meta.name == ":registryConstructor") {
 				switch (meta.params[0].expr) {
 					case EConst(CString(s, kind)):
 						registryClassName = s;
+					case _:
+				}
+				switch (meta.params[1].expr) {
+					case EConst(CString(s, kind)):
+						registryDataFolder = s;
 					case _:
 				}
 			}
@@ -89,6 +95,12 @@ class RegistryMacro {
 		debug("Scripted class code: \n" + printer.printTypeDefinition(scriptedClass));
 		Context.defineType(scriptedClass);
 
+		// this or doing the fucking nested switch
+		final baseClassPath:TypePath = {
+			pack: cls.pack,
+			name: cls.name
+		};
+
 		var scriptedClassExpr = makeTypePath(cls.pack, "Scripted" + cls.name);
 		var registryClass:TypeDefinition = {
 			pos: Context.currentPos(),
@@ -117,7 +129,7 @@ class RegistryMacro {
 					access: [AOverride]
 				},
 				{
-					name: "createEntry",
+					name: "createScriptedEntry",
 					kind: FFun({
 						args: [
 							{
@@ -127,6 +139,22 @@ class RegistryMacro {
 						],
 						expr: macro {
 							return $e{scriptedClassExpr}.scriptInit(clsName, "Unknown");
+						}
+					}),
+					pos: Context.currentPos(),
+					access: [AOverride]
+				},
+				{
+					name: "createEntry",
+					kind: FFun({
+						args: [
+							{
+								name: "id",
+								type: macro:String
+							}
+						],
+						expr: macro {
+							return new $baseClassPath (id);
 						}
 					}),
 					pos: Context.currentPos(),
@@ -143,7 +171,6 @@ class RegistryMacro {
 			name: registryClass.name
 		};
 
-
 		fields = fields.concat([
 			{
 				name: "registry",
@@ -159,7 +186,7 @@ class RegistryMacro {
 				kind: FFun({
 					args: [],
 					expr: macro {
-						registry = new $registryClassPath ( $v{registryClassName} );
+						registry = new $registryClassPath ( $v{registryClassName}, $v{registryDataFolder} );
 					}
 				}),
 				access: [APublic, AStatic],

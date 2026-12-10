@@ -1,8 +1,0 @@
-import kernel.game.Character;
-
-class PicoPlayable extends Character
-{
-    public function new() {
-        super("pico-playable");
-    }    
-}

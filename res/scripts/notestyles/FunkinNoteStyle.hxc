@@ -1,9 +1,0 @@
-import kernel.game.notes.skin.NoteSkin;
-
-class FunkinNoteStyle extends NoteSkin
-{
-    public function new()
-    {
-        super("funkin");
-    }
-}
