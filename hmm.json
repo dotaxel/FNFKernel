@@ -1,0 +1,59 @@
+{
+      "dependencies": [
+            {
+                  "name": "heaps",
+                  "type": "git",
+                  "url": "https://github.com/dotaxel/heaps",
+                  "ref": "master",
+                  "dir": null
+            },
+            {
+                  "name": "polymod",
+                  "type": "git",
+                  "url": "https://github.com/dotaxel/polymod",
+                  "ref": "heaps",
+                  "dir": null
+            },
+            {
+                  "name": "hldx",
+                  "type": "haxelib",
+                  "version": "1.15.0"
+            },
+            {
+                  "name": "emitter",
+                  "type": "haxelib",
+                  "version": "1.0.0"
+            },
+            {
+                  "name": "actuate",
+                  "type": "haxelib",
+                  "version": "1.9.0"
+            },
+            {
+                  "name": "moonchart",
+                  "type": "haxelib",
+                  "version": "0.5.1"
+            },
+            {
+                  "name": "hlbass",
+                  "type": "git",
+                  "url": "https://github.com/dotaxel/hlbass",
+                  "ref": "main",
+                  "dir": null
+            },
+            {
+                  "name": "heaps-animate",
+                  "type": "git",
+                  "url": "https://github.com/dotaxel/heaps-animate",
+                  "ref": "main",
+                  "dir": null
+            },
+            {
+                  "name": "thx.semver",
+                  "type": "git",
+                  "url": "https://github.com/fponticelli/thx.semver",
+                  "ref": "bdb191f",
+                  "dir": null
+            }
+      ]
+}
