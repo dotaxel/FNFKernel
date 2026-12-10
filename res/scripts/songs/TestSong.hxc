@@ -17,21 +17,24 @@ class TestSong extends Song
 
             Constants.HOLD_MOD_GRAIN = 2;
             modman.setValueByName(.5, "scrollspeedmult");
+            modman.setValueByName(1, "drunk");
 
             modman.events.pre();
 
             var x = 1;
             for (i in 0...16)
             {
-                  var b = i;
+                  var b = i * 2;
                   modman.events.eSet(b, "tipsy", x);
-                  modman.events.eEase(b, 1, "tipsy", 0, Easing.outCirc);
+                  modman.events.eEase(b, 2, "tipsy", 0, Easing.outCirc);
 
                   modman.events.eSet(b, "x", x * 30);
-                  modman.events.eEase(b, 1, "x", 0, Easing.outCirc);
+                  modman.events.eEase(b, 2, "x", 0, Easing.outCirc);
 
                   x *= -1;
             }
+            modman.events.eEase(2, 8, "twirl", 1);
+            modman.events.eEase(4, 8, "sudden", 1);
 
             modman.events.post();
       }
