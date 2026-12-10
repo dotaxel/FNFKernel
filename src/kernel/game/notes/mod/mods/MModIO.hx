@@ -24,6 +24,7 @@ typedef MModInput = {
 
 	// Music data
 	mTime:Float,
+	mBPM:Float,
 	mStep:Float,
 	mBeat:Float,
 	mBar:Float,

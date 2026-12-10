@@ -25,4 +25,8 @@ class KMath {
 	inline static function fmod(x:Float, y:Float):Float {
 		return x - truncate(x / y) * y;
 	}
+
+	inline static function quantize(f:Float, fRoundInterval:Float):Float {
+		return Std.int( (f + fRoundInterval/2)/fRoundInterval ) * fRoundInterval;
+	}
 }

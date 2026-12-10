@@ -11,8 +11,10 @@ typedef MMod = {
 	fn: (MModInput, MModOutput)->MModOutput,
 
 	entries:Array<String>,
-
 	?defaultValues:Array<Float>,
+
+	?properties:Array<Float>,
+	?updateFn:(Float) -> Void,
 
 	/**
 	 * Extra field to register aliases.

@@ -18,7 +18,7 @@ class Constants
 	public static var HOLD_END_LENGTH:Int = 55; // px
 	public static var HOLD_MOD_GRAIN:Float = 1.5;
 
-	public static var MS_PER_PIXEL:Int = 700; // px
+	public static var MS_PER_PIXEL:Int = 1000; // px
 
 	public static final NOTE_WIDTH = 160 * 0.7;
 	public static final NOTE_SCALE = 0.7;

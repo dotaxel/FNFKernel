@@ -1,5 +1,7 @@
 package kernel.game.notes.mod.mods;
 
+import kernel.system.Updater;
+import kernel.system.IUpdatable;
 import kernel.scenes.Gameplay;
 import kernel.game.notes.mod.mods.MModIO;
 import kernel.game.notes.mod.Util;
@@ -8,7 +10,7 @@ import kernel.game.notes.Strum;
 import haxe.ds.StringMap;
 import haxe.ds.Vector;
 
-class ModProcessor {
+class ModProcessor implements IUpdatable {
 	static var __entriesArray:Array<Float> = {
 		final _ = [];
 		_.resize(32);
@@ -25,7 +27,14 @@ class ModProcessor {
 		modLookup = new StringMap<MMod>();
 
 		entryValues = new Vector(Modman.MAX_MODS * Modman.MAX_PLAYERS * Modman.MAX_COLS, 0.);
+
+		Updater.register(this);
 	}
+
+	public function update(dt)
+	      for (mod in modList)
+			if (mod.updateFn != null)
+			      mod.updateFn(dt);
 
 	public function register(mod:Null<MMod>) {
 		if (!validate(mod))
@@ -87,129 +96,131 @@ class ModProcessor {
 	inline function rGetId(name:String):Int
 		return rNameToID.get(name.toLowerCase());
 
-		// Sample for Hold Note
-		inline public function getHoldSamples(prop:MProp):Array<MModOutput> {
-			resetIO();
+	// Sample for Hold Note
+	inline public function getHoldSamples(prop:MProp):Array<MModOutput> {
+		resetIO();
 
-			final note = prop.asNote();
+		final note = prop.asNote();
 
-			final time = note.time;
-			final column = note.lane;
-			final player = note.player;
-			final sl = Gameplay.instance.strumLines[player];
-			final sm = sl.bStrum[column];
+		final time = note.time;
+		final column = note.lane;
+		final player = note.player;
+		final sl = Gameplay.instance.strumLines[player];
+		final sm = sl.bStrum[column];
 
-			var grain = Gameplay.instance.audio.stepDuration / Constants.HOLD_MOD_GRAIN;
-			var len = note.length;
+		var grain = Gameplay.instance.audio.stepDuration / Constants.HOLD_MOD_GRAIN;
+		var len = note.length;
 
-			var segmentCount = Math.floor(len / grain);
+		var segmentCount = Math.floor(len / grain);
 
-			var samples = [];
+		var samples = [];
 
-			// TODO: document/explain dis
-			for (segment in 0...1 + segmentCount + 2)
-			{
-			      final interpTime = time + (grain * (segment - 1));
-				final smp = getSampleCommon(Util.calcNoteXPos(column, sl.data.spacing), 0, interpTime, column, sl.bStrum.length, player, len,
+		// TODO: document/explain dis
+		for (segment in 0...1 + segmentCount + 2) {
+			final interpTime = time + (grain * (segment - 1));
+			final smp = getSampleCommon(Util.calcNoteXPos(column, sl.data.spacing), 0, interpTime, column, sl.bStrum.length, player, len,
 				Util.calcNoteYPos(interpTime, Gameplay.instance.audio));
 
-				samples.push(smp);
-			}
-			return samples;
+			samples.push(smp);
+		}
+		return samples;
+	}
+
+	// Sample for Tap note or strum
+	inline public function getTapSample(prop:MProp):MModOutput {
+		resetIO();
+
+		var sl = null;
+		var sm = null;
+		var time = 0.;
+		var len = 0.;
+		var prog = 0.;
+		var column = 0;
+		var player = 0;
+
+		if (prop.isStrum()) {
+			final strum = prop.asStrum();
+			column = strum.lane;
+			player = strum.player;
+			sl = Gameplay.instance.strumLines[player];
+			sm = strum;
+		} else if (prop.isNote()) {
+			final tap = prop.asNote();
+			time = tap.time;
+			len = tap.length;
+			column = tap.lane;
+			player = tap.player;
+			sl = Gameplay.instance.strumLines[player];
+			sm = sl.bStrum[column];
 		}
 
-		// Sample for Tap note or strum
-		inline public function getTapSample(prop:MProp):MModOutput {
-			resetIO();
+		return getSampleCommon(Util.calcNoteXPos(column, sl.data.spacing) + Constants.NOTE_WIDTH * .5, Constants.NOTE_WIDTH * .5, time, column,
+			sl.bStrum.length, player, len, prop.isStrum() ? 0 : Util.calcNoteYPos(time, Gameplay.instance.audio));
+	}
 
-			var sl = null;
-			var sm = null;
-			var time = 0.;
-			var len = 0.;
-			var prog = 0.;
-			var column = 0;
-			var player = 0;
+	inline private function getSampleCommon(baseX, baseY, time, column, totalColumns, player, length, yDist) {
+		// Setup input
+		_modInput.baseX = baseX;
+		_modInput.baseY = baseY;
 
-			if (prop.isStrum()) {
-				final strum = prop.asStrum();
-				column = strum.lane;
-				player = strum.player;
-				sl = Gameplay.instance.strumLines[player];
-				sm = strum;
-			} else if (prop.isNote()) {
-				final tap = prop.asNote();
-				time = tap.time;
-				column = tap.lane;
-				player = tap.player;
-				sl = Gameplay.instance.strumLines[player];
-				sm = sl.bStrum[column];
+		_modInput.nTime = time;
+		_modInput.nLength = length;
+		_modInput.nColumn = column;
+		_modInput.nPlayer = player;
+
+		_modInput.yDistance = yDist;
+		_modInput.sSpeed = 1;
+
+		_modInput.mBPM = Gameplay.instance.audio.bpm;
+		_modInput.mTime = Gameplay.instance.audio.getCurrentTime();
+		_modInput.mStep = Gameplay.instance.audio.currentDecStep;
+		_modInput.mBeat = Gameplay.instance.audio.currentDecBeat;
+		_modInput.mBar = Gameplay.instance.audio.currentDecBar;
+
+		_modInput.dTotalColumns = totalColumns;
+
+		var modOutput:MModOutput = {
+			x: _modInput.baseX,
+			y: _modInput.baseY,
+			z: 0,
+
+			sx: 1,
+			sy: 1,
+
+			r: 1,
+			g: 1,
+			b: 1,
+			a: 1,
+
+			or: 0,
+			og: 0,
+			ob: 0,
+			oa: 0,
+
+			rx: 0,
+			ry: 0,
+			rz: 0,
+
+			skx: 0,
+			sky: 0
+		};
+
+		for (mod in modList) {
+			var i:Int = 0;
+			var fn = mod.fn;
+			var entries = mod.__entriesID;
+
+			for (i => entryID in entries) {
+				var value = getValue(entryID, player, column);
+				__entriesArray[i] = value;
 			}
 
-			return getSampleCommon(Util.calcNoteXPos(column, sl.data.spacing) + Constants.NOTE_WIDTH * .5,  Constants.NOTE_WIDTH * .5, time, column, sl.bStrum.length, player, len,
-				prop.isStrum() ? 0 : Util.calcNoteYPos(time, Gameplay.instance.audio));
+			_modInput.inputs = __entriesArray;
+			fn(_modInput, modOutput);
 		}
 
-		inline private function getSampleCommon(baseX, baseY, time, column, totalColumns, player, length, yDist) {
-			// Setup input
-			_modInput.baseX = baseX;
-			_modInput.baseY = baseY;
-
-			_modInput.nTime = time;
-			_modInput.nColumn = column;
-			_modInput.nPlayer = player;
-
-			_modInput.yDistance = yDist;
-
-			_modInput.mTime = Gameplay.instance.audio.getCurrentTime();
-			_modInput.mStep = Gameplay.instance.audio.currentDecStep;
-			_modInput.mBeat = Gameplay.instance.audio.currentDecBeat;
-			_modInput.mBar = Gameplay.instance.audio.currentDecBar;
-
-			_modInput.sSpeed = 1;
-			_modInput.dTotalColumns = totalColumns;
-
-			var modOutput:MModOutput = {
-				x: _modInput.baseX,
-				y: _modInput.baseY,
-				z: 0,
-
-				sx: 1,
-				sy: 1,
-
-				r: 1,
-				g: 1,
-				b: 1,
-				a: 1,
-
-				or: 0,
-				og: 0,
-				ob: 0,
-				oa: 0,
-
-				rx: 0,
-				ry: 0,
-				rz: 0,
-
-				skx: 0,
-				sky: 0
-			};
-
-			for (mod in modList) {
-				var i:Int = 0;
-				var fn = mod.fn;
-				var entries = mod.__entriesID;
-
-				for (i => entryID in entries) {
-					var value = getValue(entryID, player, column);
-					__entriesArray[i] = value;
-				}
-
-				_modInput.inputs = __entriesArray;
-				fn(_modInput, modOutput);
-			}
-
-			return modOutput;
-		}
+		return modOutput;
+	}
 
 	var _modInput:MModInput = {
 		inputs: [],
@@ -219,6 +230,7 @@ class ModProcessor {
 		nProgress: 0,
 		nColumn: 0,
 		nPlayer: 0,
+		mBPM: 0,
 		mTime: 0,
 		mStep: 0,
 		mBeat: 0,
@@ -259,6 +271,7 @@ class ModProcessor {
 			nProgress: 0,
 			nColumn: 0,
 			nPlayer: 0,
+			mBPM: 0,
 			mTime: 0,
 			mStep: 0,
 			mBeat: 0,

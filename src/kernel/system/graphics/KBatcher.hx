@@ -1,5 +1,7 @@
 package kernel.system.graphics;
 
+import h3d.Matrix;
+import kernel.impl.KSparrow.KSparrowFrame;
 import h3d.col.Bounds;
 import h3d.Engine;
 import h3d.Buffer;
@@ -53,11 +55,11 @@ class KBatcher extends Object {
 		var mat = h3d.mat.Material.create(tex);
 		mat.mainPass.addShader(new KBatcherShader());
 
-		mat.mainPass.culling = None;
-		mat.mainPass.depthWrite = false;
-		mat.mainPass.depthTest = Always;
 		mat.blendMode = Alpha;
+		mat.mainPass.depth(false, LessEqual);
+		mat.mainPass.culling = None;
 		mat.mainPass.enableLights = false;
+		mat.shadows = false;
 
 		// THIS FIXED THE MASSIVE MEMORY LEAK ON HLDX
 		// WHY? NO FUCKING CLUE
@@ -78,21 +80,63 @@ class KBatcher extends Object {
 		maxX = maxY = maxZ = Math.NEGATIVE_INFINITY;
 	}
 
-	public function uploadQuad(pos:Vector, scale:Vector, color:Vector4, colorOffset:Vector4, s:Tile) {
+	var _v0 = new Vector();
+	var _v1 = new Vector();
+	var _v2 = new Vector();
+	var _v3 = new Vector();
+	var _v4 = new Vector();
+	var _m = new Matrix();
+
+	public function uploadQuad(pos:Vector, scale:Vector, color:Vector4, colorOffset:Vector4, rotationVector:Vector4, s:Tile) {
 		if (!insideBatch)
 			throw "not in batch";
 		if (quadCount >= capacity)
 			wtf();
 
-		var x0 = pos.x + s.dx * scale.x;
-		var y0 = pos.y + s.dy * scale.y;
-		var x1 = x0 + s.width * scale.x;
-		var y1 = y0 + s.height * scale.y;
+		var ox = s.dx * scale.x;
+		var oy = s.dy * scale.y;
 
-		pushVertColorVec(x0, y0, pos.z, s.u, s.v, color, colorOffset);
-		pushVertColorVec(x1, y0, pos.z, s.u2, s.v, color, colorOffset);
-		pushVertColorVec(x0, y1, pos.z, s.u, s.v2, color, colorOffset);
-		pushVertColorVec(x1, y1, pos.z, s.u2, s.v2, color, colorOffset);
+		var w = s.width;
+		var h = s.height;
+		var fw = s.width;
+		var fh = s.height;
+
+		if (s is KSparrowFrame) {
+			final k:KSparrowFrame = cast s;
+			fw = k.sourceSize.x;
+			fh = k.sourceSize.y;
+		}
+
+		var x0 = pos.x - fw * scale.x * .5 + ox;
+		var y0 = pos.y - fh * scale.y * .5 + oy;
+		var x1 = x0 + w * scale.x;
+		var y1 = y0 + h * scale.y;
+
+		_v0.set(x0, y0);
+		_v1.set(x1, y0);
+		_v2.set(x0, y1);
+		_v3.set(x1, y1);
+
+		final cx = hxd.Math.lerp(x0, x1, 0.5);
+		final cy = hxd.Math.lerp(y0, y1, 0.5);
+
+		rotationVector.scale3(Math.PI / 180);
+
+		_m.identity();
+		_m.translate(-cx, -cy);
+		_m.rotate(rotationVector.x, rotationVector.y, rotationVector.z);
+		_m.translate(cx, cy);
+		_m.translate(0, 0, pos.z);
+
+		_v0 = _v0 * _m;
+		_v1 = _v1 * _m;
+		_v2 = _v2 * _m;
+		_v3 = _v3 * _m;
+
+		pushVertColorVec(_v0.x, _v0.y, _v0.z, s.u, s.v, color, colorOffset);
+		pushVertColorVec(_v1.x, _v1.y, _v1.z, s.u2, s.v, color, colorOffset);
+		pushVertColorVec(_v2.x, _v2.y, _v2.z, s.u, s.v2, color, colorOffset);
+		pushVertColorVec(_v3.x, _v3.y, _v3.z, s.u2, s.v2, color, colorOffset);
 		quadCount++;
 	}
 
@@ -241,7 +285,7 @@ private class KBatcherShader extends hxsl.Shader {
 		};
 		var pixelColor:Vec4;
 		function fragment() {
-			pixelColor = vec4(pixelColor.rgb * input.color.rgb + input.offset.rgb * pixelColor.a, pixelColor.a * input.color.a + input.offset.a);
+			pixelColor = vec4(pixelColor.rgb * input.color.rgb + input.offset.rgb * pixelColor.a, pixelColor.a * (input.color.a + input.offset.a));
 		}
 	};
 }

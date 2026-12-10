@@ -1,5 +1,6 @@
 package kernel.game.notes.components;
 
+import h3d.Matrix;
 import kernel.scenes.Gameplay;
 import kernel.game.notes.mod.Modman;
 import h3d.scene.Object;
@@ -18,6 +19,7 @@ class StrumLineRenderer extends Object {
 	static final scaleVec:Vector = new Vector();
 	static final colorVec:Vector4 = new Vector4();
 	static final colorOffVec:Vector4 = new Vector4();
+	static final rotVec:Vector4 = new Vector4();
 	static final vertexArray:Array<Float> = [
 		0, 0,
 		0, 0,
@@ -68,7 +70,7 @@ class StrumLineRenderer extends Object {
 			var nIndex = bMinimumRender[lane];
 			var curNote = notes[nIndex];
 
-			while (nIndex < notes.length && notes[nIndex].time - clock.getCurrentTime() < 1.5) {
+			while (nIndex < notes.length && notes[nIndex].time - clock.getCurrentTime() < 4) {
 				curNote = notes[nIndex];
 				drawNote(curNote);
 
@@ -90,17 +92,19 @@ class StrumLineRenderer extends Object {
 		final modSample = Modman.instance.mods.getTapSample(strum);
 
 		// posVec.set(Util.calcNoteXPos(strum.lane, strumLine.data.spacing));
-		posVec.set(modSample.x - Constants.NOTE_WIDTH * .5, modSample.y - Constants.NOTE_WIDTH * .5, modSample.z);
-		scaleVec.set(Constants.NOTE_SCALE, Constants.NOTE_SCALE);
+		posVec.set(modSample.x, modSample.y, modSample.z);
+		scaleVec.set(Constants.NOTE_SCALE * modSample.sx, Constants.NOTE_SCALE * modSample.sy);
+		rotVec.set(modSample.rx, modSample.ry, modSample.rz);
+
 		colorVec.set(modSample.r, modSample.g, modSample.b, modSample.a);
 		colorOffVec.set(modSample.or, modSample.og, modSample.ob, modSample.oa);
 
-		if (tmr > 0) {
-			posVec.x -= 26;
-			posVec.y -= 26;
-		}
+		//if (tmr > 0) {
+		//	posVec.x -= 37 * Constants.NOTE_SCALE * modSample.sx;
+		//	posVec.y -= 37 * Constants.NOTE_SCALE * modSample.sy;
+		//}
 
-		renderer.uploadQuad(posVec, scaleVec, colorVec, colorOffVec, frame);
+		renderer.uploadQuad(posVec, scaleVec, colorVec, colorOffVec, rotVec, frame);
 	}
 
 	inline function drawNote(note:Note) {
@@ -121,16 +125,18 @@ class StrumLineRenderer extends Object {
 		// then draw note
 		final frame = strumLine.noteSkin.noteFrames[note.lane];
 		// posVec.set(Util.calcNoteXPos(note.lane, strumLine.data.spacing), Util.calcNoteYPos(note, strumLine.clock));
-		posVec.set(modSample.x - Constants.NOTE_WIDTH * .5, modSample.y - Constants.NOTE_WIDTH * .5, modSample.z);
-		scaleVec.set(Constants.NOTE_SCALE, Constants.NOTE_SCALE);
+		posVec.set(modSample.x, modSample.y, modSample.z);
+		scaleVec.set(Constants.NOTE_SCALE * modSample.sx, Constants.NOTE_SCALE * modSample.sy);
+		rotVec.set(modSample.rx, modSample.ry, modSample.rz);
 
 		colorVec.set(colorMult * modSample.r, colorMult * modSample.g, colorMult * modSample.b, modSample.a);
 		colorOffVec.set(modSample.or, modSample.og, modSample.ob, modSample.oa);
 
-		renderer.uploadQuad(posVec, scaleVec, colorVec, colorOffVec, frame);
+		renderer.uploadQuad(posVec, scaleVec, colorVec, colorOffVec, rotVec, frame);
 	}
 
 	//  TODO: optimize this (until the logic its finished first)
+	var _m = new Matrix();
 	inline function drawHold(note:Note) {
 		final modSamples = Modman.instance.mods.getHoldSamples(note);
 
@@ -172,8 +178,14 @@ class StrumLineRenderer extends Object {
 
 			v1.z = sample1.z;
 
-			var left = new Vector(-norm.y, norm.x) + v1;
-			var right = new Vector(norm.y, -norm.x) + v1;
+			var left = new Vector(-norm.y, norm.x);
+			var right = new Vector(norm.y, -norm.x);
+
+			_m.identity();
+			_m.rotate(0, hxd.Math.degToRad(sample1.ry), 0);
+
+			left = left * _m + v1;
+			right = right * _m + v1;
 
 			left.x += Constants.NOTE_WIDTH * .5;
 			left.y += Constants.NOTE_WIDTH * .5;
