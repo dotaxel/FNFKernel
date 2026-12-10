@@ -174,7 +174,7 @@ class StrumLineRenderer extends Object {
 			var v0 = new Vector(sample0.x, sample0.y);
 			var v1 = new Vector(sample1.x, sample1.y);
 			var norm = (v1 - v0).normalized();
-			norm.scale(halfWidth);
+			norm.scale(halfWidth * sample1.sx);
 
 			v1.z = sample1.z;
 
