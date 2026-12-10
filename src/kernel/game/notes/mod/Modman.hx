@@ -1,5 +1,8 @@
 package kernel.game.notes.mod;
 
+import kernel.system.Updater;
+import kernel.system.IUpdatable;
+import kernel.game.notes.mod.events.MEventTimeline;
 import format.as1.Constants.ActionCode;
 import kernel.system.util.KMath;
 import kernel.scenes.Gameplay;
@@ -7,7 +10,7 @@ import kernel.game.notes.mod.mods.ModProcessor;
 import kernel.game.notes.mod.mods.MMod;
 import haxe.ds.Either;
 
-class Modman {
+class Modman implements IUpdatable {
 	public static var instance:Modman;
 
 	public static var MAX_MODS:Int = 512;
@@ -15,6 +18,7 @@ class Modman {
 	public static var MAX_COLS:Int = 8;
 
 	public var mods:ModProcessor;
+	public var events:MEventTimeline;
 
 	var strumLines:Array<StrumLine>;
 
@@ -22,9 +26,17 @@ class Modman {
 		instance = this;
 
 		this.mods = new ModProcessor(this);
+		this.events = new MEventTimeline(this);
+
 		registerBasicMods();
 
 		strumLines = [];
+
+		Updater.register(this);
+	}
+
+	public function update(dt) {
+		events.update(Gameplay.instance.audio.currentDecBeat);
 	}
 
 	public function setValueByName(value:Float, entryName:String, player:Int = -1, col:Int = -1) {
@@ -489,7 +501,7 @@ class Modman {
 
 				var fPulseInner = 1.0;
 				if (pulseInner != 0 || pulseOuter != 0 || pulse != 0) {
-				      final perc = pulseInner == 0 ? pulse : pulseInner;
+					final perc = pulseInner == 0 ? pulse : pulseInner;
 					fPulseInner = ((perc * 0.5) + 1);
 					if (fPulseInner == 0) {
 						fPulseInner = 0.01;
@@ -569,15 +581,14 @@ class Modman {
 					fConfRotation *= -180 / Math.PI;
 					output.rz += fConfRotation;
 				}
-				if (shouldRotate && data.inputs[stride + 2] != 0)
-				{
-				      var fNoteBeat = data.nTime * (Gameplay.instance.audio.bpm * 4 / 60) / 4;
-      				var fSongBeat = data.mBeat;
-      				var fDizzyRotation = fNoteBeat - fSongBeat;
-      				fDizzyRotation *= data.inputs[stride + 2];
-      				fDizzyRotation = KMath.fmod( fDizzyRotation, 2*Math.PI );
-      				fDizzyRotation *= 180/Math.PI;
-      				output.rz += fDizzyRotation;
+				if (shouldRotate && data.inputs[stride + 2] != 0) {
+					var fNoteBeat = data.nTime * (Gameplay.instance.audio.bpm * 4 / 60) / 4;
+					var fSongBeat = data.mBeat;
+					var fDizzyRotation = fNoteBeat - fSongBeat;
+					fDizzyRotation *= data.inputs[stride + 2];
+					fDizzyRotation = KMath.fmod(fDizzyRotation, 2 * Math.PI);
+					fDizzyRotation *= 180 / Math.PI;
+					output.rz += fDizzyRotation;
 				}
 				stride += 3;
 				if (shouldRotate && data.inputs[stride + 1] != 0)
@@ -614,6 +625,18 @@ class Modman {
 				"confusiony", "confusionyoffset", "twirl"
 			]
 		};
+		final translateMod:MMod = {
+			name: "Translate",
+			type: WARP,
+			fn: (data, output) -> {
+				output.x += data.inputs[0];
+				output.y += data.inputs[1];
+				output.z += data.inputs[2];
+
+				return output;
+			},
+			entries: ["x", "y", "z"]
+		};
 
 		// scroll mods
 		mods.register(scrollMod);
@@ -630,6 +653,8 @@ class Modman {
 		mods.register(stealthMods);
 		mods.register(zoomMods);
 		mods.register(confusionMods);
+
+		mods.register(translateMod);
 	}
 
 	// itg values * fix factor

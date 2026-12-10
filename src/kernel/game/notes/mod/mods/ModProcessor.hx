@@ -69,14 +69,14 @@ class ModProcessor implements IUpdatable {
 	}
 
 	inline public function setValue(value:Float, entryID:Int, player:Int, col:Int)
-		entryValues[entryID * Modman.MAX_PLAYERS * Modman.MAX_COLS + player * Modman.MAX_COLS + col] = value;
+		entryValues[hashID(entryID, player, col)] = value;
 
 	inline public function setValueByName(value:Float, entryName:String, player:Int, col:Int)
 		setValue(value, rGetId(entryName), player, col);
 
 	@:pure
 	inline public function getValue(entryID:Int, player:Int, col:Int):Float
-		return entryValues[entryID * Modman.MAX_PLAYERS * Modman.MAX_COLS + player * Modman.MAX_COLS + col];
+		return entryValues[hashID(entryID, player, col)];
 
 	var rNextID:Int = 0;
 	var rNameToID:StringMap<Int> = new StringMap<Int>();
@@ -95,6 +95,9 @@ class ModProcessor implements IUpdatable {
 
 	inline function rGetId(name:String):Int
 		return rNameToID.get(name.toLowerCase());
+
+	inline function hashID(id:Int, col:Int, player:Int):Int
+		return id * Modman.MAX_PLAYERS * Modman.MAX_COLS + player * Modman.MAX_COLS + col;
 
 	// Sample for Hold Note
 	inline public function getHoldSamples(prop:MProp):Array<MModOutput> {

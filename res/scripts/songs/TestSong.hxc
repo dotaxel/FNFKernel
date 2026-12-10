@@ -1,6 +1,7 @@
 import kernel.game.Song;
 import kernel.scenes.Gameplay;
 import kernel.Constants;
+import kernel.game.notes.mod.Easing;
 
 class TestSong extends Song
 {
@@ -12,9 +13,26 @@ class TestSong extends Song
       override public function setup()
       {
             trace(1);
+            final modman = Gameplay.instance.modman;
 
             Constants.HOLD_MOD_GRAIN = 2;
-            Gameplay.instance.modman.setValueByName(.5, "scrollspeedmult");
-            Gameplay.instance.modman.setValueByName(1, "drunk");
+            modman.setValueByName(.5, "scrollspeedmult");
+
+            modman.events.pre();
+
+            var x = 1;
+            for (i in 0...16)
+            {
+                  var b = i;
+                  modman.events.eSet(b, "tipsy", x);
+                  modman.events.eEase(b, 1, "tipsy", 0, Easing.outCirc);
+
+                  modman.events.eSet(b, "x", x * 30);
+                  modman.events.eEase(b, 1, "x", 0, Easing.outCirc);
+
+                  x *= -1;
+            }
+
+            modman.events.post();
       }
 }

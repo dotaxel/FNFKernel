@@ -1,15 +1,24 @@
 package kernel.game.notes.mod.events;
 
 typedef MEvent = {
+      kind: MEventKind,
+
 	beat:Float,
-	length:Float,
-	easeFn: (Float) -> Float,
+	?length:Null<Float>,
+	?easeFn: Null<(Float) -> Float>,
 
 	column: Int,
 	player: Int,
 
-	mods: Array<Int>,
-	values:Array<Float>
+	mod: Int,
+	value: Float,
+
+	?active: Bool,
+	// used if theres no last ev
+	?lastV: Null<Float>,
+
+	?last: Null<MEvent>,
+	?next: Null<MEvent>
 }
 
 enum abstract MEventKind(Int) from Int {

@@ -17,8 +17,8 @@
 --macro addGlobalMetadata('', '@:build(kernel.system.macros.RedirectMacro.build())', true, true)
 --macro addGlobalMetadata('', '@:build(kernel.system.macros.ReferenceMacro.build())', true, true)
 
---macro include('kernel.system.graphics')
---macro include('kernel.impl')
+--macro include('kernel')
+--macro keep('kernel')
 
 --dce no
 
