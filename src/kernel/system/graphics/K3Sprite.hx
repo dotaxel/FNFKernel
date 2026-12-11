@@ -46,7 +46,7 @@ class K3Sprite extends Mesh {
 
 		final sh = new K3SpriteShader();
 		final mat = Material.create(texture ?? Texture.fromColor(0xFFFFFF, 1.));
-		
+
 		mat.mainPass.addShader(sh);
 		mat.blendMode = BlendMode.Alpha;
 
@@ -76,6 +76,8 @@ class K3Sprite extends Mesh {
 			loop: true
 		});
 		animator.play("default");
+
+		updateInternal(0);
 	}
 
 	public function loadSparrow(s:KSparrow) {
@@ -84,6 +86,8 @@ class K3Sprite extends Mesh {
 
 		animator.clear();
 		frame = null;
+
+		updateInternal(0);
 	}
 
 	public function addAnimation(name:String, prefix:String, framerate:Int = 24, loop:Bool = true, flipX:Bool = false, flipY:Bool = false):Bool {
@@ -109,26 +113,19 @@ class K3Sprite extends Mesh {
 	public function play(name:String, force:Bool = false):Bool
 		return animator.play(name, force);
 
-	public var finished(get, never):Bool;
-
-	function get_finished()
-		return animator.finished;
-
 	function setTexture(tex:Texture) {
 		material.texture = tex;
 		shader.texture = tex;
 	}
 
 	override function sync(ctx) {
-		updateInternal();
+		updateInternal(Util.getDeltaTime());
 
 		super.sync(ctx);
 	}
 
-	function updateInternal()
+	function updateInternal(dt:Float)
 	{
-		final dt = Util.getDeltaTime();
-		
 		animator.update(dt * Main.TIME_SCALE);
 		frame = animator.currentFrame;
 		if (frame == null)

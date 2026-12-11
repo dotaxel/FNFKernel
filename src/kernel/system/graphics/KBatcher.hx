@@ -107,8 +107,18 @@ class KBatcher extends Object {
 			fh = k.sourceSize.y;
 		}
 
-		var x0 = pos.x - fw * scale.x * .5 + ox;
-		var y0 = pos.y - fh * scale.y * .5 + oy;
+//		if (s is KSparrowFrame) {
+//			final k:KSparrowFrame = cast s;
+//
+//			if (StringTools.startsWith(k.name, "down confirm")) {
+//				trace(k.name, s.width, s.height, s.dx, s.dy, k.sourceSize, pos);
+//				//fw = 238;
+//				//fh = 235;
+//			}
+//		}
+
+		var x0 = pos.x - w * scale.x * .5;
+		var y0 = pos.y - h * scale.y * .5;
 		var x1 = x0 + w * scale.x;
 		var y1 = y0 + h * scale.y;
 
@@ -117,8 +127,8 @@ class KBatcher extends Object {
 		_v2.set(x0, y1);
 		_v3.set(x1, y1);
 
-		final cx = hxd.Math.lerp(x0, x1, 0.5);
-		final cy = hxd.Math.lerp(y0, y1, 0.5);
+		final cx = pos.x;
+		final cy = pos.y;
 
 		rotationVector.scale3(Math.PI / 180);
 

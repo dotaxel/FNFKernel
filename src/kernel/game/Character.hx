@@ -92,9 +92,7 @@ class Character extends K3Sprite implements IRegistryGen<CharacterFmt> {
 
 		if (idleBounds == null)
 		{
-			Util.setFakeDeltaTime(0);
-			updateInternal();
-			Util.setFakeDeltaTime();
+			updateInternal(0);
 
 			idleBounds = getBounds();
 		}

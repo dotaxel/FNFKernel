@@ -2275,16 +2275,6 @@
             {
                   "notes": [
                         {
-                              "lane": 0,
-                              "length": 3,
-                              "time": 0.5
-                        },
-                        {
-                              "lane": 3,
-                              "length": 3,
-                              "time": 0.5
-                        },
-                        {
                               "lane": 2,
                               "length": 0,
                               "time": 3.95604395604396

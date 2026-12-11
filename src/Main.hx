@@ -1,3 +1,4 @@
+import hxd.WaitEvent;
 import kernel.game.Song;
 import kernel.scenes.AnimateTest;
 import kernel.Assets;
@@ -24,6 +25,7 @@ import h3d.mat.Texture;
 import kernel.impl.KSparrow;
 import hxd.App;
 import kernel.scenes.Gameplay;
+import kernel.system.KScene;
 import hxd.Window;
 import hxd.System;
 
@@ -80,6 +82,10 @@ class Main extends hxd.App {
 	}
 
 	override function update(dt:Float) {
+		final engine = h3d.Engine.getCurrent();
+		if (engine.width <= 0 || engine.height <= 0)
+			return;
+
 		super.update(dt);
 
 		updateOverlay();
@@ -128,7 +134,7 @@ class Main extends hxd.App {
 		NoteSkin.registry.loadEntries();
 		Song.registry.loadEntries();
 
-		gameplay = new Gameplay("test");
+		gameplay = new Gameplay("2hot");
 		setScene(gameplay);
 
 		// final test = new AnimateTest();
@@ -145,10 +151,11 @@ class Main extends hxd.App {
 	var memLabel:Text;
 
 	function setupOverlay() {
-		overlay = new Scene();
+		overlay = new KScene();
 		overlay.defaultSmooth = true;
 		// overlay.scaleMode = Fixed(1280, 720, 1, Center, Center);
-		overlay.scaleMode = AutoZoom(1280, 720);
+		// overlay.scaleMode = AutoZoom(1280, 720);
+		// overlay.scaleMode = LetterBox(1280, 720, true);
 
 		fpsBack = new Graphics();
 		fpsBack.x = 4;

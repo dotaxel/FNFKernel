@@ -8,92 +8,144 @@ import hl.Bytes;
 import bass.BASS;
 import kernel.system.audio.Channel;
 
-class Util
-{
-    inline public static function buildAudioStream(asset:Resource):Channel
-    {
-        var bytes = asset.entry.getBytes();
-        var channel = BASS.stream_createfile(BASS_FILE_MEM, Bytes.fromBytes(bytes), 0, bytes.length, BASS_STREAM_DECODE);
+class Util {
+	//	public static function renderDrawableToTexture(r:h2d.Drawable, w:Int, h:Int):h3d.mat.Texture {
+	//		var tex = new h3d.mat.Texture(w, h, [Target]);
+	//
+	//		var s2d = new h2d.Scene();
+	//		s2d.setFixedSize(w, h);
+	//		s2d.addChild(r);
+	//
+	//		var engine = h3d.Engine.getCurrent();
+	//		engine.begin();
+	//		engine.pushTarget(tex);
+	//		engine.clear(0x00000000, 1, 0);
+	//		s2d.render(engine);
+	//		engine.popTarget();
+	//
+	//		r.remove();
+	//		return tex;
+	//	}
+	inline public static function buildAudioStream(asset:Resource):Channel {
+		var bytes = asset.entry.getBytes();
+		var channel = BASS.stream_createfile(BASS_FILE_MEM, Bytes.fromBytes(bytes), 0, bytes.length, BASS_STREAM_DECODE);
 
-        return {
-            current: channel,
-            buffer: bytes
-        };
-    }
+		return {
+			current: channel,
+			buffer: bytes
+		};
+	}
 
-    static var _fakeDt:Null<Float>;
+	static var _fakeDt:Null<Float>;
 
-    inline public static function setFakeDeltaTime(dt:Null<Float> = null)
-        _fakeDt = dt;
+	inline public static function setFakeDeltaTime(dt:Null<Float> = null)
+		_fakeDt = dt;
 
-    inline public static function getDeltaTime()
-    {
-        return _fakeDt ?? hxd.Timer.dt;
-    }
+	inline public static function getDeltaTime() {
+		return _fakeDt ?? hxd.Timer.dt;
+	}
 
-    inline public static function easeFromString(s:String):IEasing
-    {
-        return switch (s.toLowerCase())
-        {
-            case "backin": Back.easeIn;
-            case "backout": Back.easeOut;
-            case "backinout": Back.easeInOut;
+	inline public static function easeFromString(s:String):IEasing {
+		return switch (s.toLowerCase()) {
+			case "backin": Back.easeIn;
+			case "backout": Back.easeOut;
+			case "backinout": Back.easeInOut;
 
-            case "bouncein": Bounce.easeIn;
-            case "bounceout": Bounce.easeOut;
-            case "bounceinout": Bounce.easeInOut;
+			case "bouncein": Bounce.easeIn;
+			case "bounceout": Bounce.easeOut;
+			case "bounceinout": Bounce.easeInOut;
 
-            case "cubicin": Cubic.easeIn;
-            case "cubicout": Cubic.easeOut;
-            case "cubicinout": Cubic.easeInOut;
+			case "cubicin": Cubic.easeIn;
+			case "cubicout": Cubic.easeOut;
+			case "cubicinout": Cubic.easeInOut;
 
-            case "elasticin": Elastic.easeIn;
-            case "elasticout": Elastic.easeOut;
-            case "elasticinout": Elastic.easeInOut;
+			case "elasticin": Elastic.easeIn;
+			case "elasticout": Elastic.easeOut;
+			case "elasticinout": Elastic.easeInOut;
 
-            case "expoin": Expo.easeIn;
-            case "expoout": Expo.easeOut;
-            case "expoinout": Expo.easeInOut;
+			case "expoin": Expo.easeIn;
+			case "expoout": Expo.easeOut;
+			case "expoinout": Expo.easeInOut;
 
-            case "linear", "linearnone", "none": Linear.easeNone;
+			case "linear", "linearnone", "none": Linear.easeNone;
 
-            case "quadin": Quad.easeIn;
-            case "quadout": Quad.easeOut;
-            case "quadinout": Quad.easeInOut;
+			case "quadin": Quad.easeIn;
+			case "quadout": Quad.easeOut;
+			case "quadinout": Quad.easeInOut;
 
-            case "quartin": Quart.easeIn;
-            case "quartout": Quart.easeOut;
-            case "quartinout": Quart.easeInOut;
+			case "quartin": Quart.easeIn;
+			case "quartout": Quart.easeOut;
+			case "quartinout": Quart.easeInOut;
 
-            case "quintin": Quint.easeIn;
-            case "quintout": Quint.easeOut;
-            case "quintinout": Quint.easeInOut;
+			case "quintin": Quint.easeIn;
+			case "quintout": Quint.easeOut;
+			case "quintinout": Quint.easeInOut;
 
-            case "sinein": Sine.easeIn;
-            case "sineout": Sine.easeOut;
-            case "sineinout": Sine.easeInOut;
+			case "sinein": Sine.easeIn;
+			case "sineout": Sine.easeOut;
+			case "sineinout": Sine.easeInOut;
 
-            default: Linear.easeNone;
-        }
-    }
+			default: Linear.easeNone;
+		}
+	}
 
-    inline public static function calcNoteXPos(lane:Int, spacing:Float)
-        return lane * (Constants.NOTE_WIDTH * spacing);
+	inline public static function calcNoteXPos(lane:Int, spacing:Float)
+		return lane * (Constants.NOTE_WIDTH * spacing);
 
-    inline public static function calcNoteYPos(time:Float, clock:IClockSource, scrollSpeed:Float = 1)
-        return calcScroll(scrollSpeed) * (time - clock.getCurrentTime());
+	inline public static function calcNoteYPos(time:Float, clock:IClockSource, scrollSpeed:Float = 1)
+		return calcScroll(scrollSpeed) * (time - clock.getCurrentTime());
 
-    inline public static function calcHoldHeight(length:Float, clock:IClockSource, scrollSpeed:Float = 1)
-        return calcScroll(scrollSpeed) * (length);
+	inline public static function calcHoldHeight(length:Float, clock:IClockSource, scrollSpeed:Float = 1)
+		return calcScroll(scrollSpeed) * (length);
 
-    inline public static function calcScroll(scrollSpeed:Float = 1)
-        return Constants.MS_PER_PIXEL * scrollSpeed * 1;
+	inline public static function calcScroll(scrollSpeed:Float = 1)
+		return Constants.MS_PER_PIXEL * scrollSpeed * 1;
 
-    inline public static function pixelsToScroll(size:Float, scrollSpeed:Float = 1)
-        return size / calcScroll(scrollSpeed);
+	inline public static function pixelsToScroll(size:Float, scrollSpeed:Float = 1)
+		return size / calcScroll(scrollSpeed);
 
-    // not rlly sure where i borrow those ones but im pretty sure i didnt make them !!
-    // (i grabbed these from an old project of mine)
+	// https://github.com/HaxeFlixel/flixel/blob/91d16d375166e67a14a19bce41b7d5efec0469d9/flixel/util/FlxStringUtil.hx#L117
+	public static function formatMoney(Amount:Float, ShowDecimal:Bool = true, EnglishStyle:Bool = true):String {
+		var isNegative = Amount < 0;
+		Amount = Math.abs(Amount);
+
+		var string:String = "";
+		var comma:String = "";
+		var amount:Float = Math.ffloor(Amount);
+		while (amount > 0) {
+			if (string.length > 0 && comma.length <= 0)
+				comma = (EnglishStyle ? "," : ".");
+
+			var zeroes = "";
+			var helper = amount - Math.ffloor(amount / 1000) * 1000;
+			amount = Math.ffloor(amount / 1000);
+			if (amount > 0) {
+				if (helper < 100)
+					zeroes += "0";
+				if (helper < 10)
+					zeroes += "0";
+			}
+			string = zeroes + helper + comma + string;
+		}
+
+		if (string == "")
+			string = "0";
+
+		if (ShowDecimal) {
+			amount = Math.ffloor(Amount * 100) - (Math.ffloor(Amount) * 100);
+			string += (EnglishStyle ? "." : ",");
+			if (amount < 10)
+				string += "0";
+			string += amount;
+		}
+
+		if (isNegative)
+			string = "-" + string;
+		return string;
+	}
+
+	// not rlly sure where i borrow those ones but im pretty sure i didnt make them !!
+	// (i grabbed these from an old project of mine)
 	inline public static function formatBytes(Bytes:Float, Precision:Int = 2):String {
 		var units:Array<String> = ["B", "kB", "MB", "GB"];
 		var curUnit = 0;

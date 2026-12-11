@@ -1,5 +1,7 @@
 package kernel.game.notes;
 
+import emitter.signals.SignalType;
+import emitter.Emitter;
 import h3d.scene.Mesh;
 import kernel.game.notes.skin.NoteSkin;
 import kernel.game.notes.components.StrumLineRenderer;
@@ -37,14 +39,15 @@ abstract LaneBufferElem<T:Any>(Array<Null<T>>) from Array<Null<T>> to Array<Null
 		return this[i] = v;
 }
 
-class StrumLine extends Object
-{
+class StrumLine extends Object {
+	public static inline final SIGNAL:SignalType1<Float->Void, Float> = "strumline_signal";
+
 	public var data:KStrumLine;
 	@:redirect(data.role)
 	public var role:KStrumLineRole;
 
 	public var singers:Array<Character>;
-	
+
 	public var bStrum:LaneBufferElem<Strum>;
 	public var bNotes:LaneBufferElem<Array<Note>>;
 	public var bActiveHold:LaneBufferElem<Note>;
@@ -56,6 +59,11 @@ class StrumLine extends Object
 	public var noteSkin:NoteSkin;
 
 	public var playerId:Int;
+
+	public var onNoteHit:Emitter;
+	public var onNoteMiss:Emitter;
+	public var onHoldFrame:Emitter;
+	public var onHoldIncomplete:Emitter;
 
 	var renderer:StrumLineRenderer;
 
@@ -70,10 +78,14 @@ class StrumLine extends Object
 
 		setupLaneBuffers();
 		setupRendering();
+
+		onNoteHit = new Emitter();
+		onNoteMiss = new Emitter();
+		onHoldFrame = new Emitter();
+		onHoldIncomplete = new Emitter();
 	}
 
-	override function sync(ctx)
-	{
+	override function sync(ctx) {
 		final dt = Util.getDeltaTime();
 
 		controller.update(dt);
@@ -91,18 +103,14 @@ class StrumLine extends Object
 		}
 
 		for (hold in bActiveHold)
-			if (hold != null)
-			{
+			if (hold != null) {
 				hold.holdProgress = Math.max(0, clock.getCurrentTime() - hold.time);
 
 				bStrum[hold.lane].animTmr = 1;
-				forEachSinger((char) -> {
-					char.playDirection(hold.lane);
-				});
+				_onHoldFrame(hold.holdProgress, hold.lane);
 			}
-		
-		for (i in 0...bStrum.length)
-		{
+
+		for (i in 0...bStrum.length) {
 			var value = bStrum[i].animTmr;
 
 			if (value > 0)
@@ -118,13 +126,11 @@ class StrumLine extends Object
 		super.sync(ctx);
 	}
 
-	public function forEachSinger(fn:Character->Void)
-	{
+	public function forEachSinger(fn:Character->Void) {
 		if (singers.length == 0)
 			return;
 
-		if (singers.length == 1)
-		{
+		if (singers.length == 1) {
 			fn(singers[0]);
 			return;
 		}
@@ -183,7 +189,7 @@ class StrumLine extends Object
 					break;
 				note.state = Missed;
 
-				onMiss(time - note.time, lane);
+				_onMiss(time - note.time, lane);
 
 				bNextUnjudgedPtr[lane]++;
 			}
@@ -217,8 +223,7 @@ class StrumLine extends Object
 		var delta = time - note.time;
 
 		// too early, ghost tap
-		if (delta < -W_MISS)
-		{
+		if (delta < -W_MISS) {
 			bStrum[lane].animTmr = -1;
 			return;
 		}
@@ -234,9 +239,7 @@ class StrumLine extends Object
 			bNextUnjudgedPtr[lane]++;
 		}
 
-		forEachSinger((char) -> {
-			char.playDirection(lane);
-		});
+		_onHit(delta, lane);
 
 		bStrum[lane].animTmr = 1;
 		bStrum[lane].holdTmr = 0;
@@ -248,14 +251,13 @@ class StrumLine extends Object
 		if (note == null)
 			return;
 
-		if (note.length > 0)
-		{
+		if (note.length > 0) {
 			var delta = time - note.endTime;
 
 			note.state = (delta < -W_RELEASE) ? Uncompleted : Done;
 
 			if (note.state == Uncompleted)
-				onMissHold(lane);
+				_onHoldIncomplete(note.length - note.holdProgress, lane);
 
 			bActiveHold[lane] = null;
 		} else {
@@ -263,18 +265,33 @@ class StrumLine extends Object
 		}
 	}
 
-	function onMiss(ms:Float, lane:Int)
-	{
-		forEachSinger(char -> {
-			char.playMissedDirection(lane);
+	function _onHit(ms:Float, lane:Int) {
+		forEachSinger((char) -> {
+			char.playDirection(lane);
 		});
+		onNoteHit.emit(SIGNAL, ms);
 	}
 
-	function onMissHold(lane:Int)
-	{
+	function _onMiss(ms:Float, lane:Int) {
 		forEachSinger(char -> {
 			char.playMissedDirection(lane);
 		});
+
+		onNoteMiss.emit(SIGNAL, ms);
+	}
+
+	function _onHoldFrame(prog:Float, lane:Int) {
+		forEachSinger((char) -> {
+			char.playDirection(lane);
+		});
+		onHoldFrame.emit(SIGNAL, prog);
+	}
+
+	function _onHoldIncomplete(remain:Float, lane:Int) {
+		forEachSinger(char -> {
+			char.playMissedDirection(lane);
+		});
+		onHoldIncomplete.emit(SIGNAL, remain);
 	}
 
 	static inline var STRUM_DECAY:Float = 9;
@@ -287,4 +304,5 @@ class StrumLine extends Object
 	static inline var W_MISS = 0.151;
 	static inline var W_RELEASE = 0.100;
 }
-// 
+
+//

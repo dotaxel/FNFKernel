@@ -6,6 +6,8 @@ class K3SpriteShader extends Shader {
 	static var SRC = {
 		@param var texture:Sampler2D;
 		@param var frame:Vec4;
+		//@param var color:Vec4;
+
 		var calculatedUV:Vec2;
 		var pixelColor:Vec4;
 		function fragment() {

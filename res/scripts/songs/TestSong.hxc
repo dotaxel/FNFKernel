@@ -12,29 +12,74 @@ class TestSong extends Song
 
       override public function setup()
       {
-            trace(1);
             final modman = Gameplay.instance.modman;
 
-            Constants.HOLD_MOD_GRAIN = 2;
+            Constants.HOLD_MOD_GRAIN = 2.5;
             modman.setValueByName(.5, "scrollspeedmult");
-            modman.setValueByName(1, "drunk");
+            modman.setValueByName(1, "bumpyPeriod");
+            modman.setValueByName(1, "bumpyXPeriod");
 
             modman.events.pre();
-
             var x = 1;
-            for (i in 0...16)
-            {
-                  var b = i * 2;
-                  modman.events.eSet(b, "tipsy", x);
-                  modman.events.eEase(b, 2, "tipsy", 0, Easing.outCirc);
 
-                  modman.events.eSet(b, "x", x * 30);
-                  modman.events.eEase(b, 2, "x", 0, Easing.outCirc);
+            var melo = [
+                  0, 1, 2, 3,
+                  4.5, 5.5, 6.5
+            ];
+            var slowFad = [
+                  3,
+                  6.5
+            ];
+
+            var snares = [
+                  2,
+                  6
+            ];
+
+//            for (b in snares)
+//            {
+//                  modman.events.eSet(b, "stealth", .5);
+//                  modman.events.eEase(b, 4, "stealth", 0, Easing.outCubic);
+//
+//                  //modman.events.eSet(b, "bumpy", x * 4);
+//                  //modman.events.eEase(b, 4, "bumpy", 0, Easing.outCubic);
+//
+//                  //modman.events.eEase(b, .5, "bumpy", x * 5, Easing.outCubic);
+//                  //modman.events.eEase(b + .5, 1, "bumpy", 0, Easing.inCubic);
+//
+//                  modman.events.eEase(b, .5, "bumpy", x * 2, Easing.outCubic);
+//                  modman.events.eEase(b + .5, 2, "bumpy", 0, Easing.inCubic);
+//
+//                  x *= -1;
+//            }
+            for (i in melo)
+            {
+                  final b = i;
+
+                  var slow = false;
+
+                  if (slowFad.indexOf(i) != -1)
+                        slow = true;
+
+                  modman.events.eEase(b, .5, "tinyx", -.5, Easing.outCubic);
+                  modman.events.eEase(b, .5, "drunk", x, Easing.outCubic);
+                  modman.events.eEase(b, .5, "tipsy", x, Easing.outCubic);
+
+                  if (slow)
+                  {
+                        modman.events.eEase(b + .5, 1, "drunk", 0, Easing.inCubic);
+                        modman.events.eEase(b + .5, 1, "tinyx", 0, Easing.inCubic);
+                        modman.events.eEase(b + .5, 1, "tipsy", 0, Easing.inCubic);
+                  } else {
+                        modman.events.eEase(b + .5, .5, "drunk", 0, Easing.inCubic);
+                        modman.events.eEase(b + .5, .5, "tinyx", 0, Easing.inCubic);
+                        modman.events.eEase(b + .5, .5, "tipsy", 0, Easing.inCubic);
+                  }
 
                   x *= -1;
             }
-            modman.events.eEase(2, 8, "twirl", 1);
-            modman.events.eEase(4, 8, "sudden", 1);
+            modman.events.eSet(8, "confusionOffset", -Math.PI * 2);
+            modman.events.eEase(8, 4, "confusionOffset", 0, Easing.outCubic);
 
             modman.events.post();
       }

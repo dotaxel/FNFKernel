@@ -172,7 +172,7 @@ class ModProcessor implements IUpdatable {
 		_modInput.nPlayer = player;
 
 		_modInput.yDistance = yDist;
-		_modInput.sSpeed = 1;
+		_modInput.sSpeed = Gameplay.instance.chart.speed;
 
 		_modInput.mBPM = Gameplay.instance.audio.bpm;
 		_modInput.mTime = Gameplay.instance.audio.getCurrentTime();

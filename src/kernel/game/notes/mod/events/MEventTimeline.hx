@@ -53,17 +53,17 @@ class MEventTimeline {
 				case EASE:
 					var progress = hxd.Math.clamp((beat - ev.beat) / (eEndBeat - ev.beat), 0, 1);
 					var interp = ev.easeFn(progress);
-					var lastV = ev.last?.value ?? (ev.lastV ?? (ev.lastV = modman.mods.getValue(ev.mod, ev.player, ev.column)));
+					var lastV = lastValue(ev);
 					var newV = hxd.Math.lerp(lastV, ev.value, interp);
 
 					modman.mods.setValue(newV, ev.mod, ev.player, ev.column);
 				case ACC:
-				      var lastV = ev.last?.value ?? modman.mods.getValue(ev.mod, ev.player, ev.column);
+				      var lastV = lastValue(ev);
 					modman.mods.setValue(lastV + ev.value, ev.mod, ev.player, ev.column);
 				case ADD:
 					var progress = hxd.Math.clamp((beat - ev.beat) / (eEndBeat - ev.beat), 0, 1);
 					var interp = ev.easeFn(progress);
-					var lastV = ev.last?.value ?? (ev.lastV ?? (ev.lastV = modman.mods.getValue(ev.mod, ev.player, ev.column)));
+					var lastV = lastValue(ev);
 					var newV = hxd.Math.lerp(lastV, lastV + ev.value, interp);
 
 					modman.mods.setValue(newV, ev.mod, ev.player, ev.column);
@@ -74,6 +74,14 @@ class MEventTimeline {
 			else
 				i++;
 		}
+	}
+
+	inline function lastValue(ev:MEvent)
+	{
+		if (ev.last != null)
+		      return ev.last.easeFn != null ? ev.last.value * ev.last.easeFn(1) : ev.last.value;
+		else
+		      return ev.lastV = modman.mods.getValue(ev.mod, ev.player, ev.column);
 	}
 
 	public function pre() {}

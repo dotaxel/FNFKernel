@@ -120,11 +120,6 @@ class PhillyStreets extends Stage
         pico.y = 450 + 300;
 
         super.setup();
-
-        //Gameplay.instance.modman.setValueByName(1, "bumpy");
-        Gameplay.instance.modman.setValueByName(1, "sudden");
-        //Gameplay.instance.modman.setValueByName(0.5, "scrollmod");
-        //Gameplay.instance.modman.setValueByName(1, "drunk");
     }
 
     var addX = 0;
