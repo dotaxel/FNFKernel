@@ -185,7 +185,7 @@ class StrumLine extends Object {
 
 			while (bNextUnjudgedPtr[lane] < queue.length) {
 				var note = queue[bNextUnjudgedPtr[lane]];
-				if (time - note.time <= W_MISS)
+				if (time - note.time <= Constants.INPUT_HIT_WINDOW)
 					break;
 				note.state = Missed;
 
@@ -223,7 +223,7 @@ class StrumLine extends Object {
 		var delta = time - note.time;
 
 		// too early, ghost tap
-		if (delta < -W_MISS) {
+		if (delta < -Constants.INPUT_HIT_WINDOW) {
 			bStrum[lane].animTmr = -1;
 			return;
 		}
@@ -254,7 +254,7 @@ class StrumLine extends Object {
 		if (note.length > 0) {
 			var delta = time - note.endTime;
 
-			note.state = (delta < -W_RELEASE) ? Uncompleted : Done;
+			note.state = (delta < -Constants.INPUT_HOLD_DROP_TRESHHOLD) ? Uncompleted : Done;
 
 			if (note.state == Uncompleted)
 				_onHoldIncomplete(note.length - note.holdProgress, lane);
@@ -295,14 +295,6 @@ class StrumLine extends Object {
 	}
 
 	static inline var STRUM_DECAY:Float = 9;
-
-	static inline var W_MARV = 0.016;
-	static inline var W_PERF = 0.034;
-	static inline var W_GREAT = 0.067;
-	static inline var W_GOOD = 0.097;
-	static inline var W_BAD = 0.127;
-	static inline var W_MISS = 0.151;
-	static inline var W_RELEASE = 0.100;
 }
 
 //

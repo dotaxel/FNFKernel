@@ -107,16 +107,6 @@ class KBatcher extends Object {
 			fh = k.sourceSize.y;
 		}
 
-//		if (s is KSparrowFrame) {
-//			final k:KSparrowFrame = cast s;
-//
-//			if (StringTools.startsWith(k.name, "down confirm")) {
-//				trace(k.name, s.width, s.height, s.dx, s.dy, k.sourceSize, pos);
-//				//fw = 238;
-//				//fh = 235;
-//			}
-//		}
-
 		var x0 = pos.x - w * scale.x * .5;
 		var y0 = pos.y - h * scale.y * .5;
 		var x1 = x0 + w * scale.x;

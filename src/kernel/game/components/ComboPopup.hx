@@ -16,16 +16,16 @@ typedef PopupData = {
 	aY:Float
 };
 
+// TODO: do this (this is temporal,  from vslice)
 class ComboPopup extends Object {
 	var _sparrow:KSparrow;
-	var _lists:Array<PopupData>;
+	var _items:Array<PopupData>;
 
 	public function new() {
 		super(null);
 
 		_sparrow = KSparrow.fromPath("noteskins/funkin/popups");
-
-		_lists = [];
+		_items = [];
 	}
 
 	inline function buildJudgementSprite(daRating:Null<String>) {
@@ -38,6 +38,7 @@ class ComboPopup extends Object {
 		spr.centerOffset();
 		return spr;
 	}
+
 	inline function buildComboNumSprite(digit:Int) {
 		final spr = new KSprite();
 		spr.loadSparrow(_sparrow);
@@ -52,22 +53,20 @@ class ComboPopup extends Object {
 	override function sync(ctx:RenderContext) {
 		super.sync(ctx);
 
-		for (data in _lists) {
+		for (data in _items) {
 			var velocityX = data.vX;
 			var velocityY = data.vY;
 			var accelY = data.aY;
 
-			var velocityDelta = 0.5 * (computeVelocity(velocityX, 0, 0, 0, hxd.Timer.dt) - velocityX);
+			var velocityDelta = 0.5 * (velocityX - velocityX);
 			velocityX += velocityDelta;
-			var delta = velocityX * hxd.Timer.dt;
+			data.spr.x += velocityX * hxd.Timer.dt;
 			velocityX += velocityDelta;
-			data.spr.x += delta;
 
-			velocityDelta = 0.5 * (computeVelocity(velocityY, accelY, 0, 0, hxd.Timer.dt) - velocityY);
+			var velocityDelta = 0.5 * ((velocityY + accelY * hxd.Timer.dt) - velocityY);
 			velocityY += velocityDelta;
-			delta = velocityY * hxd.Timer.dt;
+			data.spr.y += velocityY * hxd.Timer.dt;
 			velocityY += velocityDelta;
-			data.spr.y += delta;
 
 			data.vX = velocityX;
 			data.vY = velocityY;
@@ -96,10 +95,10 @@ class ComboPopup extends Object {
 
 		addChild(rating);
 
-		_lists.push(data);
+		_items.push(data);
 
 		Actuate.tween(rating.kColor, 0.2, {a: 0}).delay(Gameplay.instance.audio.stepDuration * 4).onComplete(() -> {
-			_lists.remove(data);
+			_items.remove(data);
 			removeChild(rating);
 		});
 	}
@@ -128,42 +127,19 @@ class ComboPopup extends Object {
 				spr: numScore,
 				vY: -hxd.Math.lerp(130, 150, Math.random()),
 				vX: hxd.Math.lerp(-5, 5, Math.random()),
-				aY:hxd.Math.lerp(250, 300, Math.random())
+				aY: hxd.Math.lerp(250, 300, Math.random())
 			};
 
 			addChild(numScore);
 
-			_lists.push(data);
+			_items.push(data);
 
 			Actuate.tween(numScore.kColor, 0.2, {a: 0}).delay(Gameplay.instance.audio.stepDuration * 4 * 2).onComplete(() -> {
-				_lists.remove(data);
+				_items.remove(data);
 				removeChild(numScore);
 			});
 
 			daLoop++;
 		}
-	}
-
-	inline function computeVelocity(Velocity:Float, Acceleration:Float, Drag:Float, Max:Float, Elapsed:Float):Float {
-		if (Acceleration != 0) {
-			Velocity += Acceleration * Elapsed;
-		} else if (Drag != 0) {
-			var drag:Float = Drag * Elapsed;
-			if (Velocity - drag > 0) {
-				Velocity -= drag;
-			} else if (Velocity + drag < 0) {
-				Velocity += drag;
-			} else {
-				Velocity = 0;
-			}
-		}
-		if ((Velocity != 0) && (Max != 0)) {
-			if (Velocity > Max) {
-				Velocity = Max;
-			} else if (Velocity < -Max) {
-				Velocity = -Max;
-			}
-		}
-		return Velocity;
 	}
 }

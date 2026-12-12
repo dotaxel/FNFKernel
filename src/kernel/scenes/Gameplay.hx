@@ -436,16 +436,16 @@ class Gameplay extends K3Scene {
 		var isComboBreak = false;
 		switch (daRating) {
 			case 'sick':
-				healthChange = Scoring.HEALTH_SICK_BONUS;
+				healthChange = Constants.HEALTH_SICK_BONUS;
 				isComboBreak = Scoring.JUDGEMENT_SICK_COMBO_BREAK;
 			case 'good':
-				healthChange = Scoring.HEALTH_GOOD_BONUS;
+				healthChange = Constants.HEALTH_GOOD_BONUS;
 				isComboBreak = Scoring.JUDGEMENT_GOOD_COMBO_BREAK;
 			case 'bad':
-				healthChange = Scoring.HEALTH_BAD_BONUS;
+				healthChange = Constants.HEALTH_BAD_BONUS;
 				isComboBreak = Scoring.JUDGEMENT_BAD_COMBO_BREAK;
 			case 'shit':
-				healthChange = Scoring.HEALTH_SHIT_BONUS;
+				healthChange = Constants.HEALTH_SHIT_BONUS;
 				isComboBreak = Scoring.JUDGEMENT_SHIT_COMBO_BREAK;
 		}
 
@@ -455,20 +455,20 @@ class Gameplay extends K3Scene {
 
 	function onNoteMiss(diff:Float) {
 		var score = Scoring.getMissScore();
-		applyScore(score, Scoring.HEALTH_MISS_PENALTY, true);
+		applyScore(score, Constants.HEALTH_MISS_PENALTY, true);
 		playMissSound();
 	}
 
 	function onHoldFrame(progress:Float) {
 		final dt = hxd.Timer.dt;
 
-		playerHealth += Scoring.HEALTH_HOLD_BONUS_PER_SECOND * dt;
+		playerHealth += Constants.HEALTH_HOLD_BONUS_PER_SECOND * dt;
 		songScore += Scoring.SCORE_HOLD_BONUS_PER_SECOND * dt;
 	}
 
 	function onHoldIncomplete(remain:Float) {
-		var healthChangeUncapped = remain * Scoring.HEALTH_HOLD_DROP_PENALTY_PER_SECOND;
-		var healthChange = hxd.Math.clamp(healthChangeUncapped, Scoring.HEALTH_HOLD_DROP_PENALTY_MAX, 0);
+		var healthChangeUncapped = remain * Constants.HEALTH_HOLD_DROP_PENALTY_PER_SECOND;
+		var healthChange = hxd.Math.clamp(healthChangeUncapped, Constants.HEALTH_HOLD_DROP_PENALTY_MAX, 0);
 		var scoreChange:Float = Scoring.SCORE_HOLD_DROP_PENALTY_PER_SECOND * remain;
 
 		trace(scoreChange, healthChange, healthChangeUncapped, remain);

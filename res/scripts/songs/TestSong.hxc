@@ -80,6 +80,7 @@ class TestSong extends Song
             }
             modman.events.eSet(8, "confusionOffset", -Math.PI * 2);
             modman.events.eEase(8, 4, "confusionOffset", 0, Easing.outCubic);
+            modman.events.eEase(6, 4, "sudden", 1, Easing.outCubic);
 
             modman.events.post();
       }

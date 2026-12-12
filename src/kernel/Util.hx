@@ -144,6 +144,10 @@ class Util {
 		return string;
 	}
 
+	public static function getRamBytes():Float {
+		return hl.Gc.stats().currentMemory;
+	}
+
 	// not rlly sure where i borrow those ones but im pretty sure i didnt make them !!
 	// (i grabbed these from an old project of mine)
 	inline public static function formatBytes(Bytes:Float, Precision:Int = 2):String {

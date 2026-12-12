@@ -134,7 +134,7 @@ class Main extends hxd.App {
 		NoteSkin.registry.loadEntries();
 		Song.registry.loadEntries();
 
-		gameplay = new Gameplay("2hot");
+		gameplay = new Gameplay("test");
 		setScene(gameplay);
 
 		// final test = new AnimateTest();
@@ -201,7 +201,7 @@ class Main extends hxd.App {
 			return;
 
 		var currentFps = hxd.Timer.fps();
-		var currentMem = Gc.stats().currentMemory;
+		var currentMem = Util.getRamBytes();
 		fpsCounter.text = Std.string(Math.round(currentFps));
 		memLabel.text = Std.string(Util.formatBytes(currentMem, 1));
 
