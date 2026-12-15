@@ -1,17 +1,36 @@
 package kernel.system.interfaces;
 
+import kernel.system.anim.KFrame;
+import kernel.system.anim.KAnimator;
+import kernel.system.anim.KFrameCollection;
+import h3d.Vector4;
 import h3d.Vector;
 import kernel.system.graphics.shaders.K3SpriteShader;
 
 interface IKSprite {
-	public var kOffset:Vector;
-	public var kScale:Vector;
-	public var kParallax:Vector;
+	public var frame(get, set):KFrame;
+	public var frames(get, set):KFrameCollection;
 
-    public var kPivot:Vector;
+	public var animator(get, set):KAnimator;
 
-    public var flipX:Bool;
-    public var flipY:Bool;
+	public var kOffset(get, set):Vector;
+	public var kScale(get, set):Vector;
+	public var kRotation(get, set):Vector;
+	public var kPivot(get, set):Vector;
+	public var kParallax(get, set):Vector;
 
-	public var shader:K3SpriteShader;
+	public var kColor(get, set):Vector4;
+
+	public var width(get, set):Float;
+	public var height(get, set):Float;
+
+	public var frameWidth(get, set):Float;
+	public var frameHeight(get, set):Float;
+
+	public var flipX(get, set):Bool;
+	public var flipY(get, set):Bool;
+
+	public function updateHitbox():Void;
+	public function centerOffset():Void;
+	public function centerOrigin():Void;
 }

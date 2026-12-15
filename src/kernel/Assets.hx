@@ -1,5 +1,6 @@
 package kernel;
 
+import kernel.system.anim.KFrameCollection;
 import haxe.io.Path;
 import hxd.res.BitmapFont;
 import h2d.Font;
@@ -10,69 +11,60 @@ using StringTools;
 
 @:keep
 @:publicFields
-class Assets
-{
-    static function resolveRes(path:String, ?fileCaseUnsensitive:Null<Bool>)
-    {
-        if (fileCaseUnsensitive == true)
-        {
-            final dir = Path.directory(path);
-            final file = Path.withoutDirectory(path);
+class Assets {
+	static function resolveRes(path:String, ?fileCaseUnsensitive:Null<Bool>) {
+		if (fileCaseUnsensitive == true) {
+			final dir = Path.directory(path);
+			final file = Path.withoutDirectory(path);
 
-            for (entry in Res.loader.fs.dir(dir))
-                if (entry.name.toLowerCase() == file.toLowerCase())
-                    return Res.load(entry.path);
-        } else if (exists(path))
-            return Res.load(path);
+			for (entry in Res.loader.fs.dir(dir))
+				if (entry.name.toLowerCase() == file.toLowerCase())
+					return Res.load(entry.path);
+		} else if (exists(path))
+			return Res.load(path);
 
-        return null;
-    }
+		return null;
+	}
 
-    static function exists(path:String)
-    {
-        return Res.loader.fs.exists(path);
-    }
+	static function exists(path:String) {
+		return Res.loader.fs.exists(path);
+	}
 
-    // PATH CALLS //
-    static function pImages(path:String)
-    {
-        return 'images/$path';
-    }
+	// PATH CALLS //
+	static function pImages(path:String) {
+		return 'images/$path';
+	}
 
-    static function pData(path:String)
-    {
-        return 'data/$path';
-    }
+	static function pData(path:String) {
+		return 'data/$path';
+	}
 
-    static function pSounds(path:String)
-    {
-        return 'sounds/$path';
-    }
+	static function pSounds(path:String) {
+		return 'sounds/$path';
+	}
 
+	// RESOURCE CALLS //
+	static function rImages(path:String, ?fcu:Bool) {
+		return resolveRes(pImages(path), fcu);
+	}
 
-    // RESOURCE CALLS //
-    static function rImages(path:String, ?fcu:Bool)
-    {
-        return resolveRes(pImages(path), fcu);
-    }
+	static function rSongs(path:String, ?fcu:Bool) {
+		return resolveRes('songs/$path', fcu);
+	}
 
-    static function rSongs(path:String, ?fcu:Bool)
-    {
-        return resolveRes('songs/$path', fcu);
-    }
+	static function rData(path:String, ?fcu:Bool) {
+		return resolveRes(pData(path), fcu);
+	}
 
-    static function rData(path:String, ?fcu:Bool)
-    {
-        return resolveRes(pData(path), fcu);
-    }
+	static function rSounds(path:String, ?fcu:Bool) {
+		return resolveRes(pSounds(path), fcu);
+	}
 
-    static function rSounds(path:String, ?fcu:Bool)
-    {
-        return resolveRes(pSounds(path), fcu);
-    }
+	static function loadFont(name:String):Font {
+		return new BitmapFont(resolveRes('fonts/$name.fnt').entry).toFont();
+	}
 
-    static function loadFont(name:String):Font
-    {
-        return new BitmapFont(resolveRes('fonts/$name.fnt').entry).toFont();
-    }
+	static function loadSparrowFrames(path:String):KFrameCollection {
+		return KFrameCollection.fromSparrow(Assets.rImages('$path.png'), Assets.rImages('$path.xml'));
+	}
 }

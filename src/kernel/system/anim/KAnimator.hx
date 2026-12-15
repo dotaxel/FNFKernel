@@ -1,9 +1,13 @@
 package kernel.system.anim;
 
+import haxe.ds.ArraySort;
 import haxe.ds.StringMap;
+import kernel.system.interfaces.IKSprite;
+
+using StringTools;
 
 typedef KAnimationSet = {
-	frames:Array<KFrame>,
+	frames:Array<Int>,
 	framerate:Float,
 	loop:Bool,
 	?flipX:Bool,
@@ -12,26 +16,46 @@ typedef KAnimationSet = {
 };
 
 class KAnimator {
-	var animations:StringMap<KAnimationSet> = new StringMap();
+	public var parent:IKSprite;
 
-    @:redirect(currentAnim == null ? null : currentAnim.frames[currentFrameIdx])
-    public var currentFrame:Null<KFrame>;
+	public var animations:StringMap<KAnimationSet> = new StringMap();
 
-	public var currentAnim(default, null):Null<KAnimationSet> = null;
+	public var currentFrame(default, set):Int;
+
+	inline function set_currentFrame(v) {
+		parent.frame = parent.frames.frames[currentAnimation.frames[this.currentFrame = v]];
+		return v;
+	}
+
+	public var currentAnimation(default, null):Null<KAnimationSet> = null;
 	public var currentAnimFrame(default, null):Null<String> = null;
-	public var currentFrameIdx(default, null):Int = 0;
 
 	public var finished(default, null):Bool = false;
 
 	var tmr:Float = .0;
 	var frameDur:Float = .0;
 
-	public function new() {}
+	public function new(parent) {
+		this.parent = parent;
+	}
 
-	public function register(name:String, set:KAnimationSet) {
-		if (set.frames == null || set.frames.length == 0)
-			throw 'animation "$name" has no frames';
+	private function _register(name:String, set:KAnimationSet) {
+		if (set.frames == null || set.frames.length == 0) {
+			trace('animation "$name" has no frames');
+			return;
+		}
 		animations.set(name, set);
+	}
+
+	public function registerByPrefix(name:String, prefix:String, framerate:Int = 24, loop:Bool = true, flipX:Bool = false, flipY:Bool = false) {
+		var frames = getIndicesByPrefix(prefix);
+		_register(name, {
+			frames: frames,
+			framerate: framerate,
+			loop: loop,
+			flipX: flipX,
+			flipY: flipY
+		});
 	}
 
 	public function has(name:String):Bool
@@ -39,28 +63,29 @@ class KAnimator {
 
 	public function clear() {
 		animations = new StringMap();
-		currentAnim = null;
+		currentAnimation = null;
 		currentAnimFrame = null;
-		currentFrameIdx = 0;
+		currentFrame = 0;
 		finished = false;
 		tmr = 0;
 	}
 
-	public function play(name:String, force:Bool = false):Bool {
+	public function play(name:String, force:Bool = true):Bool {
 		final next = animations.get(name);
+
 		if (next == null) {
 			trace('missing animation: $name');
 			return false;
 		}
-		if (!force && next == currentAnim)
+		if (!force && next == currentAnimation)
 			return false;
 
-		currentAnim = next;
+		currentAnimation = next;
 		currentAnimFrame = name;
-		currentFrameIdx = 0;
+		currentFrame = 0;
 		finished = false;
 		tmr = 0;
-		frameDur = 1 / currentAnim.framerate;
+		frameDur = 1 / currentAnimation.framerate;
 
 		return true;
 	}
@@ -69,21 +94,60 @@ class KAnimator {
 		return animations.get(name);
 
 	public function update(dt:Float) {
-		if (currentAnim == null || finished || dt <= 0)
+		if (currentAnimation == null || finished || dt <= 0)
 			return;
 
 		tmr += dt;
 
 		while (tmr >= frameDur && !finished) {
 			tmr -= frameDur;
-            final last = currentAnim.frames.length - 1;
+			final last = currentAnimation.frames.length - 1;
 
-            if (currentFrameIdx < last)
-                currentFrameIdx++;
-            else if (currentAnim.loop)
-                currentFrameIdx = hxd.Math.iclamp(currentAnim.loopPoint ?? 0, 0, last);
-            else
-                finished = true;
+			if (currentFrame < last)
+				currentFrame++;
+			else if (currentAnimation.loop)
+				currentFrame = hxd.Math.iclamp(currentAnimation.loopPoint ?? 0, 0, last);
+			else
+				finished = true;
 		}
+	}
+
+	public function getIndicesByPrefix(prefix:String):Array<Int> {
+		// var cached = prefixCache.get(prefix);
+		// if (cached != null)
+		//	return cached;
+
+		var found:Array<KFrame> = [];
+		for (frame in parent.frames.frames) {
+			if (frame.name != null && frame.name.startsWith(prefix))
+				found.push(frame);
+		}
+
+		if (found.length > 0) {
+			final name = found[0].name;
+			final postIndex = name.indexOf(".", prefix.length);
+			final suffixLength = name.length - (postIndex == -1 ? name.length : postIndex);
+			final prefixLength = prefix.length;
+
+			ArraySort.sort(found, (a, b) -> sortOrder(a.name, prefixLength, suffixLength) - sortOrder(b.name, prefixLength, suffixLength));
+		}
+
+		var indices = [];
+
+		for (frame in found) {
+			indices.push(getFrameIndex(frame));
+		}
+
+		// prefixCache.set(prefix, found);
+		return indices;
+	}
+
+	public inline function getFrameIndex(frame:KFrame):Int {
+		return parent.frames.frames.indexOf(frame);
+	}
+
+	static inline function sortOrder(name:String, prefixLength:Int, suffixLength:Int):Int {
+		final num:Null<Int> = Std.parseInt(name.substring(prefixLength, name.length - suffixLength));
+		return if (num == null) 0 else (num > 0) ? num : -num;
 	}
 }

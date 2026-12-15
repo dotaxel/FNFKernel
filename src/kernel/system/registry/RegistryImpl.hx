@@ -114,7 +114,7 @@ abstract class RegistryImpl<T:IRegistryEntry<J>, J> {
 			try {
 				entry = createEntry(entryId);
 			} catch (e) {
-				log('Failed to create unscripted entry (${entryId})');
+				log('Failed to create unscripted entry (${entryId}) $e');
 				continue;
 			}
 
@@ -122,7 +122,7 @@ abstract class RegistryImpl<T:IRegistryEntry<J>, J> {
 				log('Successfully created unscripted entry (${entryId} = ${entry.id})');
 				registerEntry(entry.id, entry);
 			} else {
-				log('Failed to create unscripted entry (${entryId})');
+				log('Failed to create unscripted entry (${entryId}), entry is null');
 			}
 		}
 	}

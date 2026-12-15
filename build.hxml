@@ -18,11 +18,13 @@
 
 --macro addGlobalMetadata('', '@:build(kernel.system.macros.RedirectMacro.build())', true, true)
 --macro addGlobalMetadata('', '@:build(kernel.system.macros.ReferenceMacro.build())', true, true)
+--macro addGlobalMetadata('', '@:build(kernel.system.macros.FuckYouHaxeMacro.build())', true, true)
 
 --macro include('kernel')
 --macro keep('kernel')
 
 --dce no
+#--dce full
 
 -D windowSize=1280x720
 -D windowTitle=Kernel

@@ -43,7 +43,7 @@ import h3d.scene.CameraController;
 import h2d.Scene as Scene2D;
 import h2d.Camera as Camera2D;
 import kernel.system.graphics.KUIBar;
-import kernel.system.graphics.KSprite;
+import kernel.system.graphics.K2Sprite;
 
 class Gameplay extends K3Scene {
 	public static var instance:Gameplay;
@@ -74,7 +74,7 @@ class Gameplay extends K3Scene {
 	public var strumLines:Array<StrumLine>;
 	public var playerStrumline:StrumLine;
 
-	public var healthBarBG:KSprite;
+	public var healthBarBG:K2Sprite;
 	public var healthBar:KUIBar;
 	public var playerHealth:Float = 1;
 	public var playerHealthLerp:Float = 1;
@@ -228,24 +228,24 @@ class Gameplay extends K3Scene {
 			final healthBarTex = Assets.rImages("healthBar.png").toTexture();
 			healthBarTex.filter = Filter.Nearest;
 
-			healthBarBG = new KSprite();
+			healthBarBG = new K2Sprite();
 			healthBarBG.loadTexture(healthBarTex);
-			healthBarBG.x = (Kernel.WIDTH - healthBarBG.kWidth) * .5;
+			healthBarBG.x = (Kernel.WIDTH - healthBarBG.width) * .5;
 			healthBarBG.y = Kernel.HEIGHT * .9;
 			addChildHUD2(healthBarBG);
 
 			healthBar = new KUIBar();
 			healthBar.x = healthBarBG.x + 4;
 			healthBar.y = healthBarBG.y + 4;
-			healthBar.scaleX = healthBarBG.kWidth - 8;
-			healthBar.scaleY = healthBarBG.kHeight - 8;
+			healthBar.scaleX = healthBarBG.width - 8;
+			healthBar.scaleY = healthBarBG.height - 8;
 			addChildHUD2(healthBar);
 
 			final font = Assets.loadFont("vcr-mono");
 			font.resizeTo(16);
 
 			scoreText = new Text(font);
-			scoreText.x = Math.floor(healthBarBG.x + healthBarBG.kWidth - 110);
+			scoreText.x = Math.floor(healthBarBG.x + healthBarBG.width - 110);
 			scoreText.y = Math.floor(healthBarBG.y + 30);
 			scoreText.text = "Score: 0";
 			scoreText.textAlign = Right;
@@ -554,7 +554,7 @@ class Gameplay extends K3Scene {
 
 	private inline function emitDebugGfx(gfx, src, col) {
 		gfx.clear();
-		gfx.lineStyle(2, col, 1);
+		gfx.lineStyle(1, col, 1);
 
 		inline function drawBounds(bounds) {
 			// top l
@@ -571,7 +571,8 @@ class Gameplay extends K3Scene {
 
 		function walk(obj:Object) {
 			for (o in obj) {
-				drawBounds(o.getBounds());
+			      if (o is Character)
+					drawBounds(o.getBounds());
 				walk(o);
 			}
 		}

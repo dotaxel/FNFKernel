@@ -1,192 +1,135 @@
 package kernel.system.graphics;
 
-import h3d.col.Bounds;
-import h2d.BlendMode;
-import h3d.Matrix;
-import h3d.Vector;
-import h3d.Vector4;
-import h3d.col.Point;
-import h3d.mat.Material;
-import h3d.mat.Texture;
-import h3d.prim.Quads;
 import h3d.prim.UV;
-import h3d.scene.Mesh;
-import kernel.impl.KSparrow;
-import kernel.system.anim.KFrame;
-import kernel.system.anim.KAnimator;
+import h3d.col.Point;
+import h3d.col.Bounds;
+import h3d.prim.Quads;
+import h3d.mat.Texture;
+import h3d.Vector4;
+import h3d.Matrix;
+import h3d.scene.RenderContext;
 import kernel.system.graphics.shaders.K3SpriteShader;
+import h3d.mat.Material;
+import h3d.Vector;
+import kernel.system.anim.KAnimator;
+import kernel.system.anim.KFrame;
+import kernel.system.anim.KFrameCollection;
 import kernel.system.interfaces.IKSprite;
+import h3d.scene.Mesh;
+import h3d.mat.BlendMode;
 
-// TODO: make a proper getBounds
-// with this we will kinda need width and height
-// a similar method to updateHitbox.. and so
-@:access(kernel.system.anim.KFrame)
-class K3Sprite extends Mesh {
-	public var kOffset:Vector = new Vector();
-	public var kScale:Vector = new Vector(1, 1);
-	public var kPivot:Vector = new Vector(0.5, 0.5);
-	public var kParallax:Vector = new Vector(1, 1);
+class K3Sprite extends Mesh implements IKSprite {
+	@:reference(_base.frames)
+	public var frames:KFrameCollection;
+	@:reference(_base.frame)
+	public var frame:KFrame;
+	@:reference(_base.animator)
+	public var animator:KAnimator;
 
-	public var kWidth:Float;
-	public var kHeight:Float;
+	@:reference(_base.kOffset)
+	public var kOffset:Vector;
+	@:reference(_base.kScale)
+	public var kScale:Vector;
+	@:reference(_base.kRotation)
+	public var kRotation:Vector;
+	@:reference(_base.kPivot)
+	public var kPivot:Vector;
+	@:reference(_base.kParallax)
+	public var kParallax:Vector;
 
-	public var flipX:Bool = false;
-	public var flipY:Bool = false;
+	@:reference(_base.kColor)
+	public var kColor:Vector4;
 
-	public var shader(default, null):K3SpriteShader;
-	public var animator(default, null):KAnimator;
+	@:reference(_base.width)
+	public var width:Float;
+	@:reference(_base.height)
+	public var height:Float;
 
-	var sparrow:Null<KSparrow> = null;
-	var frame:Null<KFrame> = null;
-	var tr = new Matrix();
-	var quad:K3SpriteQuad;
+	@:reference(_base.frameWidth)
+	public var frameWidth:Float;
+	@:reference(_base.frameHeight)
+	public var frameHeight:Float;
 
-	public function new(?texture:Texture) {
-		final quads = new K3SpriteQuad();
+	@:reference(_base.flipX)
+	public var flipX:Bool;
+	@:reference(_base.flipY)
+	public var flipY:Bool;
 
-		final sh = new K3SpriteShader();
-		final mat = Material.create(texture ?? Texture.fromColor(0xFFFFFF, 1.));
+	var _base:KSpriteBase;
+	var _shader:K3SpriteShader;
+	var _quads:K3SpriteQuad;
+	var _material:Material;
+	var _t:Texture;
 
-		mat.mainPass.addShader(sh);
-		mat.blendMode = BlendMode.Alpha;
+	public function new() {
+		_base = new KSpriteBase();
 
-		mat.mainPass.depth(false, LessEqual);
-		mat.mainPass.culling = None;
-		mat.mainPass.enableLights = false;
-		mat.shadows = false;
+		_quads = new K3SpriteQuad();
+		_shader = new K3SpriteShader();
+		_material = Material.create(Texture.fromColor(0xFFFFFF, 1.));
 
-		super(quads, mat);
+		_material.mainPass.addShader(_shader);
+		_material.blendMode = BlendMode.Alpha;
+		_material.mainPass.depth(false, LessEqual);
+		_material.mainPass.culling = None;
+		_material.mainPass.enableLights = false;
+		_material.shadows = false;
 
-		quad = quads;
-		shader = sh;
-		animator = new KAnimator();
+		_quads._bounds = _base._bounds3;
 
-		if (texture != null)
-			loadTexture(texture);
+		super(_quads, _material);
 	}
 
-	public function loadTexture(tex:Texture) {
-		sparrow = null;
-		setTexture(tex);
+	var trans = new Matrix();
 
-		animator.clear();
-		animator.register("default", {
-			frames: [new KFrame(tex, 0, 0, tex.width, tex.height)],
-			framerate: 1,
-			loop: true
-		});
-		animator.play("default");
+	function updateQuad() @:privateAccess {
+		_base.update(hxd.Timer.dt);
+		_base._render();
 
-		updateInternal(0);
-	}
-
-	public function loadSparrow(s:KSparrow) {
-		sparrow = s;
-		setTexture(s.tex);
-
-		animator.clear();
-		frame = null;
-
-		updateInternal(0);
-	}
-
-	public function addAnimation(name:String, prefix:String, framerate:Int = 24, loop:Bool = true, flipX:Bool = false, flipY:Bool = false):Bool {
-		if (sparrow == null)
-			throw "sprite doesnt have an sparrow";
-
-		final src = sparrow.getByPrefix(prefix);
-		if (src.length == 0) {
-			trace('unknown anim prefix: $prefix');
-			return false;
+		if (_t != _base.frame.innerTex) {
+			_shader.texture = _base.frame.innerTex;
+			_material.texture = _base.frame.innerTex;
+			_t = _base.frame.innerTex;
 		}
 
-		animator.register(name, {
-			frames: [for (f in src) KFrame.fromSparrow(f)],
-			framerate: framerate,
-			loop: loop,
-			flipX: flipX,
-			flipY: flipY
-		});
-		return true;
+		final tex = _base.frame.innerTex;
+
+		_shader.frame = new Vector4(frame.u, frame.v, frame.u2, frame.v2);
+		//_shader.color = kColor;
+
+		trans.identity();
+		trans.scale(_base._renderRect.width, _base._renderRect.height);
+		trans.scale(_base._renderScale.x, _base._renderScale.y);
+		trans.translate(_base._renderOffset.x, _base._renderOffset.y);
+
+		defaultTransform = trans;
+		_quads._bounds = _base._bounds3;
 	}
 
-	public function play(name:String, force:Bool = false):Bool
-		return animator.play(name, force);
-
-	function setTexture(tex:Texture) {
-		material.texture = tex;
-		shader.texture = tex;
-	}
-
-	override function sync(ctx) {
-		updateInternal(Util.getDeltaTime());
-
+	override function sync(ctx:RenderContext) @:privateAccess {
 		super.sync(ctx);
+
+		updateQuad();
 	}
 
-	function updateInternal(dt:Float)
-	{
-		animator.update(dt * Kernel.TIME_SCALE);
-		frame = animator.currentFrame;
-		if (frame == null)
-			return;
+	public function loadTexture(tex:Texture)
+		_base.loadTexture(tex);
 
-		final animFlipX = animator.currentAnim.flipX ?? false;
-		final animFlipY = animator.currentAnim.flipY ?? false;
-		final fflipX = (frame.xFlip != animFlipX) != flipX;
-		final fflipY = (frame.yFlip != animFlipY) != flipY;
+	public function updateHitbox()
+		_base.updateHitbox();
 
-		shader.frame = new Vector4(frame.u, frame.v, frame.u2, frame.v2);
+	public function centerOffset()
+		_base.updateHitbox();
 
-		final px = kPivot.x * frame.sourceWidth;
-		final py = kPivot.y * frame.sourceHeight;
-
-		final sx = kScale.x * (fflipX ? -1 : 1);
-		final sy = kScale.y * (fflipY ? -1 : 1);
-
-		tr.identity();
-		tr.scale(frame.width, frame.height);
-		tr.translate(frame.dx, frame.dy);
-		tr.translate(-px, -py);
-		tr.scale(sx, sy);
-		tr.translate(px, py);
-		tr.translate(-kOffset.x, kOffset.y);
-
-		defaultTransform = tr;
-
-		updateBounds();
-	}
-
-	function updateBounds() {
-		kWidth = frame.sourceWidth * Math.abs(kScale.x);
-		kHeight = frame.sourceHeight * Math.abs(kScale.y);
-
-		if (frame.width <= 0 || frame.height <= 0)
-			return;
-
-		final b = quad._bounds;
-		b.xMin = -frame.dx / frame.width;
-		b.xMax = (frame.sourceWidth - frame.dx) / frame.width;
-		b.yMin = -frame.dy / frame.height;
-		b.yMax = (frame.sourceHeight - frame.dy) / frame.height;
-	}
+	public function centerOrigin()
+		_base.centerOrigin();
 }
 
 private class K3SpriteQuad extends Quads {
-	public final _bounds = new Bounds();
+	public var _bounds:Bounds = new Bounds();
 
 	public function new() {
-		super([
-			new Point(0, 0),
-			new Point(1, 0),
-			new Point(0, 1),
-			new Point(1, 1)
-		], [
-			new UV(0, 0),
-			new UV(1, 0),
-			new UV(0, 1),
-			new UV(1, 1)
-		]);
+		super([new Point(0, 0), new Point(1, 0), new Point(0, 1), new Point(1, 1)], [new UV(0, 0), new UV(1, 0), new UV(0, 1), new UV(1, 1)]);
 		addNormals();
 
 		_bounds.xMin = 0;

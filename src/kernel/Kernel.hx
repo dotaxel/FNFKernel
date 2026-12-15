@@ -1,36 +1,29 @@
 package kernel;
 
-import kernel.ui.KStats;
-import hxd.WaitEvent;
-import kernel.game.Song;
-import kernel.scenes.AnimateTest;
-import kernel.Assets;
-import hxd.res.BitmapFont;
-import hxd.fmt.bfnt.FontParser;
-import kernel.game.notes.skin.NoteSkin;
-import hxd.Timer;
-import kernel.Util;
-import hl.Gc;
-import h3d.Engine;
-import h3d.Vector4;
-import hxd.Res;
-import h2d.Text;
-import h2d.Graphics;
-import kernel.system.Updater;
-import kernel.game.Stage;
-import kernel.game.Character;
-import h2d.Scene;
 import hxd.Event;
+import hxd.Res;
 import hxd.Key;
-import bass.BASS;
-import polymod.Polymod;
-import h3d.mat.Texture;
-import kernel.impl.KSparrow;
 import hxd.App;
-import kernel.scenes.Gameplay;
-import kernel.system.KScene;
 import hxd.Window;
 import hxd.System;
+
+import h2d.Scene;
+import h3d.Engine;
+
+import bass.BASS;
+import polymod.Polymod;
+
+import kernel.game.Song;
+import kernel.game.Stage;
+import kernel.game.Character;
+import kernel.game.notes.skin.NoteSkin;
+
+import kernel.scenes.AnimateTest;
+import kernel.scenes.Gameplay;
+import kernel.system.Updater;
+import kernel.system.KScene;
+
+import kernel.ui.KStats;
 
 class Kernel extends App {
 	inline public static var WIDTH:Float = 1280;
@@ -118,7 +111,7 @@ class Kernel extends App {
 
 			setScene(new Scene(), true);
 
-			Polymod.clearScripts();
+			//Polymod.clearScripts();
 		}
 
 		Polymod.addDefaultImport(hxd.Math, "HeapsMath");
@@ -129,17 +122,15 @@ class Kernel extends App {
 			useScriptedClasses: true
 		});
 
-		// Polymod.registerAllScriptClasses();
-
 		Stage.registry.loadEntries();
 		Character.registry.loadEntries();
 		NoteSkin.registry.loadEntries();
 		Song.registry.loadEntries();
 
-		//gameplay = new Gameplay("2hot");
-		//setScene(gameplay);
+		gameplay = new Gameplay("2hot");
+		setScene(gameplay);
 
-		 final test = new AnimateTest();
-		 setScene(test);
+		 //final test = new AnimateTest();
+		 //setScene(test);
 	}
 }

@@ -40,36 +40,43 @@ class PhillyStreets extends Stage
             skybox.push(s);
         }
 
-        var skyline = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-skyline.png").toTexture());
+        var skyline = new K3Sprite();
+        skyline.loadTexture(Assets.rImages("stages/phillyStreets/philly-skyline.png").toTexture());
         skyline.setPosition(-545, -273, nz());
         skyline.kParallax.set(.2,.2);
         addProp(skyline);
 
-        var foregroundCity = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-foreground-city.png").toTexture());
+        var foregroundCity = new K3Sprite();
+        foregroundCity.loadTexture(Assets.rImages("stages/phillyStreets/philly-foreground-city.png").toTexture());
         foregroundCity.setPosition(625, 94, nz());
         foregroundCity.kParallax.set(.3,.3);
         addProp(foregroundCity);
 
-        var construction = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-construction.png").toTexture());
+        var construction = new K3Sprite();
+        construction.loadTexture(Assets.rImages("stages/phillyStreets/philly-construction.png").toTexture());
         construction.setPosition(1800, 364, nz());
         construction.kParallax.set(0.7, 1);
         addProp(construction);
 
-        var highwayLights = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-highway-lights.png").toTexture());
+        var highwayLights = new K3Sprite();
+        highwayLights.loadTexture(Assets.rImages("stages/phillyStreets/philly-highway-lights.png").toTexture());
         highwayLights.setPosition(284, 305, nz());
         addProp(highwayLights);
 
-        var highwayLightmap = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-highway-lightmap.png").toTexture());
+        var highwayLightmap = new K3Sprite();
+        highwayLightmap.loadTexture(Assets.rImages("stages/phillyStreets/philly-highway-lightmap.png").toTexture());
         highwayLightmap.setPosition(284, 305, nz());
         highwayLightmap.material.blendMode = BlendMode.Add;
 		highwayLightmap.material.color.a = 0.6;
         addProp(highwayLightmap);
 
-        var highway = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-highway.png").toTexture());
+        var highway = new K3Sprite();
+        highway.loadTexture(Assets.rImages("stages/phillyStreets/philly-highway.png").toTexture());
         highway.setPosition(139, 209, nz());
         addProp(highway);
 
-        var smog = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-smog.png").toTexture());
+        var smog = new K3Sprite();
+        smog.loadTexture(Assets.rImages("stages/phillyStreets/philly-smog.png").toTexture());
         smog.setPosition(-6, 245, nz());
         smog.kParallax.set(0.8, 1);
         addProp(smog);
@@ -87,27 +94,31 @@ class PhillyStreets extends Stage
         // }
         // phillyCars2.flipX = true;
 
+        final f =  Assets.loadSparrowFrames("stages/phillyStreets/philly-traffic");
         var traffic = new K3Sprite();
-        traffic.loadSparrow(KSparrow.fromPath("stages/phillyStreets/philly-traffic"));
-        traffic.addAnimation("redtogreen", "redtogreen");
-        traffic.addAnimation("greentored", "greentored");
-        traffic.play("greentored");
+        traffic.frames = f;
+        traffic.animator.registerByPrefix("redtogreen", "redtogreen");
+        traffic.animator.registerByPrefix("greentored", "greentored");
+        traffic.animator.play("greentored");
         traffic.setPosition(1840, 608, nz());
         traffic.kParallax.set(0.9, 1);
         addProp(traffic);
 
-        var trafficLightmap = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-traffic-lightmap.png").toTexture());
+        var trafficLightmap = new K3Sprite();
+        trafficLightmap.loadTexture(Assets.rImages("stages/phillyStreets/philly-traffic-lightmap.png").toTexture());
         trafficLightmap.setPosition(1840, 608, nz());
         trafficLightmap.kParallax.set(0.9, 1);
         trafficLightmap.material.blendMode = BlendMode.Add;
 		trafficLightmap.material.color.a = 0.6;
         addProp(trafficLightmap);
 
-        var foreground = new K3Sprite(Assets.rImages("stages/phillyStreets/philly-foreground.png").toTexture());
+        var foreground = new K3Sprite();
+        foreground.loadTexture(Assets.rImages("stages/phillyStreets/philly-foreground.png").toTexture());
         foreground.setPosition(88, 317, nz());
         addProp(foreground);
 
-        var spraycanPile = new K3Sprite(Assets.rImages("stages/phillyStreets/spraycans.png").toTexture());
+        var spraycanPile = new K3Sprite();
+        spraycanPile.loadTexture(Assets.rImages("stages/phillyStreets/spraycans.png").toTexture());
         spraycanPile.setPosition(920, 1045, -1);
         addProp(spraycanPile);
 

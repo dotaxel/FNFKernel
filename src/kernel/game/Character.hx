@@ -2,13 +2,13 @@ package kernel.game;
 
 import h3d.col.Bounds;
 import h3d.Vector;
-import kernel.impl.KSparrow;
 import kernel.system.graphics.K3Sprite;
 import kernel.scenes.Gameplay;
 import kernel.system.registry.IRegistryGen;
 import haxe.Json;
 import kernel.system.fmt.CharacterFmt;
 import haxe.ds.StringMap;
+import kernel.system.anim.KFrameCollection;
 
 @:registryConstructor("CharacterRegistry", "characters")
 class Character extends K3Sprite implements IRegistryGen<CharacterFmt> {
@@ -34,10 +34,10 @@ class Character extends K3Sprite implements IRegistryGen<CharacterFmt> {
 		this.id = id;
 		this.data = cfg;
 
-		loadSparrow(new KSparrow(Assets.rImages('$image.png'), Assets.rImages('$image.xml')));
+		frames = KFrameCollection.fromSparrow(Assets.rImages('$image.png'), Assets.rImages('$image.xml'));
 
 		for (anim in data.animations) {
-			addAnimation(anim.anim, anim.name, anim.fps, anim.loop);
+			animator.registerByPrefix(anim.anim, anim.name, anim.fps, anim.loop);
 			offsetTable.set(anim.anim, anim.offsets);
 		}
 
@@ -45,9 +45,9 @@ class Character extends K3Sprite implements IRegistryGen<CharacterFmt> {
 		kScale.set(data.scale, data.scale);
 
 		final idle = animator.get("idle");
-		characterOrigin = idle != null
-			? new Vector(idle.frames[0].width * kScale.x, idle.frames[0].height * kScale.y)
-			: new Vector();
+		// characterOrigin = idle != null
+		//	? new Vector(idle.frames[0].width * kScale.x, idle.frames[0].height * kScale.y)
+		//	: new Vector();
 
 		dance();
 	}
@@ -75,7 +75,7 @@ class Character extends K3Sprite implements IRegistryGen<CharacterFmt> {
 	public function dispose() {}
 
 	function playAnim(name:String, force:Bool = true):Bool {
-		if (!play(name, force))
+		if (!animator.play(name, force))
 			return false;
 
 		final o = offsetTable.get(name);
@@ -90,10 +90,8 @@ class Character extends K3Sprite implements IRegistryGen<CharacterFmt> {
 		missed = false;
 		tmr = 0;
 
-		if (idleBounds == null)
-		{
-			updateInternal(0);
-
+		if (idleBounds == null) {
+			updateQuad();
 			idleBounds = getBounds();
 		}
 	}

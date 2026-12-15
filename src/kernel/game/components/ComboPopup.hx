@@ -1,16 +1,17 @@
 package kernel.game.components;
 
+import kernel.system.anim.KFrameCollection;
 import haxe.DynamicAccess;
 import h2d.RenderContext;
 import kernel.scenes.Gameplay;
 import kernel.system.audio.PlaybackConductor;
 import motion.Actuate;
-import kernel.system.graphics.KSprite;
+import kernel.system.graphics.K2Sprite;
 import kernel.impl.KSparrow;
 import h2d.Object;
 
 typedef PopupData = {
-	spr:KSprite,
+	spr:K2Sprite,
 	vX:Float,
 	vY:Float,
 	aY:Float
@@ -18,35 +19,33 @@ typedef PopupData = {
 
 // TODO: do this (this is temporal,  from vslice)
 class ComboPopup extends Object {
-	var _sparrow:KSparrow;
+	var _sparrow:KFrameCollection;
 	var _items:Array<PopupData>;
 
 	public function new() {
 		super(null);
 
-		_sparrow = KSparrow.fromPath("noteskins/funkin/popups");
+		_sparrow = KFrameCollection.fromSparrow(Assets.rImages("noteskins/funkin/popups.png"), Assets.rImages("noteskins/funkin/popups.xml"));
 		_items = [];
 	}
 
 	inline function buildJudgementSprite(daRating:Null<String>) {
-		final spr = new KSprite();
-		spr.loadSparrow(_sparrow);
-		spr.addAnimation("_", daRating);
-		spr.play("_");
+		final spr = new K2Sprite();
+		spr.frames = _sparrow;
+		spr.animator.registerByPrefix("_", daRating);
+		spr.animator.play("_");
 		spr.kScale.set(0.65, 0.65);
-		spr.updateBounds();
-		spr.centerOffset();
+		spr.updateHitbox();
 		return spr;
 	}
 
 	inline function buildComboNumSprite(digit:Int) {
-		final spr = new KSprite();
-		spr.loadSparrow(_sparrow);
-		spr.addAnimation("_", 'digit-$digit');
-		spr.play("_");
+		final spr = new K2Sprite();
+		spr.frames = _sparrow;
+		spr.animator.registerByPrefix("_", 'digit-$digit');
+		spr.animator.play("_");
 		spr.kScale.set(0.45, 0.45);
-		spr.updateBounds();
-		spr.centerOffset();
+		spr.updateHitbox();
 		return spr;
 	}
 
@@ -77,14 +76,14 @@ class ComboPopup extends Object {
 		if (daRating == null)
 			daRating = "good";
 
-		var rating:Null<KSprite> = buildJudgementSprite(daRating);
+		var rating:Null<K2Sprite> = buildJudgementSprite(daRating);
 		if (rating == null)
 			return;
 
 		rating.x = (Kernel.WIDTH * 0.474);
-		rating.x -= rating.kWidth / 2;
+		rating.x -= rating.width / 2;
 		rating.y = (Kernel.HEIGHT * 0.45 - 60);
-		rating.y -= rating.kHeight / 2;
+		rating.y -= rating.height / 2;
 
 		final data:PopupData = {
 			spr: rating,
@@ -116,7 +115,7 @@ class ComboPopup extends Object {
 
 		var daLoop:Int = 1;
 		for (digit in seperatedScore) {
-			var numScore:Null<KSprite> = buildComboNumSprite(digit);
+			var numScore:Null<K2Sprite> = buildComboNumSprite(digit);
 			if (numScore == null)
 				continue;
 

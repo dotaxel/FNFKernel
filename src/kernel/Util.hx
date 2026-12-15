@@ -1,5 +1,6 @@
 package kernel;
 
+import kernel.system.anim.KFrameCollection;
 import h2d.col.Point;
 import motion.easing.*;
 import kernel.game.notes.Note;
@@ -12,11 +13,11 @@ import h2d.animate.AnimateLibrary;
 import h2d.col.Bounds;
 
 class Util {
-	inline public static function getAnimateAtlasMaxSize(lib:AnimateLibrary):Point {
+	inline public static function getAnimateAtlasMaxSize(lib:AnimateLibrary):Point @:privateAccess {
 		var size = new Point();
 		var b = new Bounds();
 
-		for (item in lib.dictionary)  {
+		for (item in lib.dictionary) {
 			var timeline = item.timeline;
 			for (i in 0...timeline.frameCount) {
 				timeline.getBounds(i, false, b);
