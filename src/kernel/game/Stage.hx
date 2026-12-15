@@ -32,8 +32,8 @@ class Stage extends Object implements IRegistryGen<StageFmt> {
 	override function sync(ctx:RenderContext) {
 		var cam = ctx.camera;
 
-        var dx = cam.target.x - Main.HWIDTH;
-        var dy = cam.target.y - Main.HHEIGHT;
+        var dx = cam.target.x - Kernel.HWIDTH;
+        var dy = cam.target.y - Kernel.HHEIGHT;
 
         for (e in _parallaxProps)
         {

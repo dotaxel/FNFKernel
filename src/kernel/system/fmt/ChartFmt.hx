@@ -22,15 +22,15 @@ enum abstract KVocals(String) to String
 
 enum abstract KStrumLineRole(String) to String
 {
-    public var OPPONENT:KStrumLineRole = "opponent";    
-    public var PLAYER:KStrumLineRole = "player"; 
-    public var DJ:KStrumLineRole = "dj"; 
-    public var EXTRA:KStrumLineRole = "extra";    
+    public var OPPONENT:KStrumLineRole = "opponent";
+    public var PLAYER:KStrumLineRole = "player";
+    public var DJ:KStrumLineRole = "dj";
+    public var EXTRA:KStrumLineRole = "extra";
 }
 
 typedef KChartEvent = {
     event: String,
-    step: Float,
+    time: Float,
     params: Array<Dynamic>
 }
 typedef KStrumLine = {

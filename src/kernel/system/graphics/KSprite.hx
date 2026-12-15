@@ -12,7 +12,14 @@ import kernel.system.anim.KFrame;
 import kernel.system.anim.KAnimator;
 import kernel.system.interfaces.IKSprite;
 import h3d.mat.Texture;
+import h2d.animate.AnimateJson.AnimationJson;
+import h2d.animate.AnimateLibrary;
+import h2d.animate.Animate;
 
+// i have to design this better..
+// i want this to be like able to do shit like multisparrow or even multiatlas so
+// i have to think this
+// though, for now this is enough
 @:access(kernel.system.anim.KFrame)
 class KSprite extends Object {
 	public var kOffset:Vector = new Vector();
@@ -35,6 +42,11 @@ class KSprite extends Object {
 	public var animator(default, null):KAnimator;
 
 	var sparrow:Null<KSparrow> = null;
+
+	var animateAtlas:Null<Animate> = null;
+	var animateAtlasTarget:Null<Texture> = null;
+	var animateAtlasTile:Null<Tile> = null;
+
 	var frame:Null<KFrame> = null;
 	var baseTile:Tile;
 	var _bmp:Bitmap;
@@ -76,6 +88,29 @@ class KSprite extends Object {
 		updateInternal(0);
 	}
 
+	public function loadAtlas(animate:Animate) {
+	      animateAtlas = animate;
+
+		final maxSize = Util.getAnimateAtlasMaxSize(a.library);
+		animateAtlasTarget = new Texture(maxSize.x, maxSize.y, [Target]);
+
+		baseTile = Tile.fromTexture(animateAtlasTarget);
+
+		animator.clear();
+		frame = null;
+
+		updateInternal(0);
+	}
+
+	// ANIMATE ATLAS FUNCTIONS
+	public function addAnimationBySymbol(name:String, symbol:String) {
+		if (animateAtlas == null)
+			throw "sprite doesnt have an animate atlas";
+
+		animateAtlas.addAnimBySymbol(name, symbol);
+	}
+
+	// SPARROW FUNCTIONS
 	public function addAnimation(name:String, prefix:String, framerate:Int = 24, loop:Bool = true, flipX:Bool = false, flipY:Bool = false):Bool {
 		if (sparrow == null)
 			throw "sprite doesnt have an sparrow";
@@ -108,14 +143,20 @@ class KSprite extends Object {
 		super.sync(ctx);
 	}
 
+	function _updateAnimate(dt:Float)
+	{
+
+	}
+
 	function updateInternal(dt:Float) {
-		animator.update(dt * Main.TIME_SCALE);
+		animator.update(dt * Kernel.TIME_SCALE);
 		frame = animator.currentFrame;
+
 		if (frame == null)
 			return;
 
-		final animFlipX = animator.currentAnim.flipX ?? false;
-		final animFlipY = animator.currentAnim.flipY ?? false;
+		final animFlipX = animator.currentAnim?.flipX ?? false;
+		final animFlipY = animator.currentAnim?.flipY ?? false;
 		final fflipX = (frame.xFlip != animFlipX) != flipX;
 		final fflipY = (frame.yFlip != animFlipY) != flipY;
 

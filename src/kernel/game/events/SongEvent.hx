@@ -12,6 +12,7 @@ enum abstract SongEventKind(String) to String
 {
     public var FocusCamera:SongEventKind = "focus_camera";
     public var ZoomCamera:SongEventKind = "zoom_camera";
+
     public var Scripted:SongEventKind = "scripted";
 }
 
@@ -22,18 +23,18 @@ class SongEvent
     public var kind:SongEventKind;
     public var id:Int;
 
-    public var step:Float;
+    public var time:Float;
 
     var active:Bool;
 
-    // should be called after 
+    // should be called after
     private function new()
     {
     }
 
     public function setup(p:Array<Dynamic>)
     {
-        
+
     }
 
     public function update(dt:Float)
@@ -62,9 +63,16 @@ class SongEvent
             default:
                 throw new NotImplementedException();
         }
-        ev.step = c.step;
+        ev.time = c.time;
         return ev;
     }
+}
+
+enum abstract FocusCameraKind(String) from String
+{
+      public var FUNKIN:FocusCameraKind = "funkin";
+      public var TWEEN:FocusCameraKind = "tween";
+      public var INSTANT:FocusCameraKind = "instant";
 }
 
 class FocusCameraEvent extends SongEvent
@@ -72,34 +80,34 @@ class FocusCameraEvent extends SongEvent
     var characterName:Null<String>;
     var x:Float;
     var y:Float;
+    var fkind:String;
     var ease:String;
     var duration:Float;
 
     var easing:IEasing;
+    var focusKind:FocusCameraKind;
 
     override public function setup(p:Array<Dynamic>)
     {
         characterName = p[0];
         x = p[1];
         y = p[2];
-        ease = p[3];
-        duration = p[4];
+        fkind = p[3];
+        ease = p[4];
+        duration = p[5];
 
-        easing = Util.easeFromString(ease);
+        easing = ease != null ? Util.easeFromString(ease) : null;
+        focusKind = fkind;
+
+        if (focusKind == TWEEN && duration == 0)
+            focusKind = INSTANT;
     }
 
     override public function fire()
     {
         final character = Character.registry.fetchByID(characterName);
 
-        Gameplay.instance.focusCamera(character, x, y, 0, duration, easing);
-
-        // Actuate.stop(Gameplay.instance.cameraPosition);
-
-        // tween = Actuate.tween(Gameplay.instance.cameraPosition, duration, { 
-        //     x: desiredX,
-        //     y: desiredY
-        // }).ease(easing);
+        Gameplay.instance.focusCamera(focusKind, character, x, y, 0, duration, easing);
 
         active = false;
     }

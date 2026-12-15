@@ -3,7 +3,7 @@ package kernel.game.components;
 import haxe.DynamicAccess;
 import h2d.RenderContext;
 import kernel.scenes.Gameplay;
-import kernel.system.audio.Playback;
+import kernel.system.audio.PlaybackConductor;
 import motion.Actuate;
 import kernel.system.graphics.KSprite;
 import kernel.impl.KSparrow;
@@ -81,9 +81,9 @@ class ComboPopup extends Object {
 		if (rating == null)
 			return;
 
-		rating.x = (Main.WIDTH * 0.474);
+		rating.x = (Kernel.WIDTH * 0.474);
 		rating.x -= rating.kWidth / 2;
-		rating.y = (Main.HEIGHT * 0.45 - 60);
+		rating.y = (Kernel.HEIGHT * 0.45 - 60);
 		rating.y -= rating.kHeight / 2;
 
 		final data:PopupData = {
@@ -120,8 +120,8 @@ class ComboPopup extends Object {
 			if (numScore == null)
 				continue;
 
-			numScore.x = (Main.WIDTH * 0.507) - (36 * daLoop) - 65;
-			numScore.y = (Main.HEIGHT * 0.44);
+			numScore.x = (Kernel.WIDTH * 0.507) - (36 * daLoop) - 65;
+			numScore.y = (Kernel.HEIGHT * 0.44);
 
 			final data:PopupData = {
 				spr: numScore,

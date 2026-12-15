@@ -1,5 +1,6 @@
 package kernel.scenes;
 
+import kernel.game.events.SongEvent.FocusCameraKind;
 import hxd.res.Any;
 import hxd.res.Resource;
 import kernel.game.components.ComboPopup;
@@ -36,7 +37,7 @@ import haxe.Json;
 import kernel.system.fmt.ChartFmt;
 import kernel.Util;
 import kernel.system.audio.Channel;
-import kernel.system.audio.Playback;
+import kernel.system.audio.PlaybackConductor;
 import h3d.scene.RenderContext;
 import h3d.scene.CameraController;
 import h2d.Scene as Scene2D;
@@ -54,7 +55,7 @@ class Gameplay extends K3Scene {
 	@:redirect(song.chart)
 	public var chart:ChartFmt;
 
-	public var audio:Playback;
+	public var audio:PlaybackConductor;
 	public var inst:Channel;
 	public var vocalTracks:Array<Channel>;
 
@@ -98,6 +99,7 @@ class Gameplay extends K3Scene {
 	var focusZoom:Float = 1;
 	var focusEasing:IEasing;
 	var focusDuration:Float;
+	var focusKind:FocusCameraKind;
 
 	var lastSongScore:Float = 0;
 
@@ -120,18 +122,17 @@ class Gameplay extends K3Scene {
 			gameContainer = new Object(this);
 			hud3Container = new Object(this);
 
-			gameCamera.pos.set(Main.HWIDTH, Main.HHEIGHT, KMath.matchOrthoZ(gameCamera.fovY));
-			gameCamera.target.set(Main.HWIDTH, Main.HHEIGHT, 0);
+			gameCamera.pos.set(Kernel.HWIDTH, Kernel.HHEIGHT, KMath.matchOrthoZ(gameCamera.fovY));
+			gameCamera.target.set(Kernel.HWIDTH, Kernel.HHEIGHT, 0);
 			gameCamera.up.set(0, -1, 0);
 			gameCamera.zFar = 10000000;
 
-			hud3Camera.pos.set(Main.HWIDTH, Main.HHEIGHT, KMath.matchOrthoZ(hud3Camera.fovY));
-			hud3Camera.target.set(Main.HWIDTH, Main.HHEIGHT, 0);
+			hud3Camera.pos.set(Kernel.HWIDTH, Kernel.HHEIGHT, KMath.matchOrthoZ(hud3Camera.fovY));
+			hud3Camera.target.set(Kernel.HWIDTH, Kernel.HHEIGHT, 0);
 			hud3Camera.up.set(0, -1, 0);
 
-			hud2Container = new KScene();
+			hud2Container = new KScene(true);
 			hud2Container.defaultSmooth = true;
-			hud2Container.scaleMode = LetterBox(1280, 720, true);
 
 			cameraPosition = new Vector();
 
@@ -140,7 +141,7 @@ class Gameplay extends K3Scene {
 
 		// audio
 		{
-			audio = new Playback();
+			audio = new PlaybackConductor();
 			audio.bpm = chart.bpm;
 
 			vocalTracks = [];
@@ -210,7 +211,7 @@ class Gameplay extends K3Scene {
 				];
 
 				var strumLine = new StrumLine(data, i, audio, singers);
-				strumLine.x = -Constants.NOTE_WIDTH * 2 + data.pivot * Main.WIDTH;
+				strumLine.x = -Constants.NOTE_WIDTH * 2 + data.pivot * Kernel.WIDTH;
 				strumLine.y = 75;
 				strumLine.controller = data.role == PLAYER ? new InputController(strumLine, audio) : new CPUController(strumLine, audio);
 				addChildHUD3(strumLine);
@@ -229,8 +230,8 @@ class Gameplay extends K3Scene {
 
 			healthBarBG = new KSprite();
 			healthBarBG.loadTexture(healthBarTex);
-			healthBarBG.x = (Main.WIDTH - healthBarBG.kWidth) * .5;
-			healthBarBG.y = Main.HEIGHT * .9;
+			healthBarBG.x = (Kernel.WIDTH - healthBarBG.kWidth) * .5;
+			healthBarBG.y = Kernel.HEIGHT * .9;
 			addChildHUD2(healthBarBG);
 
 			healthBar = new KUIBar();
@@ -300,7 +301,7 @@ class Gameplay extends K3Scene {
 		if (Key.isPressed(Key.F2))
 			debugMode = !debugMode;
 
-		eventTimeline.update(audio.currentDecStep);
+		eventTimeline.update(audio.time);
 
 		emitDebugGfx(gDebugGfx, gameContainer, 0xFF0000);
 		emitDebugGfx(hDebugGfx, hud3Container, 0x00FF00);
@@ -320,14 +321,24 @@ class Gameplay extends K3Scene {
 
 			desiredZ = focusPoint.z;
 
-			if (focusDuration == 0)
-				cameraPosition.set(desiredX, desiredY, desiredZ);
-			else {
-				final k = focusEasing.calculate(focusElapsed);
+			switch (focusKind) {
+				case FUNKIN:
+					cameraPosition.set(
+					HMath.lerpTime(cameraPosition.x, desiredX, 0.04, hxd.Timer.dt),
+					HMath.lerpTime(cameraPosition.y, desiredY, 0.04, hxd.Timer.dt),
+					HMath.lerpTime(cameraPosition.z, desiredZ, 0.04, hxd.Timer.dt)
+				);
+				case INSTANT:
+					cameraPosition.set(desiredX, desiredY, desiredZ);
 
-				cameraPosition.set(HMath.lerpTime(cameraPosition.x, desiredX, k, dt), HMath.lerpTime(cameraPosition.y, desiredY, k, dt),
-					HMath.lerpTime(cameraPosition.z, desiredZ, k, dt));
-				focusElapsed = Math.min(1, focusElapsed + dt);
+				case TWEEN:
+					final durSeconds = audio.stepDuration * (focusDuration * 0.001);
+					final k = focusEasing.calculate(focusElapsed / durSeconds);
+
+					cameraPosition.set(HMath.lerpTime(cameraPosition.x, desiredX, k, dt), HMath.lerpTime(cameraPosition.y, desiredY, k, dt),
+						HMath.lerpTime(cameraPosition.z, desiredZ, k, dt));
+
+					focusElapsed = Math.min(durSeconds, focusElapsed + dt);
 			}
 		}
 		// sync cameraPosition
@@ -505,7 +516,8 @@ class Gameplay extends K3Scene {
 	}
 
 	// public api
-	public function focusCamera(character:Character, x:Float, y:Float, z:Float, dur:Float, ?easing:IEasing) {
+	public function focusCamera(kind:FocusCameraKind, character:Character, x:Float, y:Float, z:Float, dur:Float, ?easing:IEasing) {
+		focusKind = kind;
 		focusCharacter = character;
 		focusPoint.set(x, y, z);
 		focusEasing = easing;

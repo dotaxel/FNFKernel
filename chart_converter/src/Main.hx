@@ -1,8 +1,11 @@
 package;
 
+// TODO: maybe its a better option to make a moonchart format for kernel
+// cuz its super annoying to make each format convertion ngl
+// but id have to study moonchart for that so rn im just using this
 // mooonchart is straight shit bruh
 import moonchart.formats.StepMania;
-//import moonchart.formats.fnf.legacy.FNFLegacy.FNFLegacyEvent;
+// import moonchart.formats.fnf.legacy.FNFLegacy.FNFLegacyEvent;
 import moonchart.formats.fnf.legacy.FNFLegacy.FNFLegacyBasic;
 import moonchart.formats.fnf.FNFVSlice;
 import sys.FileSystem;
@@ -101,20 +104,18 @@ class Main {
 				}
 
 				// detectar eventos de mierda
-				// var fmtEvents = psychFmt.getEvents();
-				// var events = [];
-
-				// for (ev in fmtEvents)
-				// {
-				//     switch (ev.name)
-				//     {
-				//         case FNFLegacyEvent.MUST_HIT_SECTION:
-				//             event.push({
-				//                 event: "FocusCamera",
-				//                 step: ev.time
-				//             });
-				//     }
-				// }
+				//				var fmtEvents = psychFmt.getEvents();
+				//				var events = [];
+				//
+				//				for (ev in fmtEvents) {
+				//					switch (ev.name) {
+				//						case FNFLegacyEvent.MUST_HIT_SECTION:
+				//							event.push({
+				//								event: "FocusCamera",
+				//								step: ev.time
+				//							});
+				//					}
+				//				}
 
 				chart = {
 					characters: [
@@ -170,7 +171,93 @@ class Main {
 
 			case VSLICE:
 				var vslice = new FNFVSlice().fromJson(File.getContent('input.json'), File.getContent('meta.json'));
-			// var psychFmt = new FNFPsych().fromJson(File.getContent('input.json'), events);
+				var strumLines:Array<KStrumLine> = [];
+
+				trace(vslice);
+
+				var characters = [
+					vslice.meta.playData.characters.opponent,
+					vslice.meta.playData.characters.player,
+					vslice.meta.playData.characters.girlfriend
+				];
+				for (i => plr in characters) {
+					strumLines.push({
+						role: i == 0 ? OPPONENT : (i == 1 ? PLAYER : EXTRA),
+						singers: [plr],
+						visible: i != 2,
+						// girlfriend ni se va a ver alaverga
+						pivot: 0.25 + (0.5) * i,
+						spacing: 1,
+						notes: []
+					});
+				}
+
+				var notes = vslice.getNotes('hard');
+
+				for (note in notes) {
+					var pyr = Math.floor(note.lane / 4);
+					var lane = note.lane % 4;
+
+					strumLines[pyr].notes.push({
+						time: note.time * 0.001,
+						lane: lane,
+						length: note.length * 0.001
+					});
+				}
+
+				var evs:Array<KChartEvent> = [];
+
+				for (ev in vslice.getEvents()) {
+					switch (ev.name) {
+						case "FocusCamera":
+							final charId = ev.data?.char ?? -1;
+
+							final char:String = switch (charId) {
+								// bf
+								case 0: characters[1];
+								// dad
+								case 1: characters[0];
+								// gf
+								case 2: characters[2];
+								case _: "";
+							}
+							final x:Float = ev.data?.x ?? 0;
+							final y:Float = ev.data?.y ?? 0;
+							var kind;
+							final ease = ev.data?.ease ?? "";
+							final easeDir = ev.data?.easeDir ?? "";
+							final dur:Float = ev.data?.duration ?? 0;
+
+							switch (ease)
+							{
+							      case "CLASSIC" | "":
+									kind = "funkin";
+								case "INSTANT":
+								      kind = "instant";
+								case _:
+								      kind = "tween";
+							}
+
+							evs.push({
+								event: "FocusCamera",
+								time: ev.time * 0.001,
+								params: [char, x, y, kind, ease + easeDir, dur]
+							});
+
+							trace(ev.data, evs[evs.length - 1]);
+					}
+				}
+
+				chart = {
+					characters: characters,
+					strumlines: strumLines,
+					stage: vslice.meta.playData.stage,
+					displayName: vslice.meta.songName,
+					bpm: vslice.meta.timeChanges[0].bpm,
+					speed: vslice.data.scrollSpeed.get('hard'),
+					events: evs,
+					vocals: SPLIT_BY_SINGER
+				};
 			case STEPMANIA:
 				var sm = new StepMania().fromStepMania(File.getContent('input.sm'));
 
@@ -239,12 +326,13 @@ enum abstract KVocals(String) to String {
 enum abstract KStrumLineRole(String) to String {
 	public var OPPONENT:KStrumLineRole = "opponent";
 	public var PLAYER:KStrumLineRole = "player";
+	public var DJ:KStrumLineRole = "dj";
 	public var EXTRA:KStrumLineRole = "extra";
 }
 
 typedef KChartEvent = {
 	event:String,
-	step:Float,
+	time:Float,
 	params:Array<Dynamic>
 }
 

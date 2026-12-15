@@ -8,7 +8,7 @@ class SongEventTimeline
     var idx:Int;
 
     var activeEvents:Array<SongEvent>;
-    
+
     public function new() {
         events = [];
         activeEvents = [];
@@ -26,9 +26,9 @@ class SongEventTimeline
             events.push(event);
         }
     }
-    public function update(step:Float)
+    public function update(time:Float)
     {
-        while (idx <= events.length - 1 && events[idx].step <= step)
+        while (idx <= events.length - 1 && events[idx].time <= time)
         {
             final ev = events[idx];
             activeEvents.push(ev);

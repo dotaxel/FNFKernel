@@ -1,5 +1,6 @@
 package kernel;
 
+import h2d.col.Point;
 import motion.easing.*;
 import kernel.game.notes.Note;
 import kernel.system.audio.IClockSource;
@@ -7,25 +8,28 @@ import hxd.res.Resource;
 import hl.Bytes;
 import bass.BASS;
 import kernel.system.audio.Channel;
+import h2d.animate.AnimateLibrary;
+import h2d.col.Bounds;
 
 class Util {
-	//	public static function renderDrawableToTexture(r:h2d.Drawable, w:Int, h:Int):h3d.mat.Texture {
-	//		var tex = new h3d.mat.Texture(w, h, [Target]);
-	//
-	//		var s2d = new h2d.Scene();
-	//		s2d.setFixedSize(w, h);
-	//		s2d.addChild(r);
-	//
-	//		var engine = h3d.Engine.getCurrent();
-	//		engine.begin();
-	//		engine.pushTarget(tex);
-	//		engine.clear(0x00000000, 1, 0);
-	//		s2d.render(engine);
-	//		engine.popTarget();
-	//
-	//		r.remove();
-	//		return tex;
-	//	}
+	inline public static function getAnimateAtlasMaxSize(lib:AnimateLibrary):Point {
+		var size = new Point();
+		var b = new Bounds();
+
+		for (item in lib.dictionary)  {
+			var timeline = item.timeline;
+			for (i in 0...timeline.frameCount) {
+				timeline.getBounds(i, false, b);
+				if (b.isEmpty())
+					continue;
+
+				size.x = Math.max(size.x, b.width);
+				size.y = Math.max(size.y, b.height);
+			}
+		}
+		return size;
+	}
+
 	inline public static function buildAudioStream(asset:Resource):Channel {
 		var bytes = asset.entry.getBytes();
 		var channel = BASS.stream_createfile(BASS_FILE_MEM, Bytes.fromBytes(bytes), 0, bytes.length, BASS_STREAM_DECODE);

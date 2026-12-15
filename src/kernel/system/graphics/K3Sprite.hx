@@ -126,7 +126,7 @@ class K3Sprite extends Mesh {
 
 	function updateInternal(dt:Float)
 	{
-		animator.update(dt * Main.TIME_SCALE);
+		animator.update(dt * Kernel.TIME_SCALE);
 		frame = animator.currentFrame;
 		if (frame == null)
 			return;

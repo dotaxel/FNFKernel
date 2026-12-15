@@ -5,8 +5,13 @@ import emitter.Emitter;
 import hl.Bytes;
 import bass.BASS;
 
-class Playback implements IClockSource implements IUpdatable
-{
+//  TODO: ts
+typedef TimeChange = {
+	time:Float,
+	bpm:Float
+};
+
+class PlaybackConductor implements IClockSource implements IUpdatable {
 	public static inline final signalType:SignalType1<Int->Void, Int> = "rhythm_callback";
 
 	public var mixer:BassHStream;
@@ -26,9 +31,13 @@ class Playback implements IClockSource implements IUpdatable
 	var lastBar:Int = -1;
 
 	public var stepDuration(get, never):Float;
+
 	inline function get_stepDuration()
 		return 60 / bpm / stepsPerBeat;
 
+	public var timeChanges:Array<TimeChange>;
+	public var currentTimeChange:TimeChange;
+	var currentTimeChangeIdx:Int = 0;
 	public var bpm:Float;
 
 	public var currentStep:Int;
@@ -48,6 +57,8 @@ class Playback implements IClockSource implements IUpdatable
 		onBeat = new Emitter();
 		onBar = new Emitter();
 
+		timeChanges = [];
+
 		mixer = BASS.mixer_streamcreate(44100, 2, 0);
 
 		_channels = [];
@@ -55,22 +66,25 @@ class Playback implements IClockSource implements IUpdatable
 		Updater.register(this);
 	}
 
-	public function addOnStep(fn:Int->Void)
-	{
+	public function addOnStep(fn:Int->Void) {
 		onStep.on(signalType, fn);
 	}
 
-	public function addOnBeat(fn:Int->Void)
-	{
+	public function addOnBeat(fn:Int->Void) {
 		onBeat.on(signalType, fn);
 	}
 
-	public function addOnBar(fn:Int->Void)
-	{
+	public function addOnBar(fn:Int->Void) {
 		onBar.on(signalType, fn);
 	}
 
 	public function update(dt) {
+	      while (timeChanges.length - 1 > currentTimeChangeIdx  && timeChanges[currentTimeChangeIdx].time - time <= 0)
+		{
+		      currentTimeChange = timeChanges[currentTimeChangeIdx];
+		      currentTimeChangeIdx++;
+		}
+
 		currentDecStep = time * (bpm * stepsPerBeat / 60);
 		currentDecBeat = currentDecStep / stepsPerBeat;
 		currentDecBar = currentDecBeat / beatsPerBar;
@@ -98,8 +112,7 @@ class Playback implements IClockSource implements IUpdatable
 		_channels.push(channel);
 	}
 
-	public function getCurrentTime()
-	{
+	public function getCurrentTime() {
 		return time;
 	}
 

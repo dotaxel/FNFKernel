@@ -7,7 +7,7 @@ import kernel.game.notes.skin.NoteSkin;
 import kernel.game.notes.components.StrumLineRenderer;
 import h3d.Vector4;
 import kernel.scenes.Gameplay;
-import kernel.system.audio.Playback;
+import kernel.system.audio.PlaybackConductor;
 import haxe.iterators.ArrayKeyValueIterator;
 import haxe.iterators.ArrayIterator;
 import haxe.ds.Vector;
