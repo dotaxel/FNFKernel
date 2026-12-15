@@ -15,37 +15,37 @@ import h2d.col.Point;
 @:allow(kernel.system.graphics.K2Sprite)
 @:allow(kernel.system.graphics.K3Sprite)
 class KSpriteBase implements IKSprite {
-	@:fuckYouHaxe
+	@:emptyGetSet
 	public var kOffset:Vector;
-	@:fuckYouHaxe
+	@:emptyGetSet
 	public var kScale:Vector;
-	@:fuckYouHaxe
+	@:emptyGetSet
 	public var kRotation:Vector;
-	@:fuckYouHaxe
+	@:emptyGetSet
 	public var kPivot:Vector;
-	@:fuckYouHaxe
+	@:emptyGetSet
 	public var kParallax:Vector;
-	@:fuckYouHaxe
+	@:emptyGetSet
 	public var kColor:Vector4;
 
-	@:fuckYouHaxe
+	@:emptyGetSet
 	public var width:Float;
-	@:fuckYouHaxe
+	@:emptyGetSet
 	public var height:Float;
 
-	@:fuckYouHaxe
+	@:emptyGetSet
 	public var frameWidth:Float;
-	@:fuckYouHaxe
+	@:emptyGetSet
 	public var frameHeight:Float;
 
-	@:fuckYouHaxe
+	@:emptyGetSet
 	public var flipX:Bool;
-	@:fuckYouHaxe
+	@:emptyGetSet
 	public var flipY:Bool;
 
-	@:fuckYouHaxe
+	@:emptyGetSet
 	public var frames:KFrameCollection;
-	@:fuckYouHaxe
+	@:emptyGetSet
 	public var frame:KFrame;
 
 	function set_frame(newf)
@@ -55,7 +55,7 @@ class KSpriteBase implements IKSprite {
 	      return this.frame = newf;
 	}
 
-	@:fuckYouHaxe
+	@:emptyGetSet
 	public var animator:KAnimator;
 
 	// data for rendering

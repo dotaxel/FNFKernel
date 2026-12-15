@@ -5,14 +5,14 @@ import haxe.macro.Printer;
 import haxe.macro.Context;
 import haxe.macro.Expr;
 
-class FuckYouHaxeMacro {
+class EmptyGetSetMacro {
 	public static function build() {
 		var fields:Array<Field> = Context.getBuildFields();
 		var accumulation:Array<Field> = [];
 
 		for (field in fields) {
 			for (meta in field.meta) {
-				if (meta.name != ":fuckYouHaxe")
+				if (meta.name != ":emptyGetSet")
 					continue;
 
 				var complexT = switch (field.kind) {
