@@ -1,19 +1,19 @@
-package kernel.system;
+package kernel.system.util;
 
 import hxd.Timer;
 
 // this class should be used in classes that dont have any update/sync function
 // runs after the whole application updated
-class Updater {
-    public static var items:Array<IUpdatable> = [];
+class KUpdater {
+    public static var items:Array<IKUpdatable> = [];
     public static var paused:Bool = false;
 
-    public static function register(obj:IUpdatable)
+    public static function register(obj:IKUpdatable)
     {
         items.push(obj);
     }
 
-    public static function unregister(obj:IUpdatable)
+    public static function unregister(obj:IKUpdatable)
     {
         items.remove(obj);
     }
@@ -30,7 +30,7 @@ class Updater {
 
                 continue;
             }
-            
+
             item.update(Timer.dt);
         }
 

@@ -1,10 +1,10 @@
-package kernel.system.fmt;
+package;
 
-/**
- * TEMPORAL
- */
-typedef CharacterFmt = {
-	var animations:Array<AnimArray>;
+/*
+ * PSYCH CHARACTER FORMATS
+*/
+typedef PsychCharacter = {
+	var animations:Array<PsychCharacterAnimation>;
 	var image:String;
 	var scale:Float;
 	var sing_duration:Float;
@@ -20,7 +20,7 @@ typedef CharacterFmt = {
 	@:optional var _editor_isPlayer:Null<Bool>;
 }
 
-typedef AnimArray = {
+typedef PsychCharacterAnimation = {
 	var anim:String;
 	var name:String;
 	var fps:Int;

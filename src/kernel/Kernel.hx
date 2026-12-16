@@ -20,8 +20,9 @@ import kernel.game.notes.skin.NoteSkin;
 
 import kernel.scenes.AnimateTest;
 import kernel.scenes.Gameplay;
-import kernel.system.Updater;
 import kernel.system.KScene;
+
+import kernel.system.util.KUpdater;
 
 import kernel.ui.KStats;
 
@@ -87,7 +88,7 @@ class Kernel extends App {
 
 		super.update(dt);
 
-		Updater.run();
+		KUpdater.run();
 	}
 
 	override function dispose() {

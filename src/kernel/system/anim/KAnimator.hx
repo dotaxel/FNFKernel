@@ -2,7 +2,7 @@ package kernel.system.anim;
 
 import haxe.ds.ArraySort;
 import haxe.ds.StringMap;
-import kernel.system.interfaces.IKSprite;
+import kernel.system.graphics.IKSprite;
 
 using StringTools;
 

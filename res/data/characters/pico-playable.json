@@ -1,135 +1,135 @@
 {
-	"animations": [
-		{
-			"offsets": [3, 0],
-			"loop": false,
-			"fps": 24,
-			"anim": "idle",
-			"indices": [],
-			"name": "Pico Idle Dance"
-		},
-		{
-			"offsets": [21, 27],
-			"loop": false,
-			"fps": 24,
-			"anim": "singUP",
-			"indices": [],
-			"name": "pico Up note0"
-		},
-		{
-			"offsets": [84, -80],
-			"loop": false,
-			"fps": 24,
-			"anim": "singDOWN",
-			"indices": [],
-			"name": "Pico Down Note0"
-		},
-		{
-			"offsets": [80, -38],
-			"loop": false,
-			"fps": 24,
-			"anim": "singDOWNmiss",
-			"indices": [],
-			"name": "Pico Down Note MISS"
-		},
-		{
-			"offsets": [28, 67],
-			"loop": false,
-			"fps": 24,
-			"anim": "singUPmiss",
-			"indices": [],
-			"name": "pico Up note miss"
-		},
-		{
-			"loop": false,
-			"offsets": [-48, 2],
-			"anim": "singRIGHT",
-			"fps": 24,
-			"name": "Pico Note Right0",
-			"indices": []
-		},
-		{
-			"loop": false,
-			"offsets": [85, -10],
-			"anim": "singLEFT",
-			"fps": 24,
-			"name": "Pico NOTE LEFT0",
-			"indices": []
-		},
-		{
-			"loop": false,
-			"offsets": [-45, 50],
-			"anim": "singRIGHTmiss",
-			"fps": 24,
-			"name": "Pico Note Right Miss",
-			"indices": []
-		},
-		{
-			"loop": false,
-			"offsets": [83, 28],
-			"anim": "singLEFTmiss",
-			"fps": 24,
-			"name": "Pico NOTE LEFT miss",
-			"indices": []
-		},
-		{
-			"offsets": [256, 232],
-			"indices": [],
-			"fps": 24,
-			"anim": "shoot",
-			"loop": false,
-			"name": "Pico Shoot Hip Full0"
-		},
-		{
-			"offsets": [0, 0],
-			"indices": [],
-			"fps": 24,
-			"anim": "shootMISS",
-			"loop": false,
-			"name": "Pico Hit Can0"
-		},
-		{
-			"offsets": [0, 0],
-			"indices": [],
-			"fps": 24,
-			"anim": "cock",
-			"loop": false,
-			"name": "Pico Reload0"
-		},
-		{
-			"offsets": [60, 0],
-			"indices": [],
-			"fps": 24,
-			"anim": "intro1",
-			"loop": false,
-			"name": "Pico Gets Pissed0"
-		},
-		{
-			"offsets": [0, 0],
-			"indices": [],
-			"fps": 24,
-			"anim": "cockCutscene",
-			"loop": false,
-			"name": "cutscene cock0"
-		},
-		{
-			"offsets": [255, 231],
-			"indices": [],
-			"fps": 24,
-			"anim": "intro2",
-			"loop": false,
-			"name": "shoot and return0"
-		}
-	],
-	"vocals_file": "",
-	"no_antialiasing": false,
-	"image": "characters/Pico_FNF_assetss",
-	"position": [0, 300],
-	"healthicon": "pico",
-	"flip_x": false,
-	"healthbar_colors": [183, 216, 85],
-	"camera_position": [200, 40],
-	"sing_duration": 4,
-	"scale": 1,
-	"_editor_isPlayer": true
+      "cameraOffsets": [200, 40],
+      "positionOffsets": [0, 300],
+      "name": "",
+      "scale": 1,
+      "flip": false,
+      "assets": [
+            { "path": "characters/Pico_FNF_assetss", "type": "sparrow" },
+            { "path": "characters/picoAnims/Pico_Intro", "type": "sparrow" },
+            { "path": "characters/picoAnims/Pico_Shooting", "type": "sparrow" }
+      ],
+      "antialiasing": true,
+      "animations": [
+            {
+                  "prefix": "Pico Idle Dance",
+                  "name": "idle",
+                  "offsets": [3, 0],
+                  "indices": null,
+                  "fps": 24,
+                  "loop": false
+            },
+            {
+                  "prefix": "pico Up note0",
+                  "name": "singUP",
+                  "offsets": [21, 27],
+                  "indices": null,
+                  "fps": 24,
+                  "loop": false
+            },
+            {
+                  "prefix": "Pico Down Note0",
+                  "name": "singDOWN",
+                  "offsets": [84, -80],
+                  "indices": null,
+                  "fps": 24,
+                  "loop": false
+            },
+            {
+                  "prefix": "Pico Down Note MISS",
+                  "name": "singDOWNmiss",
+                  "offsets": [80, -38],
+                  "indices": null,
+                  "fps": 24,
+                  "loop": false
+            },
+            {
+                  "prefix": "pico Up note miss",
+                  "name": "singUPmiss",
+                  "offsets": [28, 67],
+                  "indices": null,
+                  "fps": 24,
+                  "loop": false
+            },
+            {
+                  "prefix": "Pico Note Right0",
+                  "name": "singRIGHT",
+                  "offsets": [-48, 2],
+                  "indices": null,
+                  "fps": 24,
+                  "loop": false
+            },
+            {
+                  "prefix": "Pico NOTE LEFT0",
+                  "name": "singLEFT",
+                  "offsets": [85, -10],
+                  "indices": null,
+                  "fps": 24,
+                  "loop": false
+            },
+            {
+                  "prefix": "Pico Note Right Miss",
+                  "name": "singRIGHTmiss",
+                  "offsets": [-45, 50],
+                  "indices": null,
+                  "fps": 24,
+                  "loop": false
+            },
+            {
+                  "prefix": "Pico NOTE LEFT miss",
+                  "name": "singLEFTmiss",
+                  "offsets": [83, 28],
+                  "indices": null,
+                  "fps": 24,
+                  "loop": false
+            },
+            {
+                  "prefix": "Pico Shoot Hip Full0",
+                  "name": "shoot",
+                  "offsets": [256, 232],
+                  "indices": null,
+                  "fps": 24,
+                  "loop": false
+            },
+            {
+                  "prefix": "Pico Hit Can0",
+                  "name": "shootMISS",
+                  "offsets": [0, 0],
+                  "indices": null,
+                  "fps": 24,
+                  "loop": false
+            },
+            {
+                  "prefix": "Pico Reload0",
+                  "name": "cock",
+                  "offsets": [0, 0],
+                  "indices": null,
+                  "fps": 24,
+                  "loop": false
+            },
+            {
+                  "prefix": "Pico Gets Pissed0",
+                  "name": "intro1",
+                  "offsets": [60, 0],
+                  "indices": null,
+                  "fps": 24,
+                  "loop": false
+            },
+            {
+                  "prefix": "cutscene cock0",
+                  "name": "cockCutscene",
+                  "offsets": [0, 0],
+                  "indices": null,
+                  "fps": 24,
+                  "loop": false
+            },
+            {
+                  "prefix": "shoot and return0",
+                  "name": "intro2",
+                  "offsets": [255, 231],
+                  "indices": null,
+                  "fps": 24,
+                  "loop": false
+            }
+      ]
 }

@@ -14,7 +14,7 @@ import h3d.Vector;
 import kernel.system.anim.KAnimator;
 import kernel.system.anim.KFrame;
 import kernel.system.anim.KFrameCollection;
-import kernel.system.interfaces.IKSprite;
+import kernel.system.graphics.IKSprite;
 import h3d.scene.Mesh;
 import h3d.mat.BlendMode;
 

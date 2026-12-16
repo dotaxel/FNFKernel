@@ -1,4 +1,4 @@
-package kernel.system.interfaces;
+package kernel.system.graphics;
 
 import kernel.system.anim.KFrame;
 import kernel.system.anim.KAnimator;

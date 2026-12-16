@@ -1,6 +1,6 @@
 package kernel.game.events;
 
-import kernel.system.fmt.ChartFmt;
+import kernel.game.data.KChartData;
 
 class SongEventTimeline
 {

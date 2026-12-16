@@ -1,6 +1,6 @@
-package kernel.system.fmt;
+package kernel.game.data;
 
-typedef ChartFmt = {
+typedef KChartData = {
     displayName:String,
     bpm:Float,
     speed:Float,

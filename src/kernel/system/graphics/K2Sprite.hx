@@ -7,7 +7,7 @@ import kernel.system.anim.KFrameCollection;
 import h2d.Tile;
 import h2d.RenderContext;
 import h2d.Bitmap;
-import kernel.system.interfaces.IKSprite;
+import kernel.system.graphics.IKSprite;
 import h2d.Object;
 import h3d.Vector4;
 import h3d.Vector;

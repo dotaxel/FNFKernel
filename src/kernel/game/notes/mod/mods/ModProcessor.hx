@@ -1,7 +1,7 @@
 package kernel.game.notes.mod.mods;
 
-import kernel.system.Updater;
-import kernel.system.IUpdatable;
+import kernel.system.util.KUpdater;
+import kernel.system.util.IKUpdatable;
 import kernel.scenes.Gameplay;
 import kernel.game.notes.mod.mods.MModIO;
 import kernel.game.notes.mod.Util;
@@ -10,7 +10,7 @@ import kernel.game.notes.Strum;
 import haxe.ds.StringMap;
 import haxe.ds.Vector;
 
-class ModProcessor implements IUpdatable {
+class ModProcessor implements IKUpdatable {
 	static var __entriesArray:Array<Float> = {
 		final _ = [];
 		_.resize(32);
@@ -28,7 +28,7 @@ class ModProcessor implements IUpdatable {
 
 		entryValues = new Vector(Modman.MAX_MODS * Modman.MAX_PLAYERS * Modman.MAX_COLS, 0.);
 
-		Updater.register(this);
+		KUpdater.register(this);
 	}
 
 	public function update(dt)

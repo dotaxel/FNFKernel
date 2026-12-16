@@ -2,15 +2,15 @@ package kernel.game;
 
 import haxe.Json;
 import kernel.system.registry.IRegistryGen;
-import kernel.system.fmt.ChartFmt;
-import kernel.system.fmt.SongFmt;
+import kernel.game.data.KChartData;
+import kernel.game.data.KSongData;
 
 @:registryConstructor("SongRegistry", "songs")
-class Song implements IRegistryGen<SongFmt> {
+class Song implements IRegistryGen<KSongData> {
       public var id:String;
-      public var data:SongFmt;
+      public var data:KSongData;
 
-      public var chart:ChartFmt;
+      public var chart:KChartData;
 
       public function new(id)
       {

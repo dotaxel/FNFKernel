@@ -4,7 +4,7 @@ import kernel.system.anim.KFrameCollection;
 import haxe.DynamicAccess;
 import h2d.RenderContext;
 import kernel.scenes.Gameplay;
-import kernel.system.audio.PlaybackConductor;
+import kernel.system.audio.KConductor;
 import motion.Actuate;
 import kernel.system.graphics.K2Sprite;
 import kernel.impl.KSparrow;
@@ -25,7 +25,7 @@ class ComboPopup extends Object {
 	public function new() {
 		super(null);
 
-		_sparrow = KFrameCollection.fromSparrow(Assets.rImages("noteskins/funkin/popups.png"), Assets.rImages("noteskins/funkin/popups.xml"));
+		_sparrow = Assets.loadSparrowFrames("noteskins/funkin/popups");
 		_items = [];
 	}
 

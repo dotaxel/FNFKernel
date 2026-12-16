@@ -4,14 +4,14 @@ import kernel.impl.KSparrow;
 import kernel.system.registry.IRegistryGen;
 import haxe.Json;
 import haxe.ds.StringMap;
-import kernel.system.fmt.NoteSkinFmt;
+import kernel.game.data.KNoteSkinData;
 import kernel.system.registry.IRegistryEntry;
 
 @:registryConstructor("NoteSkinRegistry", "noteskins")
-class NoteSkin implements IRegistryGen<NoteSkinFmt>
+class NoteSkin implements IRegistryGen<KNoteSkinData>
 {
     public var id:String;
-    public var data:NoteSkinFmt;
+    public var data:KNoteSkinData;
 
     public var frames:KSparrow;
 

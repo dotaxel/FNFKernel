@@ -34,7 +34,7 @@ class AnimateTest extends Scene {
 
 		g2 = new h2d.Graphics(this);
 		spr = new K2Sprite();
-		spr.frames = KFrameCollection.fromSparrow(Assets.rImages("characters/darnell.png"), Assets.rImages("characters/darnell.xml"));
+		spr.frames = Assets.loadSparrowFrames("characters/darnell");
 		spr.animator.registerByPrefix("0", "Idle");
 		spr.animator.registerByPrefix("1", "Pose Left");
 		spr.animator.registerByPrefix("2", "Pose Down");

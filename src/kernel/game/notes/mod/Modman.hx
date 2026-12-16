@@ -1,7 +1,7 @@
 package kernel.game.notes.mod;
 
-import kernel.system.Updater;
-import kernel.system.IUpdatable;
+import kernel.system.util.KUpdater;
+import kernel.system.util.IKUpdatable;
 import kernel.game.notes.mod.events.MEventTimeline;
 import format.as1.Constants.ActionCode;
 import kernel.system.util.KMath;
@@ -10,7 +10,7 @@ import kernel.game.notes.mod.mods.ModProcessor;
 import kernel.game.notes.mod.mods.MMod;
 import haxe.ds.Either;
 
-class Modman implements IUpdatable {
+class Modman implements IKUpdatable {
 	public static var instance:Modman;
 
 	public static var MAX_MODS:Int = 512;
@@ -32,7 +32,7 @@ class Modman implements IUpdatable {
 
 		strumLines = [];
 
-		Updater.register(this);
+		KUpdater.register(this);
 	}
 
 	public function update(dt) {

@@ -1,22 +1,21 @@
 package kernel.game;
 
 import kernel.system.graphics.K3Sprite;
-import kernel.system.interfaces.IKSprite;
+import kernel.system.graphics.IKSprite;
 import h3d.scene.RenderContext;
 import kernel.scenes.Gameplay;
-import kernel.system.Updater;
 import kernel.system.registry.IRegistryGen;
 import h3d.scene.Object;
 import hxd.Window;
 import haxe.Json;
-import kernel.system.fmt.StageFmt;
+import kernel.game.data.KStageData;
 
 // This is like the main scene
 
 @:registryConstructor("StageRegistry", "stages")
-class Stage extends Object implements IRegistryGen<StageFmt> {
+class Stage extends Object implements IRegistryGen<KStageData> {
 	public var id:String;
-	public var data:StageFmt;
+	public var data:KStageData;
 
 	var _parallaxProps:Array<ParallaxProp>;
 

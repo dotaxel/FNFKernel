@@ -3,7 +3,7 @@ package kernel.system.audio;
 import hl.Bytes;
 import bass.BASS.BassHStream;
 
-typedef Channel = {
+typedef KAudioChannel = {
 	current:BassHStream,
 	buffer:Null<Bytes>
 }

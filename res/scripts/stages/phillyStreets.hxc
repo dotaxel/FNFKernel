@@ -119,7 +119,7 @@ class PhillyStreets extends Stage
 
         var spraycanPile = new K3Sprite();
         spraycanPile.loadTexture(Assets.rImages("stages/phillyStreets/spraycans.png").toTexture());
-        spraycanPile.setPosition(920, 1045, -1);
+        spraycanPile.setPosition(920, 1045, nz());
         addProp(spraycanPile);
 
         final darnell = Character.registry.fetchByID("darnell");

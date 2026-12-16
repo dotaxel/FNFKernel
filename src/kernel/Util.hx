@@ -8,7 +8,7 @@ import kernel.system.audio.IClockSource;
 import hxd.res.Resource;
 import hl.Bytes;
 import bass.BASS;
-import kernel.system.audio.Channel;
+import kernel.system.audio.KAudioChannel;
 import h2d.animate.AnimateLibrary;
 import h2d.col.Bounds;
 
@@ -31,7 +31,7 @@ class Util {
 		return size;
 	}
 
-	inline public static function buildAudioStream(asset:Resource):Channel {
+	inline public static function buildAudioStream(asset:Resource):KAudioChannel {
 		var bytes = asset.entry.getBytes();
 		var channel = BASS.stream_createfile(BASS_FILE_MEM, Bytes.fromBytes(bytes), 0, bytes.length, BASS_STREAM_DECODE);
 

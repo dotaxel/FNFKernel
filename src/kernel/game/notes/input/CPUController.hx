@@ -1,6 +1,6 @@
 package kernel.game.notes.input;
 
-import kernel.system.fmt.ChartFmt.KNote;
+import kernel.game.data.KChartData.KNote;
 import kernel.system.audio.IClockSource;
 import kernel.game.notes.input.IController;
 
@@ -24,7 +24,7 @@ class CPUController implements IController {
 
 	public function update(time:Float):Void {
 		final notes = owner.data.notes;
-	
+
 		for (i in 0...currentHolds.length)
 		{
 			var laneHold:Null<KNote> = currentHolds[i];

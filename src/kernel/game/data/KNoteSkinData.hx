@@ -1,6 +1,6 @@
-package kernel.system.fmt;
+package kernel.game.data;
 
-typedef NoteSkinFmt = {
+typedef KNoteSkinData = {
     id: String,
     assetName:String,
     ?keyCount:Int,

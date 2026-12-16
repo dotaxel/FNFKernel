@@ -5,12 +5,12 @@ import h3d.mat.Texture;
 import kernel.system.anim.KFrame;
 import kernel.system.anim.KAnimator;
 import kernel.system.anim.KFrameCollection;
-import kernel.system.interfaces.IKSprite;
 import h2d.col.Bounds as Bounds2;
 import h3d.col.Bounds as Bounds3;
 import h3d.Vector;
 import h2d.Tile;
 import h2d.col.Point;
+import h2d.animate.Animate;
 
 @:allow(kernel.system.graphics.K2Sprite)
 @:allow(kernel.system.graphics.K3Sprite)

@@ -34,10 +34,10 @@ import kernel.game.notes.input.InputController;
 import hxd.Window;
 import kernel.game.notes.StrumLine;
 import haxe.Json;
-import kernel.system.fmt.ChartFmt;
+import kernel.game.data.KChartData;
 import kernel.Util;
-import kernel.system.audio.Channel;
-import kernel.system.audio.PlaybackConductor;
+import kernel.system.audio.KAudioChannel;
+import kernel.system.audio.KConductor;
 import h3d.scene.RenderContext;
 import h3d.scene.CameraController;
 import h2d.Scene as Scene2D;
@@ -53,11 +53,11 @@ class Gameplay extends K3Scene {
 
 	public var song:Song;
 	@:redirect(song.chart)
-	public var chart:ChartFmt;
+	public var chart:KChartData;
 
-	public var audio:PlaybackConductor;
-	public var inst:Channel;
-	public var vocalTracks:Array<Channel>;
+	public var audio:KConductor;
+	public var inst:KAudioChannel;
+	public var vocalTracks:Array<KAudioChannel>;
 
 	public var gameCamera:Camera;
 	public var gameContainer:Object;
@@ -141,7 +141,7 @@ class Gameplay extends K3Scene {
 
 		// audio
 		{
-			audio = new PlaybackConductor();
+			audio = new KConductor();
 			audio.bpm = chart.bpm;
 
 			vocalTracks = [];
@@ -346,7 +346,7 @@ class Gameplay extends K3Scene {
 			basePos.set();
 			baseTarget.set();
 
-			basePos.z = KMath.matchOrthoZ(gameCamera.fovY);
+			basePos.z = KMath.matchOrthoZ(gameCamera.fovY) + 1000;
 
 			var forward = baseTarget.sub(basePos);
 			forward.y = 0;

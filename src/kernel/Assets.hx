@@ -1,5 +1,6 @@
 package kernel;
 
+import kernel.system.anim.KAtlasFrames;
 import kernel.system.anim.KFrameCollection;
 import haxe.io.Path;
 import hxd.res.BitmapFont;
@@ -64,7 +65,7 @@ class Assets {
 		return new BitmapFont(resolveRes('fonts/$name.fnt').entry).toFont();
 	}
 
-	static function loadSparrowFrames(path:String):KFrameCollection {
-		return KFrameCollection.fromSparrow(Assets.rImages('$path.png'), Assets.rImages('$path.xml'));
+	static function loadSparrowFrames(path:String):KAtlasFrames {
+		return KAtlasFrames.fromSparrow(Assets.rImages('$path.png'), Assets.rImages('$path.xml'));
 	}
 }

@@ -48,7 +48,7 @@ class Main {
 			}
 		}
 
-		var chart:ChartFmt = null;
+		var chart:KChartData = null;
 
 		switch (input) {
 			case PSYCH:
@@ -304,7 +304,7 @@ class Main {
 	}
 }
 
-typedef ChartFmt = {
+typedef KChartData = {
 	displayName:String,
 	bpm:Float,
 	speed:Float,

@@ -2,8 +2,9 @@ package kernel.system.audio;
 
 import emitter.signals.SignalType.SignalType1;
 import emitter.Emitter;
-import hl.Bytes;
 import bass.BASS;
+import kernel.system.util.IKUpdatable;
+import kernel.system.util.KUpdater;
 
 //  TODO: ts
 typedef TimeChange = {
@@ -11,12 +12,12 @@ typedef TimeChange = {
 	bpm:Float
 };
 
-class PlaybackConductor implements IClockSource implements IUpdatable {
+class KConductor implements IClockSource implements IKUpdatable {
 	public static inline final signalType:SignalType1<Int->Void, Int> = "rhythm_callback";
 
 	public var mixer:BassHStream;
 
-	var _channels:Array<Channel>;
+	var _channels:Array<KAudioChannel>;
 
 	public var time(get, null):Float;
 
@@ -63,7 +64,7 @@ class PlaybackConductor implements IClockSource implements IUpdatable {
 
 		_channels = [];
 
-		Updater.register(this);
+		KUpdater.register(this);
 	}
 
 	public function addOnStep(fn:Int->Void) {
@@ -107,7 +108,7 @@ class PlaybackConductor implements IClockSource implements IUpdatable {
 		lastBar = currentBar;
 	}
 
-	public function uploadChannel(channel:Channel) {
+	public function uploadChannel(channel:KAudioChannel) {
 		BASS.mixer_addchannel(mixer, channel.current, 0);
 		_channels.push(channel);
 	}

@@ -1,7 +1,7 @@
-package kernel.system.fmt;
+package kernel.game.data;
 
 // i need to think this out better
-typedef StageFmt = {
+typedef KStageData = {
     name: String,
     characters: Array<KStageChar>
 };

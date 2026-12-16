@@ -6,16 +6,17 @@ import kernel.system.graphics.K3Sprite;
 import kernel.scenes.Gameplay;
 import kernel.system.registry.IRegistryGen;
 import haxe.Json;
-import kernel.system.fmt.CharacterFmt;
+import kernel.game.data.KCharacterData;
 import haxe.ds.StringMap;
 import kernel.system.anim.KFrameCollection;
+import kernel.system.anim.KAtlasFrames;
 
 @:registryConstructor("CharacterRegistry", "characters")
-class Character extends K3Sprite implements IRegistryGen<CharacterFmt> {
+class Character extends K3Sprite implements IRegistryGen<KCharacterData> {
 	static final CHARACTER_ANIMATIONS:Array<String> = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'];
 
 	public var id:String;
-	public var data:CharacterFmt;
+	public var data:KCharacterData;
 	public var characterOrigin:Vector;
 
 	public var idleBounds:Bounds;
@@ -25,24 +26,24 @@ class Character extends K3Sprite implements IRegistryGen<CharacterFmt> {
 	var offsetTable:StringMap<Array<Int>> = new StringMap<Array<Int>>();
 
 	public function new(id:String) {
-		// antes de super() solo puedes usar variables locales, no this
-		final cfg:CharacterFmt = cast Json.parse(Assets.rData('characters/$id.json').toText());
-		final image = cfg.image;
-
 		super();
 
 		this.id = id;
-		this.data = cfg;
+		this.data = cast Json.parse(Assets.rData('characters/$id.json').toText());
 
-		frames = KFrameCollection.fromSparrow(Assets.rImages('$image.png'), Assets.rImages('$image.xml'));
+		var atlasFrames = new KAtlasFrames();
+		for (asset in data.assets)
+			atlasFrames.addAtlas(Assets.loadSparrowFrames(asset.path));
+
+		frames = atlasFrames;
+
+		flipX = data.flip;
+		kScale.set(data.scale, data.scale);
 
 		for (anim in data.animations) {
-			animator.registerByPrefix(anim.anim, anim.name, anim.fps, anim.loop);
-			offsetTable.set(anim.anim, anim.offsets);
+			animator.registerByPrefix(anim.name, anim.prefix, anim.fps, anim.loop);
+			offsetTable.set(anim.name, anim.offsets);
 		}
-
-		flipX = data.flip_x;
-		kScale.set(data.scale, data.scale);
 
 		final idle = animator.get("idle");
 		// characterOrigin = idle != null
@@ -78,9 +79,12 @@ class Character extends K3Sprite implements IRegistryGen<CharacterFmt> {
 		if (!animator.play(name, force))
 			return false;
 
-		final o = offsetTable.get(name);
-		kOffset.x = o != null ? o[0] : 0;
-		kOffset.y = o != null ? -o[1] : 0;
+		final offset = offsetTable.get(name);
+		if (offset != null) {
+			kOffset.x = offset[0];
+			kOffset.y = -offset[1];
+		}
+
 		return true;
 	}
 

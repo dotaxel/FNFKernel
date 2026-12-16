@@ -6,7 +6,7 @@ import motion.actuators.GenericActuator;
 import motion.easing.IEasing;
 import kernel.scenes.Gameplay;
 import motion.Actuate;
-import kernel.system.fmt.ChartFmt;
+import kernel.game.data.KChartData;
 
 enum abstract SongEventKind(String) to String
 {
