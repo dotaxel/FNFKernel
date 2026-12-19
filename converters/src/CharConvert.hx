@@ -38,7 +38,7 @@ class CharConvert {
 
 				for (psychAsset in inputFmt.image.split(',')) {
 					output.assets.push({
-						path: psychAsset.trim().replace("characters/", ""),
+						path: psychAsset.trim(),
 						type: SPARROW
 					});
 				}

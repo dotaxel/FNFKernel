@@ -1,7 +1,7 @@
 -cp src
 
 -lib heaps
-# -lib hlsdl
+ #-lib hlsdl
 -lib hldx
 # TEMPORAL
 -lib hlopenal
@@ -10,15 +10,19 @@
 
 -lib emitter
 -lib actuate
+-lib slide
+
+#-lib haxeui-heaps
+#-lib haxeui-core
 
 # -lib hscript
 -lib polymod
 -lib moonchart
 -lib heaps-animate
 
---macro addGlobalMetadata('', '@:build(kernel.system.macros.RedirectMacro.build())', true, true)
---macro addGlobalMetadata('', '@:build(kernel.system.macros.ReferenceMacro.build())', true, true)
---macro addGlobalMetadata('', '@:build(kernel.system.macros.EmptyGetSetMacro.build())', true, true)
+--macro addGlobalMetadata('kernel', '@:build(kernel.system.macros.RedirectMacro.build())', true, true)
+--macro addGlobalMetadata('kernel', '@:build(kernel.system.macros.ReferenceMacro.build())', true, true)
+--macro addGlobalMetadata('kernel', '@:build(kernel.system.macros.EmptyGetSetMacro.build())', true, true)
 
 --macro include('kernel')
 --macro keep('kernel')

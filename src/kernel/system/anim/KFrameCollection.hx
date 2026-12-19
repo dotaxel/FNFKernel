@@ -22,7 +22,7 @@ class KFrameCollection
 		frame.width = width;
 		frame.height = height;
 		frame.sourceWidth = width;
-		frame.sourceWidth = height;
+		frame.sourceHeight = height;
 		frame.u = frame.v = 0;
 		frame.u2 = frame.v2 = 1;
 		addFrame(frame);
@@ -47,6 +47,7 @@ class KFrameCollection
 		frame.u2 = (frame.x + frame.width) / tw;
 		frame.v2 = (frame.y + frame.height) / th;
 
+		byName.set(frame.name, frame);
 		frames.push(frame);
 	}
 }

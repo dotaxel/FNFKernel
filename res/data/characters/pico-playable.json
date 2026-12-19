@@ -1,4 +1,5 @@
 {
+      "idleLoop": ["idle"],
       "cameraOffsets": [200, 40],
       "positionOffsets": [0, 300],
       "name": "",

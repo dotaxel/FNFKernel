@@ -2,6 +2,7 @@ package kernel.system.anim;
 
 import h2d.Tile;
 import h3d.mat.Texture;
+import h2d.animate.internal.Timeline;
 
 @:publicFields
 class KFrame extends Tile
@@ -15,6 +16,13 @@ class KFrame extends Tile
 	var sourceWidth:Float = 0;
 	var sourceHeight:Float = 0;
 	var rotated:Bool = false;
+
+	// atlas stuff
+	var animateTimeline:Null<Timeline> = null;
+	var animateFrameIndex:Int = -1;
+
+	inline function isAnimate():Bool
+		return animateTimeline != null;
 
 	public static function fromTexture(tex:Texture) {
 		final f = new KFrame(tex);

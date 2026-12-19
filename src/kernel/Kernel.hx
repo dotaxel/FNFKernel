@@ -1,29 +1,24 @@
 package kernel;
 
+//import haxe.ui.Toolkit;
 import hxd.Event;
 import hxd.Res;
 import hxd.Key;
 import hxd.App;
 import hxd.Window;
 import hxd.System;
-
 import h2d.Scene;
 import h3d.Engine;
-
 import bass.BASS;
 import polymod.Polymod;
-
 import kernel.game.Song;
 import kernel.game.Stage;
 import kernel.game.Character;
 import kernel.game.notes.skin.NoteSkin;
-
 import kernel.scenes.AnimateTest;
 import kernel.scenes.Gameplay;
 import kernel.system.KScene;
-
 import kernel.system.util.KUpdater;
-
 import kernel.ui.KStats;
 
 class Kernel extends App {
@@ -48,6 +43,7 @@ class Kernel extends App {
 		{
 			Res.initLocal();
 			BASS.init(-1, 44100, 0);
+			//Toolkit.init();
 
 			Polymod.onError = (err) -> {
 				Sys.println('[ POLYMOD ] ${err.message}');
@@ -112,7 +108,7 @@ class Kernel extends App {
 
 			setScene(new Scene(), true);
 
-			//Polymod.clearScripts();
+			// Polymod.clearScripts();
 		}
 
 		Polymod.addDefaultImport(hxd.Math, "HeapsMath");

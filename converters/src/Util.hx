@@ -38,11 +38,11 @@ class Util {
 		return input;
 	}
 
-	static function cleanPath(raw:String):String {
-			var s = raw.trim();
-			if (s.startsWith('"') && s.endsWith('"') && s.length >= 2) {
-				s = s.substr(1, s.length - 2);
-			}
-			return s.trim();
+	static function cleanPath(ss:String):String {
+		var s = ss.trim();
+		if (s.startsWith('"') && s.endsWith('"') && s.length >= 2) {
+			s = s.substr(1, s.length - 2);
 		}
+		return s.trim();
+	}
 }

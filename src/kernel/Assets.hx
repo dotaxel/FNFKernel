@@ -1,5 +1,6 @@
 package kernel;
 
+import kernel.system.anim.animate.KAnimateFrames;
 import kernel.system.anim.KAtlasFrames;
 import kernel.system.anim.KFrameCollection;
 import haxe.io.Path;
@@ -7,6 +8,7 @@ import hxd.res.BitmapFont;
 import h2d.Font;
 import hxd.Res;
 import hxd.res.Any;
+import h2d.animate.AnimateLibrary;
 
 using StringTools;
 
@@ -67,5 +69,8 @@ class Assets {
 
 	static function loadSparrowFrames(path:String):KAtlasFrames {
 		return KAtlasFrames.fromSparrow(Assets.rImages('$path.png'), Assets.rImages('$path.xml'));
+	}
+	static function loadAnimateFrames(path:String):KAtlasFrames {
+		return KAnimateFrames.fromLib(AnimateLibrary.fromAnimate(Assets.pImages(path)));
 	}
 }

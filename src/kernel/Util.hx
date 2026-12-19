@@ -50,7 +50,10 @@ class Util {
 		return _fakeDt ?? hxd.Timer.dt;
 	}
 
-	inline public static function easeFromString(s:String):IEasing {
+	inline public static function easeFromString(s:Null<String>):IEasing {
+		if (s == null)
+			return Linear.easeNone;
+
 		return switch (s.toLowerCase()) {
 			case "backin": Back.easeIn;
 			case "backout": Back.easeOut;

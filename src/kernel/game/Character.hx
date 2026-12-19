@@ -41,14 +41,12 @@ class Character extends K3Sprite implements IRegistryGen<KCharacterData> {
 		kScale.set(data.scale, data.scale);
 
 		for (anim in data.animations) {
-			animator.registerByPrefix(anim.name, anim.prefix, anim.fps, anim.loop);
+			if (anim.indices != null && anim.indices.length > 0)
+				animator.registerByIndices(anim.name, anim.prefix, anim.indices, anim.fps, anim.loop);
+			else
+				animator.registerByPrefix(anim.name, anim.prefix, anim.fps, anim.loop);
 			offsetTable.set(anim.name, anim.offsets);
 		}
-
-		final idle = animator.get("idle");
-		// characterOrigin = idle != null
-		//	? new Vector(idle.frames[0].width * kScale.x, idle.frames[0].height * kScale.y)
-		//	: new Vector();
 
 		dance();
 	}
@@ -82,14 +80,16 @@ class Character extends K3Sprite implements IRegistryGen<KCharacterData> {
 		final offset = offsetTable.get(name);
 		if (offset != null) {
 			kOffset.x = offset[0];
-			kOffset.y = -offset[1];
+			kOffset.y = offset[1];
 		}
 
 		return true;
 	}
 
+	var idleIdx = 0;
+
 	public function dance() {
-		playAnim("idle");
+		playAnim(data.idleLoop[idleIdx++]);
 		idleQueue = false;
 		missed = false;
 		tmr = 0;
@@ -98,6 +98,9 @@ class Character extends K3Sprite implements IRegistryGen<KCharacterData> {
 			updateQuad();
 			idleBounds = getBounds();
 		}
+
+		if (idleIdx > data.idleLoop.length - 1)
+			idleIdx = 0;
 	}
 
 	public function playDirection(dir:Int) {

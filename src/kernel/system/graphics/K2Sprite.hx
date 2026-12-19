@@ -1,5 +1,6 @@
 package kernel.system.graphics;
 
+import h2d.col.Matrix;
 import h3d.mat.Texture;
 import kernel.system.anim.KFrame;
 import kernel.system.anim.KAnimator;
@@ -68,21 +69,40 @@ class K2Sprite extends Object implements IKSprite {
 		_base.update(hxd.Timer.dt);
 	}
 
+	var _mat:Matrix;
+
 	override function draw(ctx:RenderContext) {
 		_base._render();
 
-		@:privateAccess _tile.setTexture(_base.frame.innerTex);
-		_tile.setPosition(_base._renderRect.x, _base._renderRect.y);
-		_tile.setSize(_base._renderRect.width, _base._renderRect.height);
+		if (_base.frame.isAnimate()) {
+			// TODO: compose the limbs here :sob:
+		} else {
+			@:privateAccess _tile.setTexture(frame.innerTex);
+			_tile.setPosition(_base._renderRect.x, _base._renderRect.y);
+			_tile.setSize(_base._renderRect.width, _base._renderRect.height);
 
-		_bmp.scaleX = _base._renderScale.x;
-		_bmp.scaleY = _base._renderScale.y;
-		_bmp.setPosition(_base._renderOffset.x, _base._renderOffset.y);
+			//if (frame.rotated) {
+			//	_mat0.rotate(0, 0, frame.rotated ? -Math.PI / 2 : 0);
+			//	_mat0.translate(0, frame.width);
+			//}
+			//_mat0.scale(_base._renderScale.x, _base._renderScale.y);
+			//_mat0.translate(_base._renderOffset.x, _base._renderOffset.y);
 
-		_bmp.color.r = kColor.r;
-		_bmp.color.g = kColor.g;
-		_bmp.color.b = kColor.b;
-		_bmp.color.a = kColor.a;
+			_bmp.scaleX = _base._renderScale.x;
+			_bmp.scaleY = _base._renderScale.y;
+			_bmp.setPosition(_base._renderOffset.x, _base._renderOffset.y);
+			_bmp.rotation = 0;
+
+			if (frame.rotated) {
+				_bmp.rotation += -Math.PI / 2;
+				_bmp.y += frame.width;
+			}
+
+			_bmp.color.r = kColor.r;
+			_bmp.color.g = kColor.g;
+			_bmp.color.b = kColor.b;
+			_bmp.color.a = kColor.a;
+		}
 
 		super.draw(ctx);
 	}
@@ -100,7 +120,7 @@ class K2Sprite extends Object implements IKSprite {
 		_base.centerOrigin();
 
 	override function getBoundsRec(relativeTo:Object, out:h2d.col.Bounds, forSize:Bool) {
-	      _base._updateBounds();
+		_base._updateBounds();
 
 		final b = _base._bounds2;
 		if (!b.isEmpty()) {

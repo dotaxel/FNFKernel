@@ -6,6 +6,8 @@ class Main {
 
 		if (inputConvert == 0)
 			new CharConvert();
+		else if (inputConvert == 1)
+			new ChartConvert();
 	}
 
 	static function main() {

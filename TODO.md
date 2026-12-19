@@ -3,3 +3,6 @@
 
 - Scene management?
 - Subscene system?
+
+- Use matrix on KSprite(s)?
+- Finish Animate atlas support

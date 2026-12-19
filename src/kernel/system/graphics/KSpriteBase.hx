@@ -10,7 +10,7 @@ import h3d.col.Bounds as Bounds3;
 import h3d.Vector;
 import h2d.Tile;
 import h2d.col.Point;
-import h2d.animate.Animate;
+import h3d.Matrix;
 
 @:allow(kernel.system.graphics.K2Sprite)
 @:allow(kernel.system.graphics.K3Sprite)
@@ -48,11 +48,10 @@ class KSpriteBase implements IKSprite {
 	@:emptyGetSet
 	public var frame:KFrame;
 
-	function set_frame(newf)
-	{
-      	frameWidth = newf.sourceWidth;
-      	frameHeight = newf.sourceHeight;
-	      return this.frame = newf;
+	function set_frame(newf) {
+		frameWidth = newf.sourceWidth;
+		frameHeight = newf.sourceHeight;
+		return this.frame = newf;
 	}
 
 	@:emptyGetSet
@@ -98,6 +97,8 @@ class KSpriteBase implements IKSprite {
 		_updateBounds();
 	}
 
+	var _mat:Matrix = new Matrix();
+
 	function _render() {
 		if (frame == null)
 			return;
@@ -107,10 +108,15 @@ class KSpriteBase implements IKSprite {
 		final fflipX = (frame.xFlip != animFlipX) != flipX;
 		final fflipY = (frame.yFlip != animFlipY) != flipY;
 
-		_renderRect.x = frame.x;
-		_renderRect.y = frame.y;
-		_renderRect.width = frame.width;
-		_renderRect.height = frame.height;
+		final u = frame.x;
+		final v = frame.y;
+		final u2 = frame.width;
+		final v2 = frame.height;
+
+		_renderRect.x = u;
+		_renderRect.y = v;
+		_renderRect.width = u2;
+		_renderRect.height = v2;
 
 		final px = kPivot.x * frame.sourceWidth;
 		final py = kPivot.y * frame.sourceHeight;
@@ -123,11 +129,14 @@ class KSpriteBase implements IKSprite {
 		// _bmp.x = (frame.dx - px) * sx + px - kOffset.x;
 		// _bmp.y = (frame.dy - py) * sy + py + kOffset.y;
 
-		_renderOffset.x = (frame.dx - px) * _renderScale.x + px - kOffset.x;
-		_renderOffset.y = (frame.dy - py) * _renderScale.y + py + kOffset.y;
+		_renderOffset.x = ((frame.dx - px) * _renderScale.x + px) - kOffset.x;
+		_renderOffset.y = ((frame.dy - py) * _renderScale.y + py) - kOffset.y;
 	}
 
 	function _updateBounds() {
+		if (frame == null)
+			return;
+
 		width = frameWidth * Math.abs(kScale.x);
 		height = frameHeight * Math.abs(kScale.y);
 
@@ -141,11 +150,20 @@ class KSpriteBase implements IKSprite {
 		// _bounds2.yMin = -frame.offsetY / frame.height;
 		// _bounds2.yMax = (frame.sourceHeight - frame.offsetY) / frame.height;
 
-		_bounds3.xMin = -frame.dx / frame.width;
-		_bounds3.xMax = (frameWidth - frame.dx) / frame.width;
+		// var xMin = -frame.dx / frame.width;
+		// var xMax = (frameWidth - frame.dx) / frame.width;
+		// var yMin = -frame.dy / frame.height;
+		// var yMax = (frameHeight - frame.dy) / frame.height;
+		//
+		// _bounds3.xMin = xMin;
+		// _bounds3.xMax = xMax;
+		// _bounds3.yMin = yMin;
+		// _bounds3.yMax = yMax;
 
-		_bounds3.yMin = -frame.dy / frame.height;
-		_bounds3.yMax = (frameHeight - frame.dy) / frame.height;
+		_bounds3.xMin = -kOffset.x;
+		_bounds3.xMax = -kOffset.x + frameWidth;
+		_bounds3.yMin = -kOffset.y;
+		_bounds3.yMax = -kOffset.y + frameHeight;
 
 		_bounds3.zMin = 0;
 		_bounds3.zMax = 0;

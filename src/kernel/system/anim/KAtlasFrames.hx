@@ -51,7 +51,7 @@ class KAtlasFrames extends KFrameCollection {
 				sizeH = Std.parseInt(texture.att.frameHeight);
 			}
 
-			// var angle = rotated ? FlxFrameAngle.ANGLE_NEG_90 : FlxFrameAngle.ANGLE_0;
+			 //var angle = rotated ? FlxFrameAngle.ANGLE_NEG_90 : FlxFrameAngle.ANGLE_0;
 
 			var offsetX = -sizeX;
 			var offsetY = -sizeY;

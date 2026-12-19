@@ -1,5 +1,6 @@
 package kernel.scenes;
 
+import h2d.filter.Outline;
 import kernel.system.anim.KFrameCollection;
 import hxd.Key;
 import h2d.RenderContext;
@@ -7,6 +8,7 @@ import haxe.Json;
 import h2d.animate.AnimateJson.AnimationJson;
 import h2d.animate.AnimateLibrary;
 import h2d.animate.Animate;
+import h2d.Text;
 import h2d.Scene;
 import kernel.system.graphics.K2Sprite;
 
@@ -15,9 +17,14 @@ class AnimateTest extends Scene {
 	var spr:K2Sprite;
 	var g:h2d.Graphics;
 	var g2:h2d.Graphics;
+	var text:Text;
 
 	public function new() {
 		super();
+
+		camera.scaleX = camera.scaleY = 0.5;
+		camera.x -= 1280 / 2;
+		camera.y -= 720 / 2;
 
 		final atlas = AnimateLibrary.fromAnimate("images/characters/darnell");
 
@@ -34,21 +41,37 @@ class AnimateTest extends Scene {
 
 		g2 = new h2d.Graphics(this);
 		spr = new K2Sprite();
-		spr.frames = Assets.loadSparrowFrames("characters/darnell");
-		spr.animator.registerByPrefix("0", "Idle");
-		spr.animator.registerByPrefix("1", "Pose Left");
-		spr.animator.registerByPrefix("2", "Pose Down");
-		spr.animator.registerByPrefix("3", "Pose Up");
-		spr.animator.registerByPrefix("4", "Pose Right");
+		//spr.frames = Assets.loadAnimateFrames("characters/darnell");
+		//spr.animator.registerBySymbol("0", "Darnell Idle", true);
+		//spr.animator.registerBySymbol("1", "darnell pose left", true);
+		//spr.animator.registerBySymbol("2", "Darnell Pose Down", true);
+		//spr.animator.registerBySymbol("3", "Darnell pose up", true);
+		//spr.animator.registerBySymbol("4", "Darnell pose right", true);
+		spr.frames = Assets.loadSparrowFrames("characters/Nene");
+		spr.animator.registerByPrefix("0", "Idle", 4);
 		spr.animator.play("0");
-		spr.flipX = true;
 		addChild(spr);
+
+		final font = Assets.loadFont("vcr-mono");
+		font.resizeTo(64);
+
+		text = new Text(font);
+		text.x = 1280 * .5;
+		text.y = 560;
+		text.text = "";
+		text.textAlign = Center;
+		text.letterSpacing = -1;
+		text.filter = new Outline(1);
+		addChild(text);
 	}
 
 	var i = 0;
 
 	override function sync(ctx:RenderContext) {
 		super.sync(ctx);
+
+		final frame = spr.frame;
+		text.text = 'Rotated: ${frame.rotated}';
 
 		if (Key.isPressed(Key.SPACE)) {
 			i++;

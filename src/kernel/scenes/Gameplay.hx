@@ -1,5 +1,7 @@
 package kernel.scenes;
 
+import motion.Actuate;
+import motion.actuators.IGenericActuator;
 import kernel.game.events.SongEvent.FocusCameraKind;
 import hxd.res.Any;
 import hxd.res.Resource;
@@ -90,16 +92,17 @@ class Gameplay extends K3Scene {
 	public var eventTimeline:SongEventTimeline;
 
 	var cameraPosition:Vector;
+	var cameraZoom:Float = 1;
 
-	var focus:Bool = false;
-	var focusElapsed:Float = 0;
-
-	var focusCharacter:Character;
-	var focusPoint:Vector = new Vector();
-	var focusZoom:Float = 1;
-	var focusEasing:IEasing;
-	var focusDuration:Float;
-	var focusKind:FocusCameraKind;
+	var cameraZoomTween:IGenericActuator;
+	var camTmr:Float = 0;
+	var camCharacter:Character;
+	var camPoint:Vector = new Vector();
+	var camZoom:Float = 1;
+	var camEasing:IEasing;
+	var camDur:Float;
+	var camTween:Bool = false;
+	var camTp:Bool = false;
 
 	var lastSongScore:Float = 0;
 
@@ -135,6 +138,7 @@ class Gameplay extends K3Scene {
 			hud2Container.defaultSmooth = true;
 
 			cameraPosition = new Vector();
+			cameraZoom = 1;
 
 			gameContainer.visible = hud3Container.visible = false;
 		}
@@ -280,6 +284,8 @@ class Gameplay extends K3Scene {
 
 			stage.setup();
 			song.setup();
+
+			cameraZoom = stage.data.zoom;
 		}
 
 		// debug stuff
@@ -306,39 +312,35 @@ class Gameplay extends K3Scene {
 		emitDebugGfx(gDebugGfx, gameContainer, 0xFF0000);
 		emitDebugGfx(hDebugGfx, hud3Container, 0x00FF00);
 
-		// focus point
-		if (focus) {
-			var desiredX = focusPoint.x;
-			var desiredY = focusPoint.y;
-			var desiredZ = focusPoint.z;
+		// camera position
+		{
+			var desiredX = camPoint.x;
+			var desiredY = camPoint.y;
+			var desiredZ = camPoint.z;
 
-			if (focusCharacter != null) {
-				final charBounds = focusCharacter.idleBounds;
+			if (camCharacter != null) {
+				final charBounds = camCharacter.idleBounds;
 
-				desiredX += focusCharacter.x + (charBounds.xMax - charBounds.xMin) * .5;
-				desiredY += focusCharacter.y + (charBounds.yMax - charBounds.yMin) * .5;
+				desiredX += camCharacter.x + (charBounds.xMax - charBounds.xMin) * .5;
+				desiredY += camCharacter.y + (charBounds.yMax - charBounds.yMin) * .5;
 			}
 
-			desiredZ = focusPoint.z;
+			desiredZ = camPoint.z;
 
-			switch (focusKind) {
-				case FUNKIN:
-					cameraPosition.set(
-					HMath.lerpTime(cameraPosition.x, desiredX, 0.04, hxd.Timer.dt),
-					HMath.lerpTime(cameraPosition.y, desiredY, 0.04, hxd.Timer.dt),
-					HMath.lerpTime(cameraPosition.z, desiredZ, 0.04, hxd.Timer.dt)
-				);
-				case INSTANT:
-					cameraPosition.set(desiredX, desiredY, desiredZ);
+			if (camTp) {
+				cameraPosition.set(desiredX, desiredY, desiredZ);
+				camTp = false;
+			} else if (camTween) {
+				final durSeconds = audio.stepDuration * camDur;
+				final k = camEasing.calculate(camTmr / durSeconds);
 
-				case TWEEN:
-					final durSeconds = audio.stepDuration * (focusDuration * 0.001);
-					final k = focusEasing.calculate(focusElapsed / durSeconds);
+				cameraPosition.set(HMath.lerpTime(cameraPosition.x, desiredX, k, dt), HMath.lerpTime(cameraPosition.y, desiredY, k, dt),
+					HMath.lerpTime(cameraPosition.z, desiredZ, k, dt));
 
-					cameraPosition.set(HMath.lerpTime(cameraPosition.x, desiredX, k, dt), HMath.lerpTime(cameraPosition.y, desiredY, k, dt),
-						HMath.lerpTime(cameraPosition.z, desiredZ, k, dt));
-
-					focusElapsed = Math.min(durSeconds, focusElapsed + dt);
+				camTmr = Math.min(durSeconds, camTmr + dt);
+			} else {
+				cameraPosition.set(HMath.lerpTime(cameraPosition.x, desiredX, 0.04, hxd.Timer.dt),
+					HMath.lerpTime(cameraPosition.y, desiredY, 0.04, hxd.Timer.dt), HMath.lerpTime(cameraPosition.z, desiredZ, 0.04, hxd.Timer.dt));
 			}
 		}
 		// sync cameraPosition
@@ -346,7 +348,7 @@ class Gameplay extends K3Scene {
 			basePos.set();
 			baseTarget.set();
 
-			basePos.z = KMath.matchOrthoZ(gameCamera.fovY) + 1000;
+			basePos.z = KMath.matchOrthoZ(gameCamera.fovY) / Math.max(0.0001, cameraZoom);
 
 			var forward = baseTarget.sub(basePos);
 			forward.y = 0;
@@ -515,20 +517,38 @@ class Gameplay extends K3Scene {
 		res.play();
 	}
 
-	// public api
-	public function focusCamera(kind:FocusCameraKind, character:Character, x:Float, y:Float, z:Float, dur:Float, ?easing:IEasing) {
-		focusKind = kind;
-		focusCharacter = character;
-		focusPoint.set(x, y, z);
-		focusEasing = easing;
-		focusDuration = dur;
+	public function tweenCameraZoom(zoom:Float, stageRelative:Bool, duration:Float = 0, ?easing:IEasing) {
+		if (cameraZoomTween != null)
+			@:privateAccess cameraZoomTween.stop(null, false, false);
 
-		focus = true;
-		focusElapsed = 0;
+		 var targetZoom = zoom * (!stageRelative ? 1 : stage.data.zoom);
+		var targetZoom = zoom;
+
+		if (duration > 0)
+			cameraZoomTween = Actuate.tween(this, audio.stepDuration * duration, {cameraZoom: targetZoom}).ease(easing);
+		else
+			cameraZoom = targetZoom;
 	}
 
-	public function defocus() {
-		focus = false;
+	public function tweenCameraPos(character:Null<Character>, x:Float, y:Float, z:Float, easing:IEasing, duration:Float) {
+		camCharacter = character;
+		camPoint.set(x, y, z);
+		camTmr = 0;
+		camEasing = easing;
+		camDur = duration;
+		camTween = true;
+	}
+
+	public function focusCameraPos(character:Null<Character>, x:Float, y:Float, z:Float) {
+		camCharacter = character;
+		camPoint.set(x, y, z);
+		camTween = false;
+	}
+
+	public function setCameraPos(character:Null<Character>, x:Float, y:Float, z:Float) {
+		camPoint.set(x, y, z);
+		camTp = true;
+		camTween = false;
 	}
 
 	public function addChildGame(o)
@@ -571,7 +591,7 @@ class Gameplay extends K3Scene {
 
 		function walk(obj:Object) {
 			for (o in obj) {
-			      if (o is Character)
+				if (o is Character)
 					drawBounds(o.getBounds());
 				walk(o);
 			}

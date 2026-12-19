@@ -10,6 +10,7 @@ typedef KCharacterData = {
 	position:Array<Float>,
 	cameraOffsets:Array<Float>,
 
+	idleLoop:Array<String>,
 	animations:Array<KCharAnimation>,
 	assets:Array<KCharacterAsset>
 }

@@ -1,5 +1,6 @@
 package kernel.game.events;
 
+import haxe.DynamicAccess;
 import haxe.exceptions.NotImplementedException;
 import h3d.Vector;
 import motion.actuators.GenericActuator;
@@ -8,107 +9,142 @@ import kernel.scenes.Gameplay;
 import motion.Actuate;
 import kernel.game.data.KChartData;
 
-enum abstract SongEventKind(String) to String
-{
-    public var FocusCamera:SongEventKind = "focus_camera";
-    public var ZoomCamera:SongEventKind = "zoom_camera";
+enum abstract SongEventKind(String) to String {
+	public var FocusCamera:SongEventKind = "focus_camera";
+	public var ZoomCamera:SongEventKind = "zoom_camera";
 
-    public var Scripted:SongEventKind = "scripted";
+	public var Scripted:SongEventKind = "scripted";
 }
 
-// need to think ts out too
+// TODO: abstract?
+typedef SongEventData = DynamicAccess<Dynamic>;
+
 @:allow(kernel.game.events.SongEventTimeline)
-class SongEvent
-{
-    public var kind:SongEventKind;
-    public var id:Int;
+class SongEvent {
+	public var kind:SongEventKind;
 
-    public var time:Float;
+	public var data:SongEventData;
+	public var id:Int;
 
-    var active:Bool;
+	public var time:Float;
 
-    // should be called after
-    private function new()
-    {
-    }
+	var active:Bool;
 
-    public function setup(p:Array<Dynamic>)
-    {
+	// should be called after
+	private function new() {}
 
-    }
+	public function setup(p:SongEventData) {}
 
-    public function update(dt:Float)
-    {
+	public function update(dt:Float) {}
 
-    }
+	public function fire() {}
 
-    public function fire()
-    {
+	private function AString(name:String):Null<String>
+		return Reflect.field(data, name) ?? null;
 
-    }
+	private function AFloat(name:String):Null<Float>
+		return Reflect.field(data, name) ?? null;
 
-    private function _arg<T>(v:Null<Dynamic>, c:Dynamic):Null<T> {
-        return Std.isOfType(v, c) ? cast v : null;
-    }
+	private function AInt(name:String):Null<Int>
+		return Reflect.field(data, name) ?? null;
 
-    public static function fromChartEvent(c:KChartEvent):SongEvent
-    {
-        var ev = null;
+	private function ABool(name:String):Null<Bool>
+		return Reflect.field(data, name) ?? null;
 
-        switch (c.event)
-        {
-            case "FocusCamera":
-                ev = new FocusCameraEvent();
-                ev.setup(c.params);
-            default:
-                throw new NotImplementedException();
-        }
-        ev.time = c.time;
-        return ev;
-    }
+	public static function fromChartEvent(c:KChartEvent):SongEvent {
+		var ev:SongEvent = null;
+
+		switch (c.event) {
+			case "FocusCamera":
+				ev = new FocusCameraEvent();
+				ev.setup(c.data);
+			case "ZoomCamera":
+				ev = new ZoomCameraEvent();
+				ev.setup(c.data);
+			default:
+				throw new NotImplementedException();
+		}
+		ev.time = c.time;
+		return ev;
+	}
 }
 
-enum abstract FocusCameraKind(String) from String
-{
-      public var FUNKIN:FocusCameraKind = "funkin";
-      public var TWEEN:FocusCameraKind = "tween";
-      public var INSTANT:FocusCameraKind = "instant";
+enum abstract ZoomCameraKind(String) from String {
+	public var TWEEN:ZoomCameraKind = "tween";
+	public var INSTANT:ZoomCameraKind = "instant";
 }
 
-class FocusCameraEvent extends SongEvent
-{
-    var characterName:Null<String>;
-    var x:Float;
-    var y:Float;
-    var fkind:String;
-    var ease:String;
-    var duration:Float;
+class ZoomCameraEvent extends SongEvent {
+	var zoom:Float;
+	var zoomKind:ZoomCameraKind;
+	var stageRelative:Bool;
+	var easing:IEasing;
+	var duration:Float;
+	var direct:Bool;
 
-    var easing:IEasing;
-    var focusKind:FocusCameraKind;
+	override public function setup(data:SongEventData) {
+		this.data = data;
 
-    override public function setup(p:Array<Dynamic>)
-    {
-        characterName = p[0];
-        x = p[1];
-        y = p[2];
-        fkind = p[3];
-        ease = p[4];
-        duration = p[5];
+		zoom = AFloat("zoom") ?? 1;
+		zoomKind = AString("kind") ?? ZoomCameraKind.INSTANT;
+		stageRelative = ABool("stageRelative") ?? false;
+		easing = Util.easeFromString(AString("easing"));
+		duration = AFloat("duration") ?? 4;
+		direct = ABool("direct") ?? true;
+	}
 
-        easing = ease != null ? Util.easeFromString(ease) : null;
-        focusKind = fkind;
+	override public function fire() {
+		switch (zoomKind) {
+			case TWEEN:
+				Gameplay.instance.tweenCameraZoom(zoom, stageRelative, duration, easing);
+			case INSTANT:
+				Gameplay.instance.tweenCameraZoom(zoom, stageRelative);
+		}
 
-        if (focusKind == TWEEN && duration == 0)
-            focusKind = INSTANT;
-    }
+		active = false;
+	}
+}
 
-    override public function fire()
-    {
-        final character = Character.registry.fetchByID(characterName);
+enum abstract FocusCameraKind(String) from String {
+	public var FOCUS:FocusCameraKind = "focus";
+	public var TWEEN:FocusCameraKind = "tween";
+	public var INSTANT:FocusCameraKind = "instant";
+}
 
-        Gameplay.instance.focusCamera(focusKind, character, x, y, 0, duration, easing);
+class FocusCameraEvent extends SongEvent {
+	var characterName:Null<String>;
+	var x:Float;
+	var y:Float;
+	var z:Float;
+	var focusKind:FocusCameraKind;
+	var easing:IEasing;
+	var duration:Float;
 
-        active = false;
-    }
+	override public function setup(data:SongEventData) {
+		this.data = data;
+
+		characterName = AString("character") ?? "";
+		x = AFloat("x") ?? 0;
+		y = AFloat("y") ?? 0;
+		z = AFloat("z") ?? 0;
+
+		focusKind = AString("kind") ?? FocusCameraKind.INSTANT;
+		easing = Util.easeFromString(AString("easing"));
+		duration = AFloat("duration") ?? 4;
+	}
+
+	override public function fire() {
+		final character = Character.registry.fetchByID(characterName);
+
+		switch (focusKind) {
+			case FOCUS:
+				Gameplay.instance.focusCameraPos(character, x, y, z);
+			case TWEEN:
+				Gameplay.instance.tweenCameraPos(character, x, y, z, easing, duration);
+			case INSTANT:
+				Gameplay.instance.setCameraPos(character, x, y, z);
+		}
+
+		active = false;
+	}
 }

@@ -75,12 +75,14 @@ class K3Sprite extends Mesh implements IKSprite {
 		_material.mainPass.enableLights = false;
 		_material.shadows = false;
 
-		_quads._bounds = _base._bounds3;
+		//_quads._bounds = _base._bounds3;
 
 		super(_quads, _material);
 	}
 
-	var trans = new Matrix();
+	var _mat0 = new Matrix();
+	var _mat1 = new Matrix();
+	var _mat2 = new Matrix();
 
 	function updateQuad() @:privateAccess {
 		_base.update(hxd.Timer.dt);
@@ -95,15 +97,58 @@ class K3Sprite extends Mesh implements IKSprite {
 		final tex = _base.frame.innerTex;
 
 		_shader.frame = new Vector4(frame.u, frame.v, frame.u2, frame.v2);
-		//_shader.color = kColor;
+		// _shader.color = kColor;
 
-		trans.identity();
-		trans.scale(_base._renderRect.width, _base._renderRect.height);
-		trans.scale(_base._renderScale.x, _base._renderScale.y);
-		trans.translate(_base._renderOffset.x, _base._renderOffset.y);
+		_mat0.identity();
+		_mat0.scale(_base._renderRect.width, _base._renderRect.height);
 
-		defaultTransform = trans;
-		_quads._bounds = _base._bounds3;
+		if (frame.rotated) {
+			_mat0.rotate(0, 0, frame.rotated ? -Math.PI / 2 : 0);
+			_mat0.translate(0, frame.width);
+		}
+		_mat0.scale(_base._renderScale.x, _base._renderScale.y);
+		_mat0.translate(_base._renderOffset.x, _base._renderOffset.y);
+
+		defaultTransform = _mat0;
+	}
+
+	// manual abs pos so we skip defaultTransform
+	// and no need of
+	override function addBoundsRec(b:h3d.col.Bounds, relativeTo:h3d.Matrix) {
+		for (c in this)
+			if (c.visible)
+				c.addBoundsRec(b, relativeTo);
+
+		if (primitive == null || flags.has(FIgnoreBounds))
+			return;
+
+		var bounds = _base._bounds3;
+
+		_mat1.identity();
+		qRot.toMatrix(_mat1);
+		_mat1._11 *= scaleX;
+		_mat1._12 *= scaleX;
+		_mat1._13 *= scaleX;
+		_mat1._21 *= scaleY;
+		_mat1._22 *= scaleY;
+		_mat1._23 *= scaleY;
+		_mat1._31 *= scaleZ;
+		_mat1._32 *= scaleZ;
+		_mat1._33 *= scaleZ;
+		_mat1._41 = x;
+		_mat1._42 = y;
+		_mat1._43 = z;
+
+		if (parent != null)
+			_mat1.multiply(_mat1, parent.absPos);
+
+		if (relativeTo == null) {
+			b.addTransform(bounds, _mat1);
+		} else {
+			_mat2.identity();
+			_mat2.multiply(_mat1, relativeTo);
+			b.addTransform(bounds, _mat2);
+		}
 	}
 
 	override function sync(ctx:RenderContext) @:privateAccess {
@@ -126,20 +171,20 @@ class K3Sprite extends Mesh implements IKSprite {
 }
 
 private class K3SpriteQuad extends Quads {
-	public var _bounds:Bounds = new Bounds();
+	//public var _bounds:Bounds = new Bounds();
 
 	public function new() {
 		super([new Point(0, 0), new Point(1, 0), new Point(0, 1), new Point(1, 1)], [new UV(0, 0), new UV(1, 0), new UV(0, 1), new UV(1, 1)]);
 		addNormals();
 
-		_bounds.xMin = 0;
-		_bounds.yMin = 0;
-		_bounds.zMin = 0;
-		_bounds.xMax = 1;
-		_bounds.yMax = 1;
-		_bounds.zMax = 0;
+		//_bounds.xMin = 0;
+		//_bounds.yMin = 0;
+		//_bounds.zMin = 0;
+		//_bounds.xMax = 1;
+		//_bounds.yMax = 1;
+		//_bounds.zMax = 0;
 	}
 
-	override function getBounds():Bounds
-		return _bounds;
+	//override function getBounds():Bounds
+	//	return _bounds;
 }

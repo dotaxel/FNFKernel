@@ -1,33 +1,27 @@
 package kernel.system.anim;
 
+import kernel.system.anim.animate.KAnimateClip;
+import kernel.system.anim.animate.KAnimateFrames;
 import haxe.ds.ArraySort;
 import haxe.ds.StringMap;
+import h2d.animate.internal.Timeline;
 import kernel.system.graphics.IKSprite;
 
 using StringTools;
 
-typedef KAnimationSet = {
-	frames:Array<Int>,
-	framerate:Float,
-	loop:Bool,
-	?flipX:Bool,
-	?flipY:Bool,
-	?loopPoint:Int
-};
-
 class KAnimator {
 	public var parent:IKSprite;
 
-	public var animations:StringMap<KAnimationSet> = new StringMap();
+	public var animations:StringMap<IKClip> = new StringMap();
 
 	public var currentFrame(default, set):Int;
 
 	inline function set_currentFrame(v) {
-		parent.frame = parent.frames.frames[currentAnimation.frames[this.currentFrame = v]];
+		parent.frame = currentAnimation.getFrame(this.currentFrame = v);
 		return v;
 	}
 
-	public var currentAnimation(default, null):Null<KAnimationSet> = null;
+	public var currentAnimation(default, null):Null<IKClip> = null;
 	public var currentAnimFrame(default, null):Null<String> = null;
 
 	public var finished(default, null):Bool = false;
@@ -39,23 +33,76 @@ class KAnimator {
 		this.parent = parent;
 	}
 
-	private function _register(name:String, set:KAnimationSet) {
-		if (set.frames == null || set.frames.length == 0) {
+	private function _register(name:String, clip:IKClip) {
+		if (clip == null || clip.length == 0) {
 			trace('animation "$name" has no frames');
 			return;
 		}
-		animations.set(name, set);
+		animations.set(name, clip);
 	}
 
 	public function registerByPrefix(name:String, prefix:String, framerate:Int = 24, loop:Bool = true, flipX:Bool = false, flipY:Bool = false) {
-		var frames = getIndicesByPrefix(prefix);
-		_register(name, {
-			frames: frames,
-			framerate: framerate,
-			loop: loop,
-			flipX: flipX,
-			flipY: flipY
-		});
+		var indices = getIndicesByPrefix(prefix);
+		_register(name, new KSheetClip(parent.frames, indices, framerate, loop, flipX, flipY));
+	}
+
+	public function registerByIndices(name:String, prefix:String, indices:Array<Int>, framerate:Int = 24, loop:Bool = true, flipX:Bool = false,
+			flipY:Bool = false) {
+		var found = [];
+
+		for (index in indices) {
+			final indexToAdd = findSpriteFrame(prefix, index, "");
+			if (indexToAdd != -1)
+				found.push(indexToAdd);
+		}
+
+		_register(name, new KSheetClip(parent.frames, found, framerate, loop, flipX, flipY));
+	}
+
+	public function registerBySymbol(name:String, symbolName:String, ?framerate:Float, loop:Bool = true, flipX:Bool = false, flipY:Bool = false,
+			?indices:Array<Int>) {
+		var frames:KAnimateFrames;
+		if (parent.frames is KAnimateFrames) {
+			frames = cast parent.frames;
+		} else {
+			throw 'cannot register label "$name": frames are not animate atlas';
+			return null;
+		}
+
+		final symbol = frames.getSymbol(symbolName);
+		if (symbol == null) {
+			trace('symbol not found: "$symbolName"');
+			return;
+		}
+
+		final timeline = symbol.timeline;
+		final useIndices = indices ?? [for (i in 0...timeline.frameCount) i];
+
+		_register(name, new KAnimateClip(timeline, useIndices, framerate ?? (frames.getTimeline()?.parent.frameRate ?? 24), loop, flipX, flipY));
+	}
+
+	public function registerByLabel(name:String, label:String, ?framerate:Float, loop:Bool = true, flipX:Bool = false, flipY:Bool = false, ?timeline:Timeline) {
+		var frames:KAnimateFrames;
+		if (parent.frames is KAnimateFrames) {
+			frames = cast parent.frames;
+		} else {
+			throw 'cannot register label "$name": frames are not animate atlas';
+			return null;
+		}
+
+		final usedTimeline = timeline ?? frames.getTimeline();
+		if (usedTimeline == null) {
+			trace('no main timeline found to register "$name" from');
+			return;
+		}
+
+		final found = usedTimeline.findFrameLabelIndices(label);
+		if (found.length == 0) {
+			trace('no frames found with label "$label" in timeline "${usedTimeline.name}"');
+			return;
+		}
+
+		_register(name, new KAnimateClip(usedTimeline, found, framerate ?? (frames.getTimeline()?.parent.frameRate ?? 24), loop, flipX, flipY));
 	}
 
 	public function has(name:String):Bool
@@ -90,7 +137,7 @@ class KAnimator {
 		return true;
 	}
 
-	public function get(name:String):Null<KAnimationSet>
+	public function get(name:String):Null<IKClip>
 		return animations.get(name);
 
 	public function update(dt:Float) {
@@ -101,22 +148,33 @@ class KAnimator {
 
 		while (tmr >= frameDur && !finished) {
 			tmr -= frameDur;
-			final last = currentAnimation.frames.length - 1;
+			final last = currentAnimation.length - 1;
 
 			if (currentFrame < last)
 				currentFrame++;
 			else if (currentAnimation.loop)
-				currentFrame = hxd.Math.iclamp(currentAnimation.loopPoint ?? 0, 0, last);
+				currentFrame = hxd.Math.iclamp(currentAnimation.loopPoint, 0, last);
 			else
 				finished = true;
 		}
 	}
 
-	public function getIndicesByPrefix(prefix:String):Array<Int> {
-		// var cached = prefixCache.get(prefix);
-		// if (cached != null)
-		//	return cached;
+	function findSpriteFrame(prefix:String, index:Int, postfix:String):Int {
+		final frames = parent.frames.frames;
+		for (i in 0...frames.length) {
+			final frame = frames[i];
+			final name = frame.name;
+			if (name.startsWith(prefix) && name.endsWith(postfix)) {
+				final frameIndex:Null<Int> = Std.parseInt(name.substring(prefix.length, name.length - postfix.length));
+				if (frameIndex == index)
+					return i;
+			}
+		}
 
+		return -1;
+	}
+
+	public function getIndicesByPrefix(prefix:String):Array<Int> {
 		var found:Array<KFrame> = [];
 		for (frame in parent.frames.frames) {
 			if (frame.name != null && frame.name.startsWith(prefix))
@@ -138,7 +196,6 @@ class KAnimator {
 			indices.push(getFrameIndex(frame));
 		}
 
-		// prefixCache.set(prefix, found);
 		return indices;
 	}
 

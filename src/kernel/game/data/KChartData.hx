@@ -1,5 +1,7 @@
 package kernel.game.data;
 
+import haxe.DynamicAccess;
+
 typedef KChartData = {
     displayName:String,
     bpm:Float,
@@ -31,7 +33,7 @@ enum abstract KStrumLineRole(String) to String
 typedef KChartEvent = {
     event: String,
     time: Float,
-    params: Array<Dynamic>
+    data: DynamicAccess<Dynamic>
 }
 typedef KStrumLine = {
     singers:Array<String>,

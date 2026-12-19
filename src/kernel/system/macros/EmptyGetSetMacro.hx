@@ -9,7 +9,6 @@ class EmptyGetSetMacro {
 	public static function build() {
 		var fields:Array<Field> = Context.getBuildFields();
 		var accumulation:Array<Field> = [];
-
 		for (field in fields) {
 			for (meta in field.meta) {
 				if (meta.name != ":emptyGetSet")
