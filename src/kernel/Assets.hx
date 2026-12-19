@@ -70,7 +70,10 @@ class Assets {
 	static function loadSparrowFrames(path:String):KAtlasFrames {
 		return KAtlasFrames.fromSparrow(Assets.rImages('$path.png'), Assets.rImages('$path.xml'));
 	}
-	static function loadAnimateFrames(path:String):KAtlasFrames {
-		return KAnimateFrames.fromLib(AnimateLibrary.fromAnimate(Assets.pImages(path)));
+	static function loadAnimateFrames(path:String):KAnimateFrames {
+		return KAnimateFrames.fromLib(loadAnimateLib(path));
+	}
+	static function loadAnimateLib(path:String):AnimateLibrary {
+		return AnimateLibrary.fromAnimate(Assets.pImages(path));
 	}
 }

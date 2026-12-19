@@ -18,6 +18,7 @@ import hxd.FloatBuffer;
 import hxd.IndexBuffer;
 
 // TODO: make this start with a smallest capacity
+// TODO: make able to do multi batching (different passes)
 
 @:access(h2d.Tile)
 class KBatcher extends Object {
@@ -26,6 +27,13 @@ class KBatcher extends Object {
 	static inline var VERTS_PER_QUAD:Int = 4;
 	static inline var TRIS_PER_QUAD:Int = 2;
 	static inline var FLOATS_PER_QUAD:Int = FLOATS_PER_VERT * VERTS_PER_QUAD;
+
+	public var texture(default, set):Texture;
+
+	inline function set_texture(_) {
+		mesh.material.texture = _;
+		return this.texture = _;
+	}
 
 	var buffer:FloatBuffer;
 	var vertCount:Int = 0;
@@ -52,7 +60,7 @@ class KBatcher extends Object {
 		prim = new KBatcherPrim(capacity);
 
 		// var mat = h3d.mat.Material.create();
-		var mat = h3d.mat.Material.create(tex);
+		var mat = h3d.mat.Material.create(null);
 		mat.mainPass.addShader(new KBatcherShader());
 
 		mat.blendMode = Alpha;
@@ -67,6 +75,8 @@ class KBatcher extends Object {
 		mat.castShadows = false;
 
 		mesh = new Mesh(prim, mat, this);
+
+		this.texture = tex;
 	}
 
 	public function beginBatch() {

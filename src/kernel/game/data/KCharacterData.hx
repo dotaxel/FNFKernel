@@ -22,7 +22,7 @@ typedef KCharacterAsset = {
 
 enum abstract KCharacterAssetType(String) from String {
 	public var SPARROW:String = "sparrow";
-	public var ANIMATE_ATLAS:String = "animateatlas";
+	public var ANIMATE:String = "animate";
 }
 
 typedef KCharAnimation = {

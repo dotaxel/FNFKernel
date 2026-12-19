@@ -1,5 +1,6 @@
 package kernel.game;
 
+import kernel.system.anim.animate.KAnimateFrames;
 import h3d.col.Bounds;
 import h3d.Vector;
 import kernel.system.graphics.K3Sprite;
@@ -25,26 +26,45 @@ class Character extends K3Sprite implements IRegistryGen<KCharacterData> {
 	var missed:Bool = false;
 	var offsetTable:StringMap<Array<Int>> = new StringMap<Array<Int>>();
 
+	var isAnimate:Bool;
+
 	public function new(id:String) {
 		super();
 
 		this.id = id;
 		this.data = cast Json.parse(Assets.rData('characters/$id.json').toText());
 
-		var atlasFrames = new KAtlasFrames();
-		for (asset in data.assets)
-			atlasFrames.addAtlas(Assets.loadSparrowFrames(asset.path));
+		{
+			var f = data.assets[0];
 
-		frames = atlasFrames;
+			// u cant combine different type frames
+			if (f.type == SPARROW) {
+				var atlasFrames = new KAtlasFrames();
+				for (asset in data.assets)
+					atlasFrames.addAtlas(Assets.loadSparrowFrames(asset.path));
+				frames = atlasFrames;
+				isAnimate = false;
+			} else if (f.type == ANIMATE) {
+				var animateFrames = new KAnimateFrames();
+				for (asset in data.assets)
+					animateFrames.addLibrary(Assets.loadAnimateLib(asset.path));
+				frames = animateFrames;
+				isAnimate = true;
+			}
+		}
 
 		flipX = data.flip;
 		kScale.set(data.scale, data.scale);
 
 		for (anim in data.animations) {
-			if (anim.indices != null && anim.indices.length > 0)
-				animator.registerByIndices(anim.name, anim.prefix, anim.indices, anim.fps, anim.loop);
-			else
-				animator.registerByPrefix(anim.name, anim.prefix, anim.fps, anim.loop);
+			if (isAnimate) {
+				animator.registerByLabel(anim.name, anim.prefix, anim.fps, anim.loop);
+			} else {
+				if (anim.indices != null && anim.indices.length > 0)
+					animator.registerByIndices(anim.name, anim.prefix, anim.indices, anim.fps, anim.loop);
+				else
+					animator.registerByPrefix(anim.name, anim.prefix, anim.fps, anim.loop);
+			}
 			offsetTable.set(anim.name, anim.offsets);
 		}
 

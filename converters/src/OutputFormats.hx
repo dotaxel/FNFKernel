@@ -18,7 +18,7 @@ typedef KCharacterData = {
 
 typedef KCharacterAsset = {
 	path:String,
-	type:KSpriteAssetType
+	type:KCharacterAssetType
 }
 
 typedef KCharAnimation = {
@@ -33,9 +33,9 @@ typedef KCharAnimation = {
 	?offsets:Array<Int>
 }
 
-enum abstract KSpriteAssetType(String) from String {
+enum abstract KCharacterAssetType(String) from String {
 	public var SPARROW:String = "sparrow";
-	public var ANIMATE_ATLAS:String = "animateatlas";
+	public var ANIMATE:String = "animate";
 }
 
 // chart

@@ -13,6 +13,10 @@ import h2d.Object;
 import h3d.Vector4;
 import h3d.Vector;
 import h2d.Drawable;
+import h2d.animate.internal.Timeline;
+import h2d.animate.internal.AnimateRenderContext;
+import h2d.animate.internal.FlashTileLayerContent;
+import h2d.animate.internal.shaders.ColorAdd;
 
 class K2Sprite extends Object implements IKSprite {
 	@:reference(_base.frames)
@@ -55,6 +59,8 @@ class K2Sprite extends Object implements IKSprite {
 	var _bmp:InnerBitmap;
 	var _tile:Tile;
 
+	var _anim:Null<InnerAnimateWrap>;
+
 	public function new() {
 		super(null);
 
@@ -75,18 +81,36 @@ class K2Sprite extends Object implements IKSprite {
 		_base._render();
 
 		if (_base.frame.isAnimate()) {
-			// TODO: compose the limbs here :sob:
+			if (_anim == null)
+				_anim = new InnerAnimateWrap(this);
+
+			if (_bmp != null)
+				_bmp.visible = false;
+
+			_anim.visible = true;
+
+			_anim.timeline = frame.animateTimeline;
+			_anim.frameIndex = frame.animateFrameIndex;
+
+			_anim.scaleX = _base._renderScale.x;
+			_anim.scaleY = _base._renderScale.y;
+			_anim.setPosition(_base._renderOffset.x, _base._renderOffset.y);
+			_anim.rotation = 0;
 		} else {
+			_bmp.visible = true;
+			if (_anim != null)
+				_anim.visible = false;
+
 			@:privateAccess _tile.setTexture(frame.innerTex);
 			_tile.setPosition(_base._renderRect.x, _base._renderRect.y);
 			_tile.setSize(_base._renderRect.width, _base._renderRect.height);
 
-			//if (frame.rotated) {
+			// if (frame.rotated) {
 			//	_mat0.rotate(0, 0, frame.rotated ? -Math.PI / 2 : 0);
 			//	_mat0.translate(0, frame.width);
-			//}
-			//_mat0.scale(_base._renderScale.x, _base._renderScale.y);
-			//_mat0.translate(_base._renderOffset.x, _base._renderOffset.y);
+			// }
+			// _mat0.scale(_base._renderScale.x, _base._renderScale.y);
+			// _mat0.translate(_base._renderOffset.x, _base._renderOffset.y);
 
 			_bmp.scaleX = _base._renderScale.x;
 			_bmp.scaleY = _base._renderScale.y;
@@ -131,4 +155,41 @@ class K2Sprite extends Object implements IKSprite {
 
 private class InnerBitmap extends Bitmap {
 	override function getBoundsRec(relativeTo:Object, out:h2d.col.Bounds, forSize:Bool) {}
+}
+
+// TODO: coloring
+private class InnerAnimateWrap extends Drawable {
+	public var timeline:Null<Timeline>;
+	public var frameIndex:Int = 0;
+
+	var tileBatcher = new FlashTileLayerContent();
+	var animateRenderContext = new AnimateRenderContext();
+
+	public function new(parent:Object) {
+		super(parent);
+	}
+
+	override function draw(ctx:RenderContext) {
+		if (timeline == null)
+			return;
+		if (!ctx.beginDrawBatchState(this))
+			return;
+
+		timeline.currentFrame = frameIndex;
+
+		animateRenderContext.drawableTarget = this;
+		animateRenderContext.tileBatcher = tileBatcher;
+		animateRenderContext.matrix.identity();
+
+		timeline.draw(ctx, animateRenderContext);
+		tileBatcher.popRender(ctx);
+	}
+
+	// getda fuck out bounds
+	override function getBoundsRec(relativeTo:Object, out:h2d.col.Bounds, forSize:Bool) {}
+
+	override function onRemove() {
+		tileBatcher.dispose();
+		super.onRemove();
+	}
 }
