@@ -38,6 +38,7 @@ class KUIBar extends Bitmap {
 		_s.colorRight = Vector4.fromColor(v);
 		return this.rightColor = v;
 	}
+
 	var _s:KUIBarShader;
 
 	public function new() {

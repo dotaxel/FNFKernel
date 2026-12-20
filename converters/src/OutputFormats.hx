@@ -18,6 +18,11 @@ typedef KStageProp = {
 
 	var asset:KStagePropAsset;
 
+	@:default([]) @:optional
+	var animations:Array<KSpriteAnimationData>;
+	@:default("") @:optional
+	var defaultAnimation:String;
+
 	@:default(0) @:optional
 	var danceEvery:Float;
 
@@ -46,7 +51,7 @@ typedef KStageProp = {
 };
 
 typedef KStageChar = {
-      var name:String;
+	var name:String;
 
 	var position:KVec3;
 	var scale:KVec3;
@@ -65,6 +70,7 @@ typedef KStagePropAsset = {
 }
 
 enum abstract KStagePropAssetType(String) from String {
+	public final SOLID:String = "solid";
 	public final TEXTURE:String = "texture";
 	public final SPARROW:String = "sparrow";
 }
@@ -76,6 +82,9 @@ typedef KCharacterData = {
 	var frames:KCharacterFrames;
 	var animations:Array<KSpriteAnimationData>;
 
+	@:optional @:default({})
+	var healthIcon:KCharacterHealthIcon;
+
 	@:default(["idle"]) @:optional
 	var idleLoop:Array<String>;
 
@@ -86,10 +95,21 @@ typedef KCharacterData = {
 	@:default(true) @:optional
 	var antialiasing:Bool;
 
-	@:default({ x: 0, y: 0, z: 0 }) @:optional
+	@:default({x: 0, y: 0, z: 0}) @:optional
 	var position:KVec3;
-	@:default({ x: 0, y: 0, z: 0 }) @:optional
+	@:default({x: 0, y: 0, z: 0}) @:optional
 	var cameraOffsets:KVec3;
+}
+
+typedef KCharacterHealthIcon = {
+	@:optional
+	var id:String;
+	@:default(false) @:optional
+	var flip:Bool;
+	@:default(1) @:optional
+	var scale:Float;
+	@:default({x: 0, y: 0}) @:optional
+	var offsets:KVec2;
 }
 
 typedef KCharacterFrames = {
@@ -103,7 +123,7 @@ enum abstract KCharacterAssetType(String) from String {
 }
 
 typedef KVec2 = {
-      @:default(0) @:optional
+	@:default(0) @:optional
 	var x:Float;
 	@:default(0) @:optional
 	var y:Float;
@@ -126,55 +146,54 @@ typedef KSpriteAnimationData = {
 	@:default(true) @:optional
 	var loop:Bool;
 
-	@:default({ x: 0, y: 0 }) @:optional
+	@:default({x: 0, y: 0}) @:optional
 	var offsets:KVec2;
 }
 
 // chart
 
 typedef KChartData = {
-    displayName:String,
-    bpm:Float,
-    speed:Float,
-    vocals:KVocals,
-    stage:String,
+	displayName:String,
+	bpm:Float,
+	speed:Float,
+	vocals:KVocals,
+	stage:String,
 
-    characters:Array<String>,
-    strumlines: Array<KStrumLine>,
-    events:Array<KChartEvent>
+	characters:Array<String>,
+	strumlines:Array<KStrumLine>,
+	events:Array<KChartEvent>
 }
 
-enum abstract KVocals(String) to String
-{
-    public var NONE:KVocals = "none";
-    public var SINGLE:KVocals = "single";
-    public var SPLIT_BY_ROLE:KVocals = "split_by_role";
-    public var SPLIT_BY_SINGER:KVocals = "split_by_singer";
+enum abstract KVocals(String) to String {
+	public var NONE:KVocals = "none";
+	public var SINGLE:KVocals = "single";
+	public var SPLIT_BY_ROLE:KVocals = "split_by_role";
+	public var SPLIT_BY_SINGER:KVocals = "split_by_singer";
 }
 
-enum abstract KStrumLineRole(String) to String
-{
-    public var OPPONENT:KStrumLineRole = "opponent";
-    public var PLAYER:KStrumLineRole = "player";
-    public var EXTRA:KStrumLineRole = "extra";
+enum abstract KStrumLineRole(String) to String {
+	public var OPPONENT:KStrumLineRole = "opponent";
+	public var PLAYER:KStrumLineRole = "player";
+	public var EXTRA:KStrumLineRole = "extra";
 }
 
 typedef KChartEvent = {
-    event: String,
-    time: Float,
-    data: DynamicAccess<Dynamic>
+	event:String,
+	time:Float,
+	data:DynamicAccess<Dynamic>
 }
+
 typedef KStrumLine = {
-    singers:Array<String>,
-    role: KStrumLineRole,
-    visible:Bool,
-    pivot:Float,
-    spacing:Float,
-    notes: Array<KNote>
+	singers:Array<String>,
+	role:KStrumLineRole,
+	visible:Bool,
+	pivot:Float,
+	spacing:Float,
+	notes:Array<KNote>
 }
 
 typedef KNote = {
-    time:Float,
-    length:Float,
-    lane:Int
+	time:Float,
+	length:Float,
+	lane:Int
 }

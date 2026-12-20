@@ -22,6 +22,7 @@ import h2d.animate.internal.AnimateRenderContext;
 import h2d.animate.internal.FlashTileLayerContent;
 import h2d.animate.internal.ColorTransform;
 import h2d.Tile;
+import haxe.ds.StringMap;
 
 class K3Sprite extends Mesh implements IKSprite {
 	@:reference(_base.zIndex)
@@ -33,6 +34,8 @@ class K3Sprite extends Mesh implements IKSprite {
 	public var frame:KFrame;
 	@:reference(_base.animator)
 	public var animator:KAnimator;
+	@:reference(_base.animationOffsets)
+	public var animationOffsets:StringMap<Vector>;
 
 	@:reference(_base.kOffset)
 	public var kOffset:Vector;
@@ -79,7 +82,7 @@ class K3Sprite extends Mesh implements IKSprite {
 
 		_quads = new K3SpriteQuad();
 		_shader = new K3SpriteShader();
-		_material = Material.create(Texture.fromColor(0xFFFFFF, 1.));
+		_material = Material.create(Texture.fromColor(0xFFFFFF, 0));
 		_shader.texture = _material.texture;
 
 		_material.mainPass.addShader(_shader);
@@ -107,6 +110,8 @@ class K3Sprite extends Mesh implements IKSprite {
 		_base.update(hxd.Timer.dt);
 		_base._render();
 
+		if (frame == null)
+			return;
 		// this is messy
 		// all this is kindaa PROTOTYPE so its still messy and def not stable
 		// TODO: allow multitexture (this gonna need work on KBatcher)
@@ -250,6 +255,9 @@ class K3Sprite extends Mesh implements IKSprite {
 
 	public function loadTexture(tex:Texture)
 		_base.loadTexture(tex);
+
+	public function loadSolid(color:Int, width:Float, height:Float)
+		_base.loadSolid(color, width, height);
 
 	public function updateHitbox()
 		_base.updateHitbox();

@@ -13,12 +13,12 @@ class InputController implements IController {
 	public var clock:IClockSource;
 
 	var queuedInputs:Array<ControllerEvent> = [];
-	var inputs:Array<Bool> = [false,false,false,false];
+	var inputs:Array<Bool> = [false, false, false, false];
 
 	public function new(owner:StrumLine, clock:IClockSource) {
 		this.owner = owner;
 		this.clock = clock;
-		
+
 		Window.getInstance().addEventTarget(onEvent);
 	}
 
@@ -53,15 +53,15 @@ class InputController implements IController {
 					queuedInputs.push(Release(lane, clock.getCurrentTime()));
 					inputs[lane] = false;
 				}
-            case _:
+			case _:
 		}
 	}
 
 	public function update(time:Float):Void {}
 
 	public function pollEvents():Array<ControllerEvent> {
-        var _ = queuedInputs;
-        queuedInputs = [];
+		var _ = queuedInputs;
+		queuedInputs = [];
 		return _;
 	}
 }

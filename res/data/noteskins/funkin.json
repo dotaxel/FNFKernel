@@ -1,12 +1,9 @@
 {
     "id": "funkin",
     "assetName": "notes",
-
     "keyCount": 4,
-
     "scaleX": 0.7,
     "scaleY": 0.7,
-
     "animations": [
         {
             "type": "strum.static.0",

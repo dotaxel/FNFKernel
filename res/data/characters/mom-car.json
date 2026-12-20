@@ -1,0 +1,181 @@
+{
+      "animations": [
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "idle",
+                  "offsets": {
+                        "x": 0,
+                        "y": 0
+                  },
+                  "prefix": "Mom Idle"
+            },
+            {
+                  "fps": 24,
+                  "indices": [
+                        10,
+                        11,
+                        12,
+                        13
+                  ],
+                  "loop": true,
+                  "name": "idle-hold",
+                  "offsets": {
+                        "x": 0,
+                        "y": 0
+                  },
+                  "prefix": "Mom Idle"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "singLEFT",
+                  "offsets": {
+                        "x": 250,
+                        "y": -23
+                  },
+                  "prefix": "Mom Left Pose"
+            },
+            {
+                  "fps": 24,
+                  "indices": [
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9
+                  ],
+                  "loop": true,
+                  "name": "singLEFT-hold",
+                  "offsets": {
+                        "x": 250,
+                        "y": -23
+                  },
+                  "prefix": "Mom Left Pose"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "singDOWN",
+                  "offsets": {
+                        "x": 20,
+                        "y": -150
+                  },
+                  "prefix": "MOM DOWN POSE"
+            },
+            {
+                  "fps": 24,
+                  "indices": [
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14
+                  ],
+                  "loop": true,
+                  "name": "singDOWN-hold",
+                  "offsets": {
+                        "x": 20,
+                        "y": -150
+                  },
+                  "prefix": "MOM DOWN POSE"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "singUP",
+                  "offsets": {
+                        "x": 20,
+                        "y": 96
+                  },
+                  "prefix": "Mom Up Pose"
+            },
+            {
+                  "fps": 24,
+                  "indices": [
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14
+                  ],
+                  "loop": true,
+                  "name": "singUP-hold",
+                  "offsets": {
+                        "x": 20,
+                        "y": 96
+                  },
+                  "prefix": "Mom Up Pose"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "singRIGHT",
+                  "offsets": {
+                        "x": 10,
+                        "y": -60
+                  },
+                  "prefix": "Mom Pose Left"
+            },
+            {
+                  "fps": 24,
+                  "indices": [
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9
+                  ],
+                  "loop": true,
+                  "name": "singRIGHT-hold",
+                  "offsets": {
+                        "x": 10,
+                        "y": -60
+                  },
+                  "prefix": "Mom Pose Left"
+            }
+      ],
+      "antialiasing": true,
+      "cameraOffsets": {
+            "x": 0,
+            "y": -99
+      },
+      "flip": false,
+      "frames": {
+            "assets": [
+                  "characters/mom-car"
+            ],
+            "type": "animate"
+      },
+      "healthIcon": {
+            "id": "mom"
+      },
+      "name": "Mommy Mearest (Car)",
+      "position": {
+            "x": 0,
+            "y": 0
+      },
+      "scale": 1
+}

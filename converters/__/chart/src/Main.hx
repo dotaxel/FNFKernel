@@ -228,14 +228,13 @@ class Main {
 							final easeDir = ev.data?.easeDir ?? "";
 							final dur:Float = ev.data?.duration ?? 0;
 
-							switch (ease)
-							{
-							      case "CLASSIC" | "":
+							switch (ease) {
+								case "CLASSIC" | "":
 									kind = "funkin";
 								case "INSTANT":
-								      kind = "instant";
+									kind = "instant";
 								case _:
-								      kind = "tween";
+									kind = "tween";
 							}
 
 							evs.push({

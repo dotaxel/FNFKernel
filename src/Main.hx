@@ -1,11 +1,8 @@
 package;
 
 import hxd.Res;
-
 import bass.BASS;
-
 import polymod.Polymod;
-
 import kernel.Kernel;
 
 class Main {

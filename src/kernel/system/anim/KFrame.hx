@@ -5,10 +5,9 @@ import h3d.mat.Texture;
 import h2d.animate.internal.Timeline;
 
 @:publicFields
-class KFrame extends Tile
-{
+class KFrame extends Tile {
 	public function new(tex) {
-	      super(tex, 0, 0, 0, 0);
+		super(tex, 0, 0, 0, 0);
 	}
 
 	// var texture:Texture;

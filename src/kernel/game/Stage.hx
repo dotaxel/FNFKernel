@@ -44,10 +44,20 @@ class Stage extends Object implements IRegistryGen<KStageData> {
 			propSpr.material.mainPass.layer = prop.zIndex;
 
 			switch (prop.asset.type) {
+				case SOLID:
+					propSpr.loadSolid(Util.colorFromString(prop.asset.path), prop.scale.x, prop.scale.y);
 				case TEXTURE:
 					propSpr.loadTexture(Assets.rImages(prop.asset.path + ".png").toTexture());
 				case SPARROW:
-					throw 'a';
+					propSpr.frames = Assets.loadSparrowFrames(prop.asset.path);
+
+					for (anim in prop.animations) {
+						if (anim.indices != null && anim.indices.length > 0)
+							propSpr.animator.registerByIndices(anim.name, anim.prefix, anim.indices, anim.fps, anim.loop);
+						else
+							propSpr.animator.registerByPrefix(anim.name, anim.prefix, anim.fps, anim.loop);
+					}
+					propSpr.animator.play(prop.defaultAnimation);
 			}
 			addProp(propSpr);
 		}
@@ -57,9 +67,10 @@ class Stage extends Object implements IRegistryGen<KStageData> {
 		var dx = cameraPosition.x - Kernel.HWIDTH;
 		var dy = cameraPosition.y - Kernel.HHEIGHT;
 
-		for (e in _parallaxProps) {
-			e.wrap.x = dx * (1 - e.spr.kParallax.x);
-			e.wrap.y = dy * (1 - e.spr.kParallax.y);
+		// workaround to get parallax working without getting on the rendering limbs
+		for (_ in _parallaxProps) {
+			_.wrap.x = dx * (1 - _.prop.kParallax.x);
+			_.wrap.y = dy * (1 - _.prop.kParallax.y);
 		}
 	}
 
@@ -76,22 +87,29 @@ class Stage extends Object implements IRegistryGen<KStageData> {
 
 		if (Std.isOfType(o, K3Sprite)) {
 			final spr:K3Sprite = cast o;
-			var wrap = new Object(this);
+			var wrap = new Object();
+			addChild(wrap);
+
 			wrap.addChild(o);
-			_parallaxProps.push({wrap: wrap, spr: spr});
+			_parallaxProps.push({
+				wrap: wrap,
+				prop: spr
+			});
 		}
 	}
 
 	override function removeChild(o:Object) {
 		super.removeChild(o);
 
-		for (e in _parallaxProps)
-			if (e.spr == cast o) {
-				o.remove();
-				e.wrap.remove();
+		for (e in _parallaxProps) {
+			if (e.prop == cast o) {
+				removeChild(e.wrap);
+				removeChild(o);
+
 				_parallaxProps.remove(e);
 				return;
 			}
+		}
 	}
 
 	public function addProp(o)
@@ -139,4 +157,4 @@ class Stage extends Object implements IRegistryGen<KStageData> {
 	public function dispose() {}
 }
 
-private typedef ParallaxProp = {wrap:Object, spr:IKSprite};
+private typedef ParallaxProp = {wrap:Object, prop:IKSprite};

@@ -1,5 +1,7 @@
 {
-      "idleLoop": ["idle"],
+      "idleLoop": [
+            "idle"
+      ],
       "cameraOffsets": {
             "x": 200,
             "y": 40
@@ -24,7 +26,10 @@
             {
                   "prefix": "Pico Idle Dance",
                   "name": "idle",
-                  "offsets": [3, 0],
+                  "offsets": [
+                        3,
+                        0
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -32,7 +37,10 @@
             {
                   "prefix": "pico Up note0",
                   "name": "singUP",
-                  "offsets": [21, 27],
+                  "offsets": [
+                        21,
+                        27
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -40,7 +48,10 @@
             {
                   "prefix": "Pico Down Note0",
                   "name": "singDOWN",
-                  "offsets": [84, -80],
+                  "offsets": [
+                        84,
+                        -80
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -48,7 +59,10 @@
             {
                   "prefix": "Pico Down Note MISS",
                   "name": "singDOWNmiss",
-                  "offsets": [80, -38],
+                  "offsets": [
+                        80,
+                        -38
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -56,7 +70,10 @@
             {
                   "prefix": "pico Up note miss",
                   "name": "singUPmiss",
-                  "offsets": [28, 67],
+                  "offsets": [
+                        28,
+                        67
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -64,7 +81,10 @@
             {
                   "prefix": "Pico Note Right0",
                   "name": "singRIGHT",
-                  "offsets": [-48, 2],
+                  "offsets": [
+                        -48,
+                        2
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -72,7 +92,10 @@
             {
                   "prefix": "Pico NOTE LEFT0",
                   "name": "singLEFT",
-                  "offsets": [85, -10],
+                  "offsets": [
+                        85,
+                        -10
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -80,7 +103,10 @@
             {
                   "prefix": "Pico Note Right Miss",
                   "name": "singRIGHTmiss",
-                  "offsets": [-45, 50],
+                  "offsets": [
+                        -45,
+                        50
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -88,7 +114,10 @@
             {
                   "prefix": "Pico NOTE LEFT miss",
                   "name": "singLEFTmiss",
-                  "offsets": [83, 28],
+                  "offsets": [
+                        83,
+                        28
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -96,7 +125,10 @@
             {
                   "prefix": "Pico Shoot Hip Full0",
                   "name": "shoot",
-                  "offsets": [256, 232],
+                  "offsets": [
+                        256,
+                        232
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -104,7 +136,10 @@
             {
                   "prefix": "Pico Hit Can0",
                   "name": "shootMISS",
-                  "offsets": [0, 0],
+                  "offsets": [
+                        0,
+                        0
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -112,7 +147,10 @@
             {
                   "prefix": "Pico Reload0",
                   "name": "cock",
-                  "offsets": [0, 0],
+                  "offsets": [
+                        0,
+                        0
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -120,7 +158,10 @@
             {
                   "prefix": "Pico Gets Pissed0",
                   "name": "intro1",
-                  "offsets": [60, 0],
+                  "offsets": [
+                        60,
+                        0
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -128,7 +169,10 @@
             {
                   "prefix": "cutscene cock0",
                   "name": "cockCutscene",
-                  "offsets": [0, 0],
+                  "offsets": [
+                        0,
+                        0
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -136,7 +180,10 @@
             {
                   "prefix": "shoot and return0",
                   "name": "intro2",
-                  "offsets": [255, 231],
+                  "offsets": [
+                        255,
+                        231
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false

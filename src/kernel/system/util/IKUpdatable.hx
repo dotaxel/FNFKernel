@@ -1,5 +1,5 @@
 package kernel.system.util;
 
 interface IKUpdatable {
-    public function update(dt:Float):Void;
+	public function update(dt:Float):Void;
 }

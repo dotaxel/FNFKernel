@@ -22,9 +22,9 @@ class AnimateTest extends Scene {
 	public function new() {
 		super();
 
-		//camera.scaleX = camera.scaleY = 0.5;
-		//camera.x -= 1280 / 2;
-		//camera.y -= 720 / 2;
+		// camera.scaleX = camera.scaleY = 0.5;
+		// camera.x -= 1280 / 2;
+		// camera.y -= 720 / 2;
 
 		final atlas = AnimateLibrary.fromAnimate("images/characters/darnell");
 
@@ -48,8 +48,8 @@ class AnimateTest extends Scene {
 		spr.animator.registerBySymbol("2", "Darnell Pose Down", true);
 		spr.animator.registerBySymbol("3", "Darnell pose up", true);
 		spr.animator.registerBySymbol("4", "Darnell pose right", true);
-		//spr.frames = Assets.loadSparrowFrames("characters/Nene");
-		//spr.animator.registerByPrefix("0", "Idle", 4);
+		// spr.frames = Assets.loadSparrowFrames("characters/Nene");
+		// spr.animator.registerByPrefix("0", "Idle", 4);
 		spr.animator.play("0");
 		addChild(spr);
 
@@ -72,7 +72,7 @@ class AnimateTest extends Scene {
 		super.sync(ctx);
 
 		final frame = spr.frame;
-		//text.text = 'Rotated: ${frame.rotated}';
+		// text.text = 'Rotated: ${frame.rotated}';
 
 		if (Key.isPressed(Key.SPACE)) {
 			i++;

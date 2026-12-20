@@ -17,6 +17,11 @@ typedef KStageProp = {
 
 	var asset:KStagePropAsset;
 
+	@:default([]) @:optional
+	var animations:Array<KSpriteAnimationData>;
+	@:default("") @:optional
+	var defaultAnimation:String;
+
 	@:default(0) @:optional
 	var danceEvery:Float;
 
@@ -45,7 +50,7 @@ typedef KStageProp = {
 };
 
 typedef KStageChar = {
-      var name:String;
+	var name:String;
 
 	var position:KVec3;
 	var scale:KVec3;
@@ -63,6 +68,7 @@ typedef KStagePropAsset = {
 }
 
 enum abstract KStagePropAssetType(String) from String {
+	public final SOLID:String = "solid";
 	public final TEXTURE:String = "texture";
 	public final SPARROW:String = "sparrow";
 }

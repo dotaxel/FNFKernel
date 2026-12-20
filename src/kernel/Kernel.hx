@@ -1,6 +1,6 @@
 package kernel;
 
-//import haxe.ui.Toolkit;
+// import haxe.ui.Toolkit;
 import hxd.Event;
 import hxd.Res;
 import hxd.Key;
@@ -20,6 +20,8 @@ import kernel.scenes.Gameplay;
 import kernel.system.KScene;
 import kernel.system.util.KUpdater;
 import kernel.ui.KStats;
+import motion.actuators.SimpleActuator;
+import motion.Actuate;
 
 class Kernel extends App {
 	inline public static var WIDTH:Float = 1280;
@@ -43,7 +45,7 @@ class Kernel extends App {
 		{
 			Res.initLocal();
 			BASS.init(-1, 44100, 0);
-			//Toolkit.init();
+			// Toolkit.init();
 
 			Polymod.onError = (err) -> {
 				Sys.println('[ POLYMOD ] ${err.message}');
@@ -59,6 +61,8 @@ class Kernel extends App {
 			foreground = new KScene();
 			foreground.setPosition(6, 6);
 			foreground.defaultSmooth = true;
+
+			SimpleActuator.getTime = () -> hxd.Timer.lastTimeStamp * TIME_SCALE;
 
 			stats = new KStats();
 			foreground.addChild(stats);
@@ -81,6 +85,8 @@ class Kernel extends App {
 		final engine = h3d.Engine.getCurrent();
 		if (engine.width <= 0 || engine.height <= 0)
 			return;
+
+		SimpleActuator.stage_onEnterFrame();
 
 		super.update(dt);
 
@@ -124,10 +130,10 @@ class Kernel extends App {
 		NoteSkin.registry.loadEntries();
 		Song.registry.loadEntries();
 
-		gameplay = new Gameplay("bopeebo");
+		gameplay = new Gameplay("milf");
 		setScene(gameplay);
 
-		 //final test = new AnimateTest();
-		 //setScene(test);
+		// final test = new AnimateTest();
+		// setScene(test);
 	}
 }

@@ -13,6 +13,20 @@ import h2d.animate.AnimateLibrary;
 import h2d.col.Bounds;
 
 class Util {
+	static var COLOR_REGEX = ~/^(0x|#)(([A-F0-9]{2}){3,4})$/i;
+
+	inline public static function colorFromString(str:String):Null<Int> {
+		var result:Null<Int> = null;
+		str = StringTools.trim(str);
+
+		if (COLOR_REGEX.match(str)) {
+			var hexColor:String = "0x" + COLOR_REGEX.matched(2);
+			result = Std.parseInt(hexColor);
+		}
+
+		return result;
+	}
+
 	inline public static function getAnimateAtlasMaxSize(lib:AnimateLibrary):Point @:privateAccess {
 		var size = new Point();
 		var b = new Bounds();

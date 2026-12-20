@@ -1,23 +1,23 @@
 package kernel.game.data;
 
 typedef KNoteSkinData = {
-    id: String,
-    assetName:String,
-    ?keyCount:Int,
+	id:String,
+	assetName:String,
+	?keyCount:Int,
 
-    ?scaleX:Float,
-    ?scaleY:Float,
+	?scaleX:Float,
+	?scaleY:Float,
 
-    animations:Array<NoteSkinAnimation>
+	animations:Array<NoteSkinAnimation>
 }
 
 typedef NoteSkinAnimation = {
-    type:String,
-    animation:String,
+	type:String,
+	animation:String,
 
-    ?flipX:Bool,
-    ?flipY:Bool,
+	?flipX:Bool,
+	?flipY:Bool,
 
-    ?offsetX:Float,
-    ?offsetY:Float
+	?offsetX:Float,
+	?offsetY:Float
 }

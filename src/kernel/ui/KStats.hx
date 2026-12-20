@@ -78,7 +78,7 @@ class KStats extends Object {
 
 			if (timesUpdated > 0)
 				updateTmr = 1.5;
-				else
+			else
 				updateTmr = 0.2;
 
 			timesUpdated++;

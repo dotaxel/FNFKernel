@@ -1,5 +1,7 @@
 {
-      "idleLoop": ["idle"],
+      "idleLoop": [
+            "idle"
+      ],
       "cameraOffsets": {
             "x": -150,
             "y": 100
@@ -13,14 +15,19 @@
       "flip": false,
       "frames": {
             "type": "animate",
-            "assets": ["characters/darnell"]
+            "assets": [
+                  "characters/darnell"
+            ]
       },
       "antialiasing": true,
       "animations": [
             {
                   "prefix": "Idle",
                   "name": "idle",
-                  "offsets": [0, 0],
+                  "offsets": [
+                        0,
+                        0
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -28,7 +35,10 @@
             {
                   "prefix": "Pose Left",
                   "name": "singLEFT",
-                  "offsets": [0, 0],
+                  "offsets": [
+                        0,
+                        0
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -36,7 +46,10 @@
             {
                   "prefix": "Pose Down",
                   "name": "singDOWN",
-                  "offsets": [0, -10],
+                  "offsets": [
+                        0,
+                        -10
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -44,7 +57,10 @@
             {
                   "prefix": "Pose Up",
                   "name": "singUP",
-                  "offsets": [0, 0],
+                  "offsets": [
+                        0,
+                        0
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -52,7 +68,10 @@
             {
                   "prefix": "Pose Right",
                   "name": "singRIGHT",
-                  "offsets": [0, 2],
+                  "offsets": [
+                        0,
+                        2
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -60,7 +79,10 @@
             {
                   "prefix": "Left Flame Loop",
                   "name": "singLEFT-hold",
-                  "offsets": [0, 0],
+                  "offsets": [
+                        0,
+                        0
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": true
@@ -68,7 +90,10 @@
             {
                   "prefix": "Down Flame Loop",
                   "name": "singDOWN-hold",
-                  "offsets": [0, -10],
+                  "offsets": [
+                        0,
+                        -10
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": true
@@ -76,7 +101,10 @@
             {
                   "prefix": "Up Flame Loop",
                   "name": "singUP-hold",
-                  "offsets": [0, 0],
+                  "offsets": [
+                        0,
+                        0
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": true
@@ -84,7 +112,10 @@
             {
                   "prefix": "Right Flame Loop",
                   "name": "singRIGHT-hold",
-                  "offsets": [0, 2],
+                  "offsets": [
+                        0,
+                        2
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": true
@@ -92,10 +123,41 @@
             {
                   "prefix": "Laugh",
                   "name": "laughCutscene",
-                  "offsets": [2, 1],
+                  "offsets": [
+                        2,
+                        1
+                  ],
                   "indices": [
-                        0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0,
-                        1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5
+                        0,
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        0,
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        0,
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        0,
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        0,
+                        1,
+                        2,
+                        3,
+                        4,
+                        5
                   ],
                   "fps": 24,
                   "loop": false
@@ -103,7 +165,10 @@
             {
                   "prefix": "Light Can0",
                   "name": "lightCan",
-                  "offsets": [8, 1],
+                  "offsets": [
+                        8,
+                        1
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -111,7 +176,10 @@
             {
                   "prefix": "Kick Up0",
                   "name": "kickCan",
-                  "offsets": [15, 9],
+                  "offsets": [
+                        15,
+                        9
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -119,7 +187,10 @@
             {
                   "prefix": "Knee Forward0",
                   "name": "kneeCan",
-                  "offsets": [7, -1],
+                  "offsets": [
+                        7,
+                        -1
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false
@@ -127,7 +198,10 @@
             {
                   "prefix": "Gets Pissed0",
                   "name": "pissed",
-                  "offsets": [0, 0],
+                  "offsets": [
+                        0,
+                        0
+                  ],
                   "indices": null,
                   "fps": 24,
                   "loop": false

@@ -11,6 +11,7 @@ import h3d.Vector;
 import h2d.Tile;
 import h2d.col.Point;
 import h3d.Matrix;
+import haxe.ds.StringMap;
 
 @:allow(kernel.system.graphics.K2Sprite)
 @:allow(kernel.system.graphics.K3Sprite)
@@ -51,9 +52,15 @@ class KSpriteBase implements IKSprite {
 	@:emptyGetSet
 	public var frame:KFrame;
 
+	@:emptyGetSet
+	public var animationOffsets:StringMap<Vector>;
+
 	function set_frame(newf) {
-		frameWidth = newf.sourceWidth;
-		frameHeight = newf.sourceHeight;
+		if (newf != null) {
+			frameWidth = newf.sourceWidth;
+			frameHeight = newf.sourceHeight;
+		}
+
 		return this.frame = newf;
 	}
 
@@ -85,6 +92,19 @@ class KSpriteBase implements IKSprite {
 		flipY = false;
 
 		animator = new KAnimator(this);
+	}
+
+	public function loadSolid(color:Int, width:Float, height:Float) @:privateAccess {
+		frame = KFrame.fromTexture(Texture.fromColor(color));
+		frame.u = frame.v = 0;
+		frame.u2 = frame.v2 = 1;
+
+		kScale.x = width;
+		kScale.y = height;
+
+		updateHitbox();
+
+		_updateBounds();
 	}
 
 	public function loadTexture(tex:Texture) @:privateAccess {

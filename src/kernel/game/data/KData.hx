@@ -1,7 +1,7 @@
 package kernel.game.data;
 
 typedef KVec2 = {
-      @:default(0)
+	@:default(0)
 	var x:Float;
 	@:default(0)
 	var y:Float;
@@ -24,6 +24,6 @@ typedef KSpriteAnimationData = {
 	@:default(true) @:optional
 	var loop:Bool;
 
-	@:default({ x: 0, y: 0 }) @:optional
+	@:default({x: 0, y: 0}) @:optional
 	var offsets:KVec2;
 }

@@ -1,0 +1,653 @@
+{
+      "characters": [
+            {
+                  "cameraOffsets": {
+                        "x": 250,
+                        "y": -100
+                  },
+                  "name": "opponent",
+                  "parallax": {
+                        "x": 1,
+                        "y": 1
+                  },
+                  "position": {
+                        "x": 230.5,
+                        "y": 996,
+                        "z": 0
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                  },
+                  "zIndex": 102
+            },
+            {
+                  "cameraOffsets": {
+                        "x": -220,
+                        "y": -100
+                  },
+                  "name": "player",
+                  "parallax": {
+                        "x": 1,
+                        "y": 1
+                  },
+                  "position": {
+                        "x": 1090.5,
+                        "y": 885,
+                        "z": 0
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                  },
+                  "zIndex": 102
+            },
+            {
+                  "cameraOffsets": {
+                        "x": 0,
+                        "y": 0
+                  },
+                  "name": "extra",
+                  "parallax": {
+                        "x": 1,
+                        "y": 1
+                  },
+                  "position": {
+                        "x": 660.5,
+                        "y": 730,
+                        "z": 0
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                  },
+                  "zIndex": 100
+            }
+      ],
+      "name": "Tankman Battlefield",
+      "props": [
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/tank-sky",
+                        "type": "texture"
+                  },
+                  "name": "tankSky",
+                  "parallax": {
+                        "x": 0,
+                        "y": 0
+                  },
+                  "position": {
+                        "x": -1000,
+                        "y": -400
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 3000,
+                        "y": 1,
+                        "z": 1
+                  },
+                  "zIndex": 10
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "#E3A26D",
+                        "type": "solid"
+                  },
+                  "name": "solid",
+                  "parallax": {
+                        "x": 0,
+                        "y": 0
+                  },
+                  "position": {
+                        "x": -500,
+                        "y": -1000
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 2400,
+                        "y": 2000,
+                        "z": 1
+                  },
+                  "zIndex": 0
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/tank-mountains",
+                        "type": "texture"
+                  },
+                  "name": "mountains",
+                  "parallax": {
+                        "x": 0.2,
+                        "y": 0.2
+                  },
+                  "position": {
+                        "x": -500,
+                        "y": -35
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1.2,
+                        "y": 1.2,
+                        "z": 1
+                  },
+                  "zIndex": 11
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/tank-buildings",
+                        "type": "texture"
+                  },
+                  "name": "buildings",
+                  "parallax": {
+                        "x": 0.3,
+                        "y": 0.3
+                  },
+                  "position": {
+                        "x": -260,
+                        "y": -35
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1.1,
+                        "y": 1.1,
+                        "z": 1
+                  },
+                  "zIndex": 13
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/tank-ruins",
+                        "type": "texture"
+                  },
+                  "name": "ruins",
+                  "parallax": {
+                        "x": 0.35,
+                        "y": 0.35
+                  },
+                  "position": {
+                        "x": -200,
+                        "y": -100
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1.1,
+                        "y": 1.1,
+                        "z": 1
+                  },
+                  "zIndex": 13
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/tank-clouds",
+                        "type": "texture"
+                  },
+                  "name": "clouds2",
+                  "parallax": {
+                        "x": 0.4,
+                        "y": 0.4
+                  },
+                  "position": {
+                        "x": 0,
+                        "y": 0
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                  },
+                  "zIndex": 11
+            },
+            {
+                  "animations": [
+                        {
+                              "fps": 24,
+                              "loop": true,
+                              "name": "smokeLeft",
+                              "offsets": {
+                                    "x": 0,
+                                    "y": 0
+                              },
+                              "prefix": "SmokeBlurLeft"
+                        }
+                  ],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/smoke-left",
+                        "type": "sparrow"
+                  },
+                  "defaultAnimation": "smokeLeft",
+                  "name": "smokeLeft",
+                  "parallax": {
+                        "x": 0.4,
+                        "y": 0.4
+                  },
+                  "position": {
+                        "x": -380,
+                        "y": -40
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                  },
+                  "zIndex": 14
+            },
+            {
+                  "animations": [
+                        {
+                              "fps": 24,
+                              "loop": true,
+                              "name": "smokeRight",
+                              "offsets": {
+                                    "x": 0,
+                                    "y": 0
+                              },
+                              "prefix": "SmokeRight"
+                        }
+                  ],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/smoke-right",
+                        "type": "sparrow"
+                  },
+                  "defaultAnimation": "smokeRight",
+                  "name": "smokeRight",
+                  "parallax": {
+                        "x": 0.4,
+                        "y": 0.4
+                  },
+                  "position": {
+                        "x": 1050,
+                        "y": -35
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                  },
+                  "zIndex": 15
+            },
+            {
+                  "animations": [
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "idle",
+                              "offsets": {
+                                    "x": 0,
+                                    "y": 0
+                              },
+                              "prefix": "watchtower gradient color"
+                        }
+                  ],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/tank-watchtower",
+                        "type": "sparrow"
+                  },
+                  "defaultAnimation": "idle",
+                  "name": "watchtower",
+                  "parallax": {
+                        "x": 0.5,
+                        "y": 0.5
+                  },
+                  "position": {
+                        "x": -35,
+                        "y": 110
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 0.85,
+                        "y": 0.85,
+                        "z": 1
+                  },
+                  "zIndex": 21
+            },
+            {
+                  "animations": [
+                        {
+                              "fps": 24,
+                              "loop": true,
+                              "name": "roll",
+                              "offsets": {
+                                    "x": 0,
+                                    "y": 0
+                              },
+                              "prefix": "BG tank w lighting"
+                        }
+                  ],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/tank-rolling",
+                        "type": "sparrow"
+                  },
+                  "defaultAnimation": "roll",
+                  "name": "tankRolling",
+                  "parallax": {
+                        "x": 0.5,
+                        "y": 0.5
+                  },
+                  "position": {
+                        "x": 300,
+                        "y": 300
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                  },
+                  "zIndex": 22
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/tank-ground",
+                        "type": "texture"
+                  },
+                  "name": "tankGround",
+                  "parallax": {
+                        "x": 1,
+                        "y": 1
+                  },
+                  "position": {
+                        "x": -420,
+                        "y": -150
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1.15,
+                        "y": 1.15,
+                        "z": 1
+                  },
+                  "zIndex": 40
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/bricks-ground",
+                        "type": "texture"
+                  },
+                  "name": "tankBricks",
+                  "parallax": {
+                        "x": 1,
+                        "y": 1
+                  },
+                  "position": {
+                        "x": 438,
+                        "y": 715
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1.15,
+                        "y": 1.15,
+                        "z": 1
+                  },
+                  "zIndex": 101
+            },
+            {
+                  "animations": [
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "idle",
+                              "offsets": {
+                                    "x": 0,
+                                    "y": 0
+                              },
+                              "prefix": "fg tankhead far right instance 1"
+                        }
+                  ],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/tank-0",
+                        "type": "sparrow"
+                  },
+                  "defaultAnimation": "idle",
+                  "name": "tankmanAudience0",
+                  "parallax": {
+                        "x": 1.7,
+                        "y": 1.5
+                  },
+                  "position": {
+                        "x": -500,
+                        "y": 650
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                  },
+                  "zIndex": 1000
+            },
+            {
+                  "animations": [
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "idle",
+                              "offsets": {
+                                    "x": 0,
+                                    "y": 0
+                              },
+                              "prefix": "foreground man 3 instance 1"
+                        }
+                  ],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/tank-2",
+                        "type": "sparrow"
+                  },
+                  "defaultAnimation": "idle",
+                  "name": "tankmanAudience2",
+                  "parallax": {
+                        "x": 1.5,
+                        "y": 1.5
+                  },
+                  "position": {
+                        "x": 360,
+                        "y": 980
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                  },
+                  "zIndex": 1002
+            },
+            {
+                  "animations": [
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "idle",
+                              "offsets": {
+                                    "x": 0,
+                                    "y": 0
+                              },
+                              "prefix": "fg tankhead 4 instance 1"
+                        }
+                  ],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/tank-3",
+                        "type": "sparrow"
+                  },
+                  "defaultAnimation": "idle",
+                  "name": "tankmanAudience3",
+                  "parallax": {
+                        "x": 3.5,
+                        "y": 2.5
+                  },
+                  "position": {
+                        "x": 1050,
+                        "y": 1240
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                  },
+                  "zIndex": 1016
+            },
+            {
+                  "animations": [
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "idle",
+                              "offsets": {
+                                    "x": 0,
+                                    "y": 0
+                              },
+                              "prefix": "fg tankman bobbin 3 instance 1"
+                        }
+                  ],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/tank-4",
+                        "type": "sparrow"
+                  },
+                  "defaultAnimation": "idle",
+                  "name": "tankmanAudience4",
+                  "parallax": {
+                        "x": 1.5,
+                        "y": 1.5
+                  },
+                  "position": {
+                        "x": 1200,
+                        "y": 900
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                  },
+                  "zIndex": 1004
+            },
+            {
+                  "animations": [
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "idle",
+                              "offsets": {
+                                    "x": 0,
+                                    "y": 0
+                              },
+                              "prefix": "fg tankhead far right instance 1"
+                        }
+                  ],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/tank-5",
+                        "type": "sparrow"
+                  },
+                  "defaultAnimation": "idle",
+                  "name": "tankmanAudience5",
+                  "parallax": {
+                        "x": 1.5,
+                        "y": 1.5
+                  },
+                  "position": {
+                        "x": 1550,
+                        "y": 700
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                  },
+                  "zIndex": 1003
+            },
+            {
+                  "animations": [
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "idle",
+                              "offsets": {
+                                    "x": 0,
+                                    "y": 0
+                              },
+                              "prefix": "fg tankhead 5 instance 1"
+                        }
+                  ],
+                  "asset": {
+                        "path": "stages/tankmanBattlefield/tank-1",
+                        "type": "sparrow"
+                  },
+                  "defaultAnimation": "idle",
+                  "name": "tankmanAudience1",
+                  "parallax": {
+                        "x": 2,
+                        "y": 0.2
+                  },
+                  "position": {
+                        "x": -300,
+                        "y": 750
+                  },
+                  "rotation": {
+                        "z": 0
+                  },
+                  "scale": {
+                        "x": 1,
+                        "y": 1,
+                        "z": 1
+                  },
+                  "zIndex": 1100
+            }
+      ],
+      "zoom": 0.9
+}

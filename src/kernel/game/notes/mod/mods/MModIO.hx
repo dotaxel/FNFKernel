@@ -2,10 +2,8 @@ package kernel.game.notes.mod.mods;
 
 // TODO: pass this to MMod fn, so you cant mess the sample pass
 // TODO: make ReadOnlyMacro.hx (automate this)
-abstract MModInputView(MModInput) from MModInput
-{
+abstract MModInputView(MModInput) from MModInput {}
 
-}
 typedef MModInput = {
 	// Mod input(s)
 	inputs:Array<Float>,
@@ -41,27 +39,27 @@ typedef MModInput = {
 }
 
 typedef MModOutput = {
-    ?x:Float,
-    ?y:Float,
-    ?z:Float,
+	?x:Float,
+	?y:Float,
+	?z:Float,
 
-    ?r:Float,
-    ?g:Float,
-    ?b:Float,
-    ?a:Float,
+	?r:Float,
+	?g:Float,
+	?b:Float,
+	?a:Float,
 
-    ?or:Float,
-    ?og:Float,
-    ?ob:Float,
-    ?oa:Float,
+	?or:Float,
+	?og:Float,
+	?ob:Float,
+	?oa:Float,
 
-    ?rx:Float,
-    ?ry:Float,
-    ?rz:Float,
+	?rx:Float,
+	?ry:Float,
+	?rz:Float,
 
-    ?sx:Float,
-    ?sy:Float,
+	?sx:Float,
+	?sy:Float,
 
-    ?skx:Float,
-    ?sky:Float
+	?skx:Float,
+	?sky:Float
 }

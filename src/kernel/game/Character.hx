@@ -1,5 +1,6 @@
 package kernel.game;
 
+import kernel.game.components.HealthIcon;
 import kernel.game.data.KData;
 import kernel.system.anim.animate.KAnimateFrames;
 import h3d.col.Bounds;
@@ -35,9 +36,7 @@ class Character extends K3Sprite implements IRegistryGen<KCharacterData> {
 
 	var idleQueue:Bool = false;
 	var missed:Bool = false;
-	var offsetTable:StringMap<KVec2> = new StringMap<KVec2>();
-
-	var isAnimate:Bool;
+	var offsets:StringMap<KVec2> = new StringMap<KVec2>();
 
 	public function new(id:String) {
 		super();
@@ -70,10 +69,8 @@ class Character extends K3Sprite implements IRegistryGen<KCharacterData> {
 					else
 						animator.registerByPrefix(anim.name, anim.prefix, anim.fps, anim.loop);
 				case ANIMATE:
-					animator.registerByLabel(anim.name, anim.prefix, anim.fps, anim.loop);
+					animator.registerByLabel(anim.name, anim.prefix, anim.indices, anim.fps, anim.loop);
 			}
-
-			offsetTable.set(anim.name, anim.offsets);
 		}
 
 		dance();
@@ -101,13 +98,19 @@ class Character extends K3Sprite implements IRegistryGen<KCharacterData> {
 		super.sync(ctx);
 	}
 
+	public function makeHealthIcon() {
+		var icon = new HealthIcon(data.healthIcon.id ?? id);
+		icon.setup(data.healthIcon);
+		return icon;
+	}
+
 	public function dispose() {}
 
-	function playAnim(name:String, force:Bool = true):Bool {
+	public function playAnim(name:String, force:Bool = true):Bool {
 		if (!animator.play(name, force))
 			return false;
 
-		final offset = offsetTable.get(name);
+		final offset = offsets.get(name);
 		if (offset != null) {
 			kOffset.x = offset.x;
 			kOffset.y = offset.y;

@@ -25,44 +25,37 @@ class CPUController implements IController {
 	public function update(time:Float):Void {
 		final notes = owner.data.notes;
 
-		for (i in 0...currentHolds.length)
-		{
+		for (i in 0...currentHolds.length) {
 			var laneHold:Null<KNote> = currentHolds[i];
 
 			if (laneHold == null)
 				continue;
 
-			if ((laneHold.time + laneHold.length) - clock.getCurrentTime() <= 0)
-			{
+			if ((laneHold.time + laneHold.length) - clock.getCurrentTime() <= 0) {
 				queuedInputs.push(Release(i, clock.getCurrentTime()));
 				currentHolds[i] = null;
 			}
 		}
 
-		for (i in 0...queuedReleases.length)
-		{
+		for (i in 0...queuedReleases.length) {
 			var laneNote:Null<KNote> = queuedReleases[i];
 
 			if (laneNote == null)
 				continue;
 
-			if (clock.getCurrentTime() - laneNote.time >= 0.07)
-			{
+			if (clock.getCurrentTime() - laneNote.time >= 0.07) {
 				queuedInputs.push(Release(i, clock.getCurrentTime()));
 				queuedReleases[i] = null;
 			}
 		}
 
-		while (notes[idx] != null && notes[idx].time - clock.getCurrentTime() <= 0)
-		{
+		while (notes[idx] != null && notes[idx].time - clock.getCurrentTime() <= 0) {
 			queuedInputs.push(Press(notes[idx].lane, clock.getCurrentTime()));
 
 			if (notes[idx].length > 0)
 				currentHolds[notes[idx].lane] = notes[idx];
-			else
-			{
-				if (queuedReleases[notes[idx].lane] != null)
-				{
+			else {
+				if (queuedReleases[notes[idx].lane] != null) {
 					queuedInputs.push(Release(notes[idx].lane, clock.getCurrentTime()));
 					queuedReleases[notes[idx].lane] = null;
 				}
@@ -75,8 +68,8 @@ class CPUController implements IController {
 	}
 
 	public function pollEvents():Array<ControllerEvent> {
-        var _ = queuedInputs;
-        queuedInputs = [];
+		var _ = queuedInputs;
+		queuedInputs = [];
 		return _;
 	}
 }

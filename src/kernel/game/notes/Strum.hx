@@ -1,6 +1,5 @@
 package kernel.game.notes;
 
-
 @:publicFields
 class Strum {
 	var player:Int;

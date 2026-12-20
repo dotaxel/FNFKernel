@@ -28,16 +28,16 @@ class KFrameCollection {
 		return frame;
 	}
 
-	public function addFrameFromRect(tex:Texture, x:Float, y:Float, width:Float, height:Float) {
+	public function addFrameFromRect(tex:Texture, name:String, x:Float, y:Float, width:Float, height:Float) {
 		final frame = new KFrame(tex);
+		frame.name = name;
 		frame.x = x;
 		frame.y = y;
 		frame.width = width;
 		frame.height = height;
 		frame.sourceWidth = width;
 		frame.sourceHeight = height;
-		frame.u = frame.v = 0;
-		frame.u2 = frame.v2 = 1;
+		frame.rotated = false;
 		return addFrame(frame);
 	}
 
@@ -61,5 +61,6 @@ class KFrameCollection {
 
 		byName.set(frame.name, frame);
 		frames.push(frame);
+		return frame;
 	}
 }

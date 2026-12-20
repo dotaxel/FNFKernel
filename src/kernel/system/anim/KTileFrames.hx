@@ -35,7 +35,7 @@ class KTileFrames extends KFrameCollection {
 
 		for (j in 0...numRows) {
 			for (i in 0...numCols) {
-				tileFrames.addFrameFromRect(texture, i * spacedWidth,  j * spacedHeight, tileWidth, tileHeight);
+				tileFrames.addFrameFromRect(texture, '_tile_r${j}c${i}', i * spacedWidth, j * spacedHeight, tileWidth, tileHeight);
 			}
 		}
 

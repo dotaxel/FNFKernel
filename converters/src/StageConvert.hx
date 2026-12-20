@@ -121,11 +121,29 @@ class StageConvert {
 					var isSolidColor = prop.assetPath.startsWith('#');
 					var isAnimated = prop.animations.length > 0;
 
+					var anims:Array<KSpriteAnimationData> = [];
+
+					for (anim in prop.animations) {
+						anims.push({
+							name: anim.name,
+							prefix: anim.prefix,
+							indices: (anim.frameIndices != null && anim.frameIndices.length > 0) ? anim.frameIndices : null,
+							fps: anim.frameRate,
+							loop: anim.looped,
+							offsets: {
+								x: anim.offsets[0],
+								y: anim.offsets[1]
+							}
+						});
+					}
+
 					output.props.push({
 						name: prop.name,
+						defaultAnimation: prop.startingAnimation,
+						animations: anims,
 						asset: {
-							type: isAnimated ? SPARROW : TEXTURE,
-							path: prop.assetPath.replace("gameplay/", "")
+							type: isSolidColor ? SOLID : (isAnimated ? SPARROW : TEXTURE),
+							path: isSolidColor ? prop.assetPath : prop.assetPath.replace("gameplay/", "")
 						},
 						position: {
 							x: prop.position[0],

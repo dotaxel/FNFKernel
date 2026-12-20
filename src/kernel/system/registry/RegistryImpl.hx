@@ -101,7 +101,7 @@ abstract class RegistryImpl<T:IRegistryEntry<J>, J> {
 		var unscriptedEntryIdList = [];
 
 		for (fileEntry in dataFolderRead) {
-		      final name = Path.withoutExtension(fileEntry.name);
+			final name = Path.withoutExtension(fileEntry.name);
 
 			if (!entriesLookupID.exists(name))
 				unscriptedEntryIdList.push(name);

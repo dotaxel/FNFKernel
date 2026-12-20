@@ -140,6 +140,9 @@ class StrumLine extends Object {
 			fn(_);
 	}
 
+	public function getMainSinger():Character
+		return singers[0];
+
 	function setupRendering() {
 		noteSkin = NoteSkin.registry.fetchByID("funkin");
 		noteSkin.setup();

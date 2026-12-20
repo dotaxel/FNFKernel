@@ -1,1 +1,244 @@
-{"animations": [{"fps": 24,"indices": [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],"loop": false,"name": "danceLeft","offsets": {"x": 0,"y": 0},"prefix": "Idle"},{"fps": 24,"indices": [15,16,17,18,19,20,21,22,23,24,25,26,27,28,29],"loop": false,"name": "danceRight","offsets": {"x": 0,"y": 0},"prefix": "Idle"},{"fps": 24,"loop": false,"name": "singLEFT","offsets": {"x": 0,"y": 0},"prefix": "Left"},{"fps": 24,"loop": false,"name": "singDOWN","offsets": {"x": 0,"y": 0},"prefix": "Down"},{"fps": 24,"loop": false,"name": "singUP","offsets": {"x": 0,"y": 0},"prefix": "Up"},{"fps": 24,"loop": false,"name": "singRIGHT","offsets": {"x": 0,"y": 0},"prefix": "Right"},{"fps": 24,"loop": false,"name": "cheer","offsets": {"x": 0,"y": 0},"prefix": "Cheer"},{"fps": 24,"loop": false,"name": "combo50","offsets": {"x": 0,"y": 0},"prefix": "Cheer"},{"fps": 24,"indices": [0,1,2,3,4,5,6,7,8,9,10,11,12],"loop": false,"name": "drop70","offsets": {"x": 0,"y": 0},"prefix": "Crying"},{"fps": 24,"indices": [0,1,2,3],"loop": false,"name": "hairBlow","offsets": {"x": 0,"y": 0},"prefix": "Idle (Hair blowing)"},{"fps": 24,"indices": [0,1,2,3,4,5,6,7,8,9,10,11],"loop": false,"name": "hairFall","offsets": {"x": 0,"y": 0},"prefix": "Hair landing"},{"fps": 24,"indices": [0,1,2,3,0,1,2,3,0,1,2,3],"loop": false,"name": "scared","offsets": {"x": 0,"y": 0},"prefix": "Fear"}],"antialiasing": true,"cameraOffsets": {"x": 12,"y": 8},"flip": false,"frames": {"assets": ["characters/gf/girlfriend"],"type": "animate"},"name": "Girlfriend","position": {"x": -12,"y": 4},"scale": 1}
+{
+    "animations": [
+        {
+            "fps": 24,
+            "loop": false,
+            "name": "idle",
+            "offsets": {
+                "x": 0,
+                "y": 0
+            },
+            "prefix": "Idle"
+        },
+        {
+            "fps": 24,
+            "indices": [
+                10,
+                11,
+                12,
+                13
+            ],
+            "loop": true,
+            "name": "idle-hold",
+            "offsets": {
+                "x": 0,
+                "y": 0
+            },
+            "prefix": "Idle"
+        },
+        {
+            "fps": 24,
+            "loop": false,
+            "name": "singLEFT",
+            "offsets": {
+                "x": 0,
+                "y": 0
+            },
+            "prefix": "Left"
+        },
+        {
+            "fps": 24,
+            "indices": [
+                10,
+                11,
+                12,
+                13
+            ],
+            "loop": true,
+            "name": "singLEFT-hold",
+            "offsets": {
+                "x": 0,
+                "y": 0
+            },
+            "prefix": "Left"
+        },
+        {
+            "fps": 24,
+            "loop": false,
+            "name": "singDOWN",
+            "offsets": {
+                "x": 0,
+                "y": 0
+            },
+            "prefix": "Down"
+        },
+        {
+            "fps": 24,
+            "indices": [
+                10,
+                11,
+                12,
+                13
+            ],
+            "loop": true,
+            "name": "singDOWN-hold",
+            "offsets": {
+                "x": 0,
+                "y": 0
+            },
+            "prefix": "Down"
+        },
+        {
+            "fps": 24,
+            "loop": false,
+            "name": "singUP",
+            "offsets": {
+                "x": 0,
+                "y": 0
+            },
+            "prefix": "Up"
+        },
+        {
+            "fps": 24,
+            "indices": [
+                10,
+                11,
+                12,
+                13
+            ],
+            "loop": true,
+            "name": "singUP-hold",
+            "offsets": {
+                "x": 0,
+                "y": 0
+            },
+            "prefix": "Up"
+        },
+        {
+            "fps": 24,
+            "loop": false,
+            "name": "singRIGHT",
+            "offsets": {
+                "x": 0,
+                "y": 0
+            },
+            "prefix": "Right"
+        },
+        {
+            "fps": 24,
+            "indices": [
+                10,
+                11,
+                12,
+                13
+            ],
+            "loop": true,
+            "name": "singRIGHT-hold",
+            "offsets": {
+                "x": 0,
+                "y": 0
+            },
+            "prefix": "Right"
+        },
+        {
+            "fps": 24,
+            "loop": false,
+            "name": "singLEFTmiss",
+            "offsets": {
+                "x": 0,
+                "y": 0
+            },
+            "prefix": "Left Miss"
+        },
+        {
+            "fps": 24,
+            "loop": false,
+            "name": "singDOWNmiss",
+            "offsets": {
+                "x": 0,
+                "y": 0
+            },
+            "prefix": "Down Miss"
+        },
+        {
+            "fps": 24,
+            "loop": false,
+            "name": "singUPmiss",
+            "offsets": {
+                "x": 0,
+                "y": 0
+            },
+            "prefix": "Up Miss"
+        },
+        {
+            "fps": 24,
+            "loop": false,
+            "name": "singRIGHTmiss",
+            "offsets": {
+                "x": 0,
+                "y": 0
+            },
+            "prefix": "Right Miss"
+        },
+        {
+            "fps": 24,
+            "loop": false,
+            "name": "hey",
+            "offsets": {
+                "x": 0,
+                "y": 0
+            },
+            "prefix": "Hey"
+        },
+        {
+            "fps": 24,
+            "loop": false,
+            "name": "firstDeath",
+            "offsets": {
+                "x": 18,
+                "y": 15
+            },
+            "prefix": "Death Intro"
+        },
+        {
+            "fps": 24,
+            "loop": true,
+            "name": "deathLoop",
+            "offsets": {
+                "x": 18,
+                "y": 15
+            },
+            "prefix": "Death Loop"
+        },
+        {
+            "fps": 24,
+            "loop": false,
+            "name": "deathConfirm",
+            "offsets": {
+                "x": 18,
+                "y": 15
+            },
+            "prefix": "Death Confirm"
+        },
+        {
+            "fps": 24,
+            "loop": false,
+            "name": "fakeoutDeath",
+            "offsets": {
+                "x": -3,
+                "y": -65
+            },
+            "prefix": "fake out death BF"
+        }
+    ],
+    "antialiasing": true,
+    "cameraOffsets": {
+        "x": -17,
+        "y": 36
+    },
+    "flip": true,
+    "frames": {
+        "assets": [
+            "characters/bf-car/bf-car",
+            "characters/bf/bf-dead",
+            "characters/bf/bf-fakeout"
+        ],
+        "type": "animate"
+    },
+    "name": "Boyfriend (Car)",
+    "position": {
+        "x": 17,
+        "y": 3
+    },
+    "scale": 1
+}

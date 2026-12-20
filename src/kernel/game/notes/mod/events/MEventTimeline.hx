@@ -44,7 +44,7 @@ class MEventTimeline {
 			final ev = activeEvents[i];
 			final eEndBeat = ev.beat + ev.length;
 
-			 if (ev.last != null)
+			if (ev.last != null)
 				ev.last.active = false;
 
 			switch (ev.kind) {
@@ -58,7 +58,7 @@ class MEventTimeline {
 
 					modman.mods.setValue(newV, ev.mod, ev.player, ev.column);
 				case ACC:
-				      var lastV = lastValue(ev);
+					var lastV = lastValue(ev);
 					modman.mods.setValue(lastV + ev.value, ev.mod, ev.player, ev.column);
 				case ADD:
 					var progress = hxd.Math.clamp((beat - ev.beat) / (eEndBeat - ev.beat), 0, 1);
@@ -76,12 +76,11 @@ class MEventTimeline {
 		}
 	}
 
-	inline function lastValue(ev:MEvent)
-	{
+	inline function lastValue(ev:MEvent) {
 		if (ev.last != null)
-		      return ev.last.easeFn != null ? ev.last.value * ev.last.easeFn(1) : ev.last.value;
+			return ev.last.easeFn != null ? ev.last.value * ev.last.easeFn(1) : ev.last.value;
 		else
-		      return ev.lastV = modman.mods.getValue(ev.mod, ev.player, ev.column);
+			return ev.lastV = modman.mods.getValue(ev.mod, ev.player, ev.column);
 	}
 
 	public function pre() {}

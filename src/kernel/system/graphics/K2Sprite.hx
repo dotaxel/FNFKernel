@@ -17,6 +17,7 @@ import h2d.animate.internal.Timeline;
 import h2d.animate.internal.AnimateRenderContext;
 import h2d.animate.internal.FlashTileLayerContent;
 import h2d.animate.internal.shaders.ColorAdd;
+import haxe.ds.StringMap;
 
 class K2Sprite extends Object implements IKSprite {
 	@:reference(_base.zIndex)
@@ -28,6 +29,8 @@ class K2Sprite extends Object implements IKSprite {
 	public var frame:KFrame;
 	@:reference(_base.animator)
 	public var animator:KAnimator;
+	@:reference(_base.animationOffsets)
+	public var animationOffsets:StringMap<Vector>;
 
 	@:reference(_base.kOffset)
 	public var kOffset:Vector;
@@ -83,7 +86,10 @@ class K2Sprite extends Object implements IKSprite {
 	override function draw(ctx:RenderContext) {
 		_base._render();
 
-		if (_base.frame.isAnimate()) {
+		if (frame == null)
+			return;
+
+		if (frame.isAnimate()) {
 			if (_anim == null)
 				_anim = new InnerAnimateWrap(this);
 
@@ -136,6 +142,9 @@ class K2Sprite extends Object implements IKSprite {
 
 	public function loadTexture(tex:Texture)
 		_base.loadTexture(tex);
+
+	public function loadSolid(color:Int, width:Float, height:Float)
+		_base.loadSolid(color, width, height);
 
 	public function updateHitbox()
 		_base.updateHitbox();

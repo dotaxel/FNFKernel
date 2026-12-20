@@ -32,9 +32,9 @@ class ModProcessor implements IKUpdatable {
 	}
 
 	public function update(dt)
-	      for (mod in modList)
+		for (mod in modList)
 			if (mod.updateFn != null)
-			      mod.updateFn(dt);
+				mod.updateFn(dt);
 
 	public function register(mod:Null<MMod>) {
 		if (!validate(mod))

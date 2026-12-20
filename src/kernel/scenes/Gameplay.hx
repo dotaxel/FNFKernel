@@ -1,5 +1,6 @@
 package kernel.scenes;
 
+import kernel.game.components.HealthIcon;
 import motion.Actuate;
 import motion.actuators.IGenericActuator;
 import kernel.game.events.SongEvent.FocusCameraKind;
@@ -74,7 +75,12 @@ class Gameplay extends K3Scene {
 
 	public var characters:StringMap<Character>;
 	public var strumLines:Array<StrumLine>;
+
+	public var opponentStrumline:StrumLine;
 	public var playerStrumline:StrumLine;
+
+	public var healthIconLeft:HealthIcon;
+	public var healthIconRight:HealthIcon;
 
 	public var healthBarBG:K2Sprite;
 	public var healthBar:KUIBar;
@@ -216,13 +222,15 @@ class Gameplay extends K3Scene {
 				var strumLine = new StrumLine(data, i, audio, singers);
 				strumLine.x = -Constants.NOTE_WIDTH * 2 + data.pivot * Kernel.WIDTH;
 				// classic vslice offset
-				// strumLine.x -= 48;
+				strumLine.x -= 48;
 				strumLine.y = Constants.NOTE_WIDTH * .25 + 24;
 				strumLine.controller = data.role == PLAYER ? new InputController(strumLine, audio) : new CPUController(strumLine, audio);
 				addChildHUD3(strumLine);
 
 				if (data.role == PLAYER && playerStrumline == null)
 					playerStrumline = strumLine;
+				else if (data.role == OPPONENT && opponentStrumline == null)
+					opponentStrumline = strumLine;
 
 				strumLines.push(strumLine);
 			}
@@ -248,6 +256,15 @@ class Gameplay extends K3Scene {
 			healthBar.scaleX = healthBarBG.width - 8;
 			healthBar.scaleY = healthBarBG.height - 8;
 			addChildHUD2(healthBar);
+
+			healthIconLeft = opponentStrumline.getMainSinger().makeHealthIcon();
+			healthIconLeft.y = healthBar.y - (healthIconLeft.height / 2);
+			addChildHUD2(healthIconLeft);
+
+			healthIconRight = playerStrumline.getMainSinger().makeHealthIcon();
+			healthIconRight.y = healthIconRight.y = healthBar.y - (healthIconRight.height / 2);
+			healthIconRight.flipX = !healthIconRight.flipX;
+			addChildHUD2(healthIconRight);
 
 			final font = Assets.loadFont("vcr-mono");
 			font.resizeTo(16);
@@ -391,6 +408,12 @@ class Gameplay extends K3Scene {
 			playerHealth = hxd.Math.clamp(playerHealth, 0, 2);
 			playerHealthLerp = hxd.Math.lerpTime(playerHealthLerp, playerHealth, 0.15, hxd.Timer.dt);
 			healthBar.percent = 1 - playerHealthLerp;
+
+			final POSITION_OFFSET = 26;
+			healthIconRight.x = healthBarBG.x + (healthBarBG.width * (KMath.scaleNum(1 - healthBar.percent, 0, 2, 100, 0) * 0.01) - POSITION_OFFSET);
+			healthIconLeft.x = healthBarBG.x
+				+ (healthBarBG.width * (KMath.scaleNum(1 - healthBar.percent, 0, 2, 100, 0) * 0.01))
+				- (healthIconLeft.width - POSITION_OFFSET);
 		}
 
 		super.sync(ctx);
@@ -500,7 +523,6 @@ class Gameplay extends K3Scene {
 		var healthChange = hxd.Math.clamp(healthChangeUncapped, Constants.HEALTH_HOLD_DROP_PENALTY_MAX, 0);
 		var scoreChange:Float = Scoring.SCORE_HOLD_DROP_PENALTY_PER_SECOND * remain;
 
-		trace(scoreChange, healthChange, healthChangeUncapped, remain);
 		applyScore(scoreChange, healthChange, true);
 
 		playMissSound();

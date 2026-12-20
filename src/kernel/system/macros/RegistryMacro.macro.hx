@@ -14,18 +14,18 @@ class RegistryMacro {
 		// i didnt found a way to directly inject type path using reification...
 		inline function makeTypePath(pack:Array<String>, name:String):Expr {
 			var parts = pack.concat([name]);
-			var expr:Expr = { expr: EConst(CIdent(parts[0])), pos: Context.currentPos() };
+			var expr:Expr = {expr: EConst(CIdent(parts[0])), pos: Context.currentPos()};
 			for (i in 1...parts.length)
-				expr = { expr: EField(expr, parts[i]), pos: Context.currentPos() };
+				expr = {expr: EField(expr, parts[i]), pos: Context.currentPos()};
 			return expr;
 		}
 
-		inline function debug(msg)
-		{
+		inline function debug(msg) {
 			// Context.info(msg, Context.currentPos());
 		}
 
-		if (cls.meta.has(":registryGeneratedAlready") || (cls.superClass != null && cls.superClass.t.get().meta.has(":registryGeneratedAlready")))
+		if (cls.meta.has(":registryGeneratedAlready")
+			|| (cls.superClass != null && cls.superClass.t.get().meta.has(":registryGeneratedAlready")))
 			return fields;
 
 		cls.meta.add(":registryGeneratedAlready", [], Context.currentPos());
@@ -134,7 +134,7 @@ class RegistryMacro {
 						args: [
 							{
 								name: "clsName",
-								type: macro:String
+								type: macro :String
 							}
 						],
 						expr: macro {
@@ -150,18 +150,17 @@ class RegistryMacro {
 						args: [
 							{
 								name: "id",
-								type: macro:String
+								type: macro :String
 							}
 						],
 						expr: macro {
-							return new $baseClassPath (id);
+							return new $baseClassPath(id);
 						}
 					}),
 					pos: Context.currentPos(),
 					access: [AOverride]
 				}
 			]
-
 		};
 		debug("Registry class code: \n" + printer.printTypeDefinition(registryClass));
 		Context.defineType(registryClass);
@@ -186,7 +185,7 @@ class RegistryMacro {
 				kind: FFun({
 					args: [],
 					expr: macro {
-						registry = new $registryClassPath ( $v{registryClassName}, $v{registryDataFolder} );
+						registry = new $registryClassPath($v{registryClassName}, $v{registryDataFolder});
 					}
 				}),
 				access: [APublic, AStatic],

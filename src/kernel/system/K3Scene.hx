@@ -4,8 +4,7 @@ import h3d.scene.Renderer;
 import h3d.scene.Scene;
 import h3d.Engine;
 
-class K3Scene extends Scene
-{
+class K3Scene extends Scene {
 	private function _syncPass(engine:Engine) {
 		if (!allocated)
 			onAdd();
@@ -14,20 +13,20 @@ class K3Scene extends Scene
 		setElapsedTime(0);
 	}
 
-    // renders the sync without the syncing pass
-    private function _renderNoSyncPass(engine:Engine) @:privateAccess {
-		if( !allocated )
+	// renders the sync without the syncing pass
+	private function _renderNoSyncPass(engine:Engine) @:privateAccess {
+		if (!allocated)
 			onAdd();
 
 		var t = engine.getCurrentTarget();
-		if( t == null )
+		if (t == null)
 			camera.screenRatio = engine.width / engine.height;
 		else
 			camera.screenRatio = t.width / t.height;
 		camera.update();
 
-		if( camera.rightHanded )
-			engine.driver.setRenderFlag(CameraHandness,1);
+		if (camera.rightHanded)
+			engine.driver.setRenderFlag(CameraHandness, 1);
 
 		ctx.start();
 		renderer.start();
@@ -46,12 +45,12 @@ class K3Scene extends Scene
 
 		var passes = [];
 		var passIndex = -1;
-		for ( passId in 0...ctx.passes.length ) {
+		for (passId in 0...ctx.passes.length) {
 			var curPass = ctx.passes[passId];
-			if ( curPass == null )
+			if (curPass == null)
 				continue;
 			var pobjs = ctx.cachedPassObjects[++passIndex];
-			if( pobjs == null ) {
+			if (pobjs == null) {
 				pobjs = new h3d.scene.Renderer.PassObjects();
 				ctx.cachedPassObjects[passIndex] = pobjs;
 			}
@@ -61,7 +60,7 @@ class K3Scene extends Scene
 		}
 
 		// send to rendered
-		if( lightSystem != null ) {
+		if (lightSystem != null) {
 			ctx.lightSystem = lightSystem;
 			lightSystem.initLights(ctx);
 		}
@@ -69,18 +68,18 @@ class K3Scene extends Scene
 
 		// check that passes have been rendered
 		#if (debug && !editor)
-		if( !ctx.computingStatic && checkPasses)
-			for( p in passes )
-				if( !p.rendered )
-					trace("Pass " + p.name+" has not been rendered : don't know how to handle.");
+		if (!ctx.computingStatic && checkPasses)
+			for (p in passes)
+				if (!p.rendered)
+					trace("Pass " + p.name + " has not been rendered : don't know how to handle.");
 		#end
 
-		if( camera.rightHanded )
-			engine.driver.setRenderFlag(CameraHandness,0);
+		if (camera.rightHanded)
+			engine.driver.setRenderFlag(CameraHandness, 0);
 
 		ctx.done();
 		ctx.wasContextLost = false;
-		for( i in 0...passIndex ) {
+		for (i in 0...passIndex) {
 			var p = ctx.cachedPassObjects[i];
 			p.name = null;
 			p.passes.init(null);

@@ -38,6 +38,9 @@
 -D POLYMOD_SCRIPT_CLASS_EXT=.hxc
 -D hscriptPos
 
+-D actuate_manual_update
+-D actuate_manual_time
+
 -hl output/hashlink/fnf-kernel.hl
 
 --cmd hl output/hashlink/fnf-kernel.hl

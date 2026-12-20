@@ -99,10 +99,10 @@ class StrumLineRenderer extends Object {
 		colorVec.set(modSample.r, modSample.g, modSample.b, modSample.a);
 		colorOffVec.set(modSample.or, modSample.og, modSample.ob, modSample.oa);
 
-		//if (tmr > 0) {
+		// if (tmr > 0) {
 		//	posVec.x -= 37 * Constants.NOTE_SCALE * modSample.sx;
 		//	posVec.y -= 37 * Constants.NOTE_SCALE * modSample.sy;
-		//}
+		// }
 
 		renderer.uploadQuad(posVec, scaleVec, colorVec, colorOffVec, rotVec, frame);
 	}
@@ -137,6 +137,7 @@ class StrumLineRenderer extends Object {
 
 	//  TODO: optimize this (until the logic its finished first)
 	var _m = new Matrix();
+
 	inline function drawHold(note:Note) {
 		final modSamples = Modman.instance.mods.getHoldSamples(note);
 
@@ -196,12 +197,8 @@ class StrumLineRenderer extends Object {
 			normals.push(left);
 			normals.push(right);
 
-			color.push(
-			      new Vector4(sample1.r, sample1.g, sample1.b, sample1.a)
-			);
-			colorOff.push(
-			      new Vector4(sample1.or, sample1.og, sample1.ob, sample1.oa)
-			);
+			color.push(new Vector4(sample1.r, sample1.g, sample1.b, sample1.a));
+			colorOff.push(new Vector4(sample1.or, sample1.og, sample1.ob, sample1.oa));
 
 			i++;
 		}
@@ -267,45 +264,45 @@ class StrumLineRenderer extends Object {
 		// throw '';
 	}
 
-//		inline function drawHold(note:Note) {
-//			inline function drawHoldPiece(frame:Tile, oX, oY, height) {
-//				var halfWidth = frame.width * Constants.NOTE_SCALE * .5;
-//
-//				// top left
-//				vertexArray[0] = -halfWidth + oX;
-//				vertexArray[1] = oY;
-//				vertexArray[2] = 0;
-//				// top right
-//				vertexArray[3] = halfWidth + oX;
-//				vertexArray[4] = oY;
-//				vertexArray[5] = 0;
-//				// bottom left
-//				vertexArray[6] = -halfWidth + oX;
-//				vertexArray[7] = oY + height;
-//				vertexArray[8] = 0;
-//				// bottom right
-//				vertexArray[9] = halfWidth + oX;
-//				vertexArray[10] = oY + height;
-//				vertexArray[11] = 0;
-//
-//				renderer.uploadVertsBasic(vertexArray, colorVec, frame);
-//			}
-//
-//			var frame = strumLine.noteSkin.holdBody[note.lane];
-//			var halfWidth = Constants.NOTE_WIDTH * .5;
-//			var oX = halfWidth + Util.calcNoteXPos(note.lane, strumLine.data.spacing);
-//			var oY = halfWidth + Util.calcNoteYPos(note.time, strumLine.clock);
-//
-//			var baseHeight = Util.calcHoldHeight(note.length, strumLine.clock);
-//			var endHeight = Constants.HOLD_END_LENGTH;
-//			var startHeight = Math.max(0, baseHeight - endHeight);
-//
-//			var endSizeMs = Util.pixelsToScroll(endHeight);
-//			var clipBody = startHeight * Math.max(0, Math.min(1, note.holdProgress / (note.length - endSizeMs)));
-//			drawHoldPiece(frame, oX, oY + clipBody, startHeight - clipBody);
-//
-//			frame = strumLine.noteSkin.holdEnd[note.lane];
-//			var clipEnd = endHeight * Math.max(0, Math.min(1, (note.holdProgress - (note.length - endSizeMs)) / endSizeMs));
-//			drawHoldPiece(frame, oX, oY + startHeight + clipEnd, endHeight - clipEnd);
-//		}
+	//		inline function drawHold(note:Note) {
+	//			inline function drawHoldPiece(frame:Tile, oX, oY, height) {
+	//				var halfWidth = frame.width * Constants.NOTE_SCALE * .5;
+	//
+	//				// top left
+	//				vertexArray[0] = -halfWidth + oX;
+	//				vertexArray[1] = oY;
+	//				vertexArray[2] = 0;
+	//				// top right
+	//				vertexArray[3] = halfWidth + oX;
+	//				vertexArray[4] = oY;
+	//				vertexArray[5] = 0;
+	//				// bottom left
+	//				vertexArray[6] = -halfWidth + oX;
+	//				vertexArray[7] = oY + height;
+	//				vertexArray[8] = 0;
+	//				// bottom right
+	//				vertexArray[9] = halfWidth + oX;
+	//				vertexArray[10] = oY + height;
+	//				vertexArray[11] = 0;
+	//
+	//				renderer.uploadVertsBasic(vertexArray, colorVec, frame);
+	//			}
+	//
+	//			var frame = strumLine.noteSkin.holdBody[note.lane];
+	//			var halfWidth = Constants.NOTE_WIDTH * .5;
+	//			var oX = halfWidth + Util.calcNoteXPos(note.lane, strumLine.data.spacing);
+	//			var oY = halfWidth + Util.calcNoteYPos(note.time, strumLine.clock);
+	//
+	//			var baseHeight = Util.calcHoldHeight(note.length, strumLine.clock);
+	//			var endHeight = Constants.HOLD_END_LENGTH;
+	//			var startHeight = Math.max(0, baseHeight - endHeight);
+	//
+	//			var endSizeMs = Util.pixelsToScroll(endHeight);
+	//			var clipBody = startHeight * Math.max(0, Math.min(1, note.holdProgress / (note.length - endSizeMs)));
+	//			drawHoldPiece(frame, oX, oY + clipBody, startHeight - clipBody);
+	//
+	//			frame = strumLine.noteSkin.holdEnd[note.lane];
+	//			var clipEnd = endHeight * Math.max(0, Math.min(1, (note.holdProgress - (note.length - endSizeMs)) / endSizeMs));
+	//			drawHoldPiece(frame, oX, oY + startHeight + clipEnd, endHeight - clipEnd);
+	//		}
 }

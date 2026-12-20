@@ -84,6 +84,15 @@ class CharConvert {
 					frames: {
 						type: (inputFmt.renderType == AnimateAtlas || inputFmt.renderType == MultiAnimateAtlas) ? ANIMATE : SPARROW,
 						assets: [inputFmt.assetPath.replace("gameplay/", "")]
+					},
+					healthIcon: {
+						id: inputFmt.healthIcon.id,
+						scale: inputFmt.healthIcon.scale,
+						flip: inputFmt.healthIcon.flipX,
+						offsets: {
+							x: inputFmt.healthIcon.offsets[0],
+							y: inputFmt.healthIcon.offsets[1],
+						}
 					}
 				};
 

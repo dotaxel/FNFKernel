@@ -80,12 +80,31 @@ class KAnimator {
 		}
 
 		final timeline = symbol.timeline;
-		final useIndices = indices ?? [for (i in 0...timeline.frameCount) i];
 
-		_register(name, new KAnimateClip(timeline, useIndices, framerate ?? (frames.getTimeline()?.parent.frameRate ?? 24), loop, flipX, flipY));
+		var animIndices = [for (i in 0...timeline.frameCount) i];
+
+		if (indices != null && indices.length > 0) {
+			animIndices = [];
+			for (i in indices) {
+				if (i >= 0 && i < timeline.frameCount) {
+					animIndices.push(i);
+				} else {
+					trace('animation $name: indices out of bounds');
+					continue;
+				}
+			}
+		}
+
+		if (animIndices.length == 0) {
+			throw 'animation $name: indices are empty';
+			return;
+		}
+
+		_register(name, new KAnimateClip(timeline, animIndices, framerate ?? (frames.getTimeline()?.parent.frameRate ?? 24), loop, flipX, flipY));
 	}
 
-	public function registerByLabel(name:String, label:String, ?framerate:Float, loop:Bool = true, flipX:Bool = false, flipY:Bool = false, ?timeline:Timeline) {
+	public function registerByLabel(name:String, label:String, indices:Array<Int>, ?framerate:Float, loop:Bool = true, flipX:Bool = false, flipY:Bool = false,
+			?timeline:Timeline,) {
 		var frames:KAnimateFrames;
 		if (parent.frames is KAnimateFrames) {
 			frames = cast parent.frames;
@@ -106,7 +125,25 @@ class KAnimator {
 			return;
 		}
 
-		_register(name, new KAnimateClip(usedTimeline, found, framerate ?? (frames.getTimeline()?.parent.frameRate ?? 24), loop, flipX, flipY));
+		var animIndices = found;
+
+		if (indices != null && indices.length > 0) {
+			animIndices = [];
+			for (i in indices) {
+				if (i >= 0 && i < found.length) {
+					animIndices.push(found[i]);
+				} else {
+					trace('animation $name: indices out of bounds');
+					continue;
+				}
+			}
+		}
+		if (animIndices.length == 0) {
+			throw 'animation $name: indices are empty';
+			return;
+		}
+
+		_register(name, new KAnimateClip(usedTimeline, animIndices, framerate ?? (frames.getTimeline()?.parent.frameRate ?? 24), loop, flipX, flipY));
 	}
 
 	public function has(name:String):Bool
@@ -126,7 +163,6 @@ class KAnimator {
 
 		if (next == null) {
 			trace('missing animation: $name');
-			return false;
 		}
 		if (!force && next == currentAnimation)
 			return false;

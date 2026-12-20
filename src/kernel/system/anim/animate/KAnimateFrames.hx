@@ -47,7 +47,8 @@ class KAnimateFrames extends KAtlasFrames {
 		frames.addLibrary(library);
 
 		// flixel animate does the same thing so
-		for (name => tileData in library._tiles) @:privateAccess {
+		for (name => tileData in library._tiles)
+			@:privateAccess {
 			final tile = tileData.t;
 			final kf = new KFrame(tile.getTexture());
 

@@ -1,19 +1,22 @@
 package kernel.system.graphics;
 
+import kernel.game.data.KData.KVec2;
 import kernel.system.anim.KFrame;
 import kernel.system.anim.KAnimator;
 import kernel.system.anim.KFrameCollection;
 import h3d.Vector4;
 import h3d.Vector;
 import kernel.system.graphics.shaders.K3SpriteShader;
+import haxe.ds.StringMap;
 
 interface IKSprite {
-      public var zIndex(get, set):Int;
+	public var zIndex(get, set):Int;
 
 	public var frame(get, set):KFrame;
 	public var frames(get, set):KFrameCollection;
 
 	public var animator(get, set):KAnimator;
+	public var animationOffsets(get, set):StringMap<Vector>;
 
 	public var kOffset(get, set):Vector;
 	public var kScale(get, set):Vector;

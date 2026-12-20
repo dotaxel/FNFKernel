@@ -38,7 +38,9 @@ class KConductor implements IClockSource implements IKUpdatable {
 
 	public var timeChanges:Array<TimeChange>;
 	public var currentTimeChange:TimeChange;
+
 	var currentTimeChangeIdx:Int = 0;
+
 	public var bpm:Float;
 
 	public var currentStep:Int;
@@ -80,10 +82,9 @@ class KConductor implements IClockSource implements IKUpdatable {
 	}
 
 	public function update(dt) {
-	      while (timeChanges.length - 1 > currentTimeChangeIdx  && timeChanges[currentTimeChangeIdx].time - time <= 0)
-		{
-		      currentTimeChange = timeChanges[currentTimeChangeIdx];
-		      currentTimeChangeIdx++;
+		while (timeChanges.length - 1 > currentTimeChangeIdx && timeChanges[currentTimeChangeIdx].time - time <= 0) {
+			currentTimeChange = timeChanges[currentTimeChangeIdx];
+			currentTimeChangeIdx++;
 		}
 
 		currentDecStep = time * (bpm * stepsPerBeat / 60);

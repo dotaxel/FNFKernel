@@ -6,9 +6,9 @@ import kernel.game.notes.mod.mods.MModType;
 typedef MMod = {
 	// Name of the modifier
 	name:String,
-	type: MModType,
+	type:MModType,
 
-	fn: (MModInput, MModOutput)->MModOutput,
+	fn:(MModInput, MModOutput) -> MModOutput,
 
 	entries:Array<String>,
 	?defaultValues:Array<Float>,
