@@ -8,6 +8,8 @@ import h3d.Vector;
 import kernel.system.graphics.shaders.K3SpriteShader;
 
 interface IKSprite {
+      public var zIndex(get, set):Int;
+
 	public var frame(get, set):KFrame;
 	public var frames(get, set):KFrameCollection;
 

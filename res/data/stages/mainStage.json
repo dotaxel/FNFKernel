@@ -1,0 +1,71 @@
+{
+      "characters": [
+            {
+                  "cameraOffsets": { "x": 150, "y": -100 },
+                  "name": "opponent",
+                  "parallax": { "x": 1, "y": 1 },
+                  "position": { "x": 335, "y": 885, "z": 0 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 200
+            },
+            {
+                  "cameraOffsets": { "x": -100, "y": -100 },
+                  "name": "player",
+                  "parallax": { "x": 1, "y": 1 },
+                  "position": { "x": 989.5, "y": 885, "z": 0 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 300
+            },
+            {
+                  "cameraOffsets": { "x": 0, "y": 0 },
+                  "name": "extra",
+                  "parallax": { "x": 1, "y": 1 },
+                  "position": { "x": 751.5, "y": 787, "z": 0 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 100
+            }
+      ],
+      "name": "Main Stage",
+      "props": [
+            {
+                  "asset": {
+                        "path": "stages/mainStage/stage-back",
+                        "type": "texture"
+                  },
+                  "name": "stageBack",
+                  "parallax": { "x": 0.9, "y": 0.9 },
+                  "position": { "x": -600, "y": -200 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 10
+            },
+            {
+                  "asset": {
+                        "path": "stages/mainStage/stage-front",
+                        "type": "texture"
+                  },
+                  "name": "stageFront",
+                  "parallax": { "x": 0.9, "y": 0.9 },
+                  "position": { "x": -650, "y": 600 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1.1, "y": 1.1, "z": 1 },
+                  "zIndex": 20
+            },
+            {
+                  "asset": {
+                        "path": "stages/mainStage/stage-curtains",
+                        "type": "texture"
+                  },
+                  "name": "stageCurtains",
+                  "parallax": { "x": 1.3, "y": 1.3 },
+                  "position": { "x": -500, "y": -300 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 0.9, "y": 0.9, "z": 1 },
+                  "zIndex": 30
+            }
+      ],
+      "zoom": 1.1
+}

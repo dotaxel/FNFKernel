@@ -124,7 +124,7 @@ class Kernel extends App {
 		NoteSkin.registry.loadEntries();
 		Song.registry.loadEntries();
 
-		gameplay = new Gameplay("2hot");
+		gameplay = new Gameplay("bopeebo");
 		setScene(gameplay);
 
 		 //final test = new AnimateTest();

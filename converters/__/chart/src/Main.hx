@@ -326,7 +326,6 @@ enum abstract KVocals(String) to String {
 enum abstract KStrumLineRole(String) to String {
 	public var OPPONENT:KStrumLineRole = "opponent";
 	public var PLAYER:KStrumLineRole = "player";
-	public var DJ:KStrumLineRole = "dj";
 	public var EXTRA:KStrumLineRole = "extra";
 }
 

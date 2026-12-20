@@ -41,6 +41,10 @@ class KAnimator {
 		animations.set(name, clip);
 	}
 
+	public function registerRaw(name:String, indices:Array<Int>, framerate:Int = 24, loop:Bool = true, flipX:Bool = false, flipY:Bool = false) {
+		_register(name, new KSheetClip(parent.frames, indices, framerate, loop, flipX, flipY));
+	}
+
 	public function registerByPrefix(name:String, prefix:String, framerate:Int = 24, loop:Bool = true, flipX:Bool = false, flipY:Bool = false) {
 		var indices = getIndicesByPrefix(prefix);
 		_register(name, new KSheetClip(parent.frames, indices, framerate, loop, flipX, flipY));

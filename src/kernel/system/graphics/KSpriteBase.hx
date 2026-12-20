@@ -16,6 +16,9 @@ import h3d.Matrix;
 @:allow(kernel.system.graphics.K3Sprite)
 class KSpriteBase implements IKSprite {
 	@:emptyGetSet
+	public var zIndex:Int;
+
+	@:emptyGetSet
 	public var kOffset:Vector;
 	@:emptyGetSet
 	public var kScale:Vector;

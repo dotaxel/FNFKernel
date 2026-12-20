@@ -1,38 +1,35 @@
 package kernel.game.data;
 
+import kernel.game.data.KData;
+
 typedef KCharacterData = {
-	name:String,
+	var name:String;
 
-	scale:Float,
-	flip:Bool,
-	antialiasing:Bool,
+	var frames:KCharacterFrames;
+	var animations:Array<KSpriteAnimationData>;
 
-	position:Array<Float>,
-	cameraOffsets:Array<Float>,
+	@:optional @:default(["idle"])
+	var idleLoop:Array<String>;
 
-	idleLoop:Array<String>,
-	animations:Array<KCharAnimation>,
-	assets:Array<KCharacterAsset>
+	@:optional @:default(1)
+	var scale:Float;
+	@:optional @:default(false)
+	var flip:Bool;
+	@:optional @:default(true)
+	var antialiasing:Bool;
+
+	@:optional @:default({ x: 0, y: 0, z: 0 })
+	var position:KVec3;
+	@:optional @:default({ x: 0, y: 0, z: 0 })
+	var cameraOffsets:KVec3;
 }
 
-typedef KCharacterAsset = {
-	path:String,
-	type:KCharacterAssetType
+typedef KCharacterFrames = {
+	var type:KCharacterAssetType;
+	var assets:Array<String>;
 }
 
 enum abstract KCharacterAssetType(String) from String {
 	public var SPARROW:String = "sparrow";
 	public var ANIMATE:String = "animate";
-}
-
-typedef KCharAnimation = {
-	name:String,
-
-	?prefix:String,
-	?indices:Array<Int>,
-
-	fps:Int,
-	loop:Bool,
-
-	?offsets:Array<Int>
 }

@@ -1,11 +1,20 @@
 {
       "idleLoop": ["idle"],
-      "cameraOffsets": [-150, 100],
-      "positionOffsets": [0, 200],
+      "cameraOffsets": {
+            "x": -150,
+            "y": 100
+      },
+      "position": {
+            "x": 0,
+            "y": 200
+      },
       "name": "",
       "scale": 1,
       "flip": false,
-      "assets": [{ "path": "characters/darnell", "type": "animate" }],
+      "frames": {
+            "type": "animate",
+            "assets": ["characters/darnell"]
+      },
       "antialiasing": true,
       "animations": [
             {

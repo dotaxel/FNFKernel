@@ -99,7 +99,7 @@ class ChartConvert {
 							}
 
 						case "FocusCamera":
-							final charId = ev.data?.char ?? -1;
+							final charId = ev.data?.char ?? ev.data ?? -1;
 
 							final char:String = switch (charId) {
 								// bf

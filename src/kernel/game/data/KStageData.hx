@@ -1,65 +1,68 @@
 package kernel.game.data;
 
-typedef KStageData = {
-	name:String,
-	props:Array<KStageProp>,
-	characters:Array<KStageChar>,
+import kernel.game.data.KData;
 
-	zoom:Float
+typedef KStageData = {
+	var name:String;
+
+	var props:Array<KStageProp>;
+	var characters:Array<KStageChar>;
+
+	@:default(1) @:optional
+	var zoom:Float;
 };
 
 typedef KStageProp = {
-	name:String,
+	var name:String;
 
-	// xyz
-	position: Array<Float>,
-	scale: Array<Float>,
-	rotation: Array<Float>,
+	var asset:KStagePropAsset;
 
-	// xy
-	parallax: Array<Float>,
+	@:default(0) @:optional
+	var danceEvery:Float;
 
-	flipX:Bool,
-	flipY:Bool,
+	@:default(0) @:optional
+	var zIndex:Int;
 
-	blend:String,
-	color:Int,
-	alpha:Float,
+	@:default({x: 0, y: 0, z: 0})
+	var position:KVec3;
+	@:default({x: 0, y: 0, z: 0})
+	var scale:KVec3;
+	@:default({x: 0, y: 0, z: 0})
+	var rotation:KVec3;
 
-	type: KStagePropType,
-	asset:KStagePropAsset
+	@:default({x: 0, y: 0})
+	var parallax:KVec2;
+
+	@:default(true) @:optional
+	var flipX:Bool;
+	@:default(true) @:optional
+	var flipY:Bool;
+
+	@:default(0xFFFFFF) @:optional
+	var color:Int;
+	@:default(1) @:optional
+	var alpha:Float;
 };
 
 typedef KStageChar = {
-	name:String,
+      var name:String;
 
-	// xyz
-	cameraOffsets:Array<Float>,
-	position:Array<Float>,
-	scale: Array<Float>,
-	rotation: Array<Float>,
+	var position:KVec3;
+	var scale:KVec3;
+	var rotation:KVec3;
 
-	// xy
-	parallax: Array<Float>,
+	var parallax:KVec2;
 
-	alpha:Float,
+	var cameraOffsets:KVec3;
+	var zIndex:Int;
 }
 
 typedef KStagePropAsset = {
-      path: String,
-      type: KStagePropAssetType
+	var path:String;
+	var type:KStagePropAssetType;
 }
+
 enum abstract KStagePropAssetType(String) from String {
 	public final TEXTURE:String = "texture";
 	public final SPARROW:String = "sparrow";
-	// TODO: maybe?
-	// public final MODEL_OBJ:String = "model_obj";
-	// public final MODEL_FBX:String = "model_fbx";
-}
-enum abstract KStagePropType(String) from String {
-	public final BOPPPER:String = "bopper";
-	public final PROP:String = "prop";
-	// TODO: maybe?
-	// public final MODEL_OBJ:String = "model_obj";
-	// public final MODEL_FBX:String = "model_fbx";
 }

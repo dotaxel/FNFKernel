@@ -1,15 +1,24 @@
 {
       "idleLoop": ["idle"],
-      "cameraOffsets": [200, 40],
-      "positionOffsets": [0, 300],
+      "cameraOffsets": {
+            "x": 200,
+            "y": 40
+      },
+      "position": {
+            "x": 0,
+            "y": 300
+      },
       "name": "",
       "scale": 1,
       "flip": false,
-      "assets": [
-            { "path": "characters/Pico_FNF_assetss", "type": "sparrow" },
-            { "path": "characters/picoAnims/Pico_Intro", "type": "sparrow" },
-            { "path": "characters/picoAnims/Pico_Shooting", "type": "sparrow" }
-      ],
+      "frames": {
+            "type": "sparrow",
+            "assets": [
+                  "characters/Pico_FNF_assetss",
+                  "characters/picoAnims/Pico_Intro",
+                  "characters/picoAnims/Pico_Shooting"
+            ]
+      },
       "antialiasing": true,
       "animations": [
             {

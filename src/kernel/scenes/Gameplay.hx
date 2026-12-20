@@ -199,8 +199,6 @@ class Gameplay extends K3Scene {
 
 				// character.setup();
 				characters.set(charID, character);
-
-				stage.addCharacter(character);
 			}
 
 			strumLines = [];
@@ -210,13 +208,16 @@ class Gameplay extends K3Scene {
 					for (_ in data.singers) {
 						var c = Character.registry.fetchByID(_);
 						if (c == null) continue;
+						c.role = data.role;
 						c;
 					}
 				];
 
 				var strumLine = new StrumLine(data, i, audio, singers);
 				strumLine.x = -Constants.NOTE_WIDTH * 2 + data.pivot * Kernel.WIDTH;
-				strumLine.y = 75;
+				// classic vslice offset
+				// strumLine.x -= 48;
+				strumLine.y = Constants.NOTE_WIDTH * .25 + 24;
 				strumLine.controller = data.role == PLAYER ? new InputController(strumLine, audio) : new CPUController(strumLine, audio);
 				addChildHUD3(strumLine);
 
@@ -225,6 +226,9 @@ class Gameplay extends K3Scene {
 
 				strumLines.push(strumLine);
 			}
+
+			for (i => char in characters)
+				stage.addCharacter(char);
 		}
 
 		// foreground hud
@@ -323,6 +327,16 @@ class Gameplay extends K3Scene {
 
 				desiredX += camCharacter.x + (charBounds.xMax - charBounds.xMin) * .5;
 				desiredY += camCharacter.y + (charBounds.yMax - charBounds.yMin) * .5;
+
+				desiredX += camCharacter.data.cameraOffsets.x;
+				desiredY += camCharacter.data.cameraOffsets.y;
+
+				final stageChar = stage.getCharacterData(camCharacter);
+
+				if (stageChar != null) {
+					desiredX += stageChar.cameraOffsets.x;
+					desiredY += stageChar.cameraOffsets.y;
+				}
 			}
 
 			desiredZ = camPoint.z;
@@ -342,6 +356,8 @@ class Gameplay extends K3Scene {
 				cameraPosition.set(HMath.lerpTime(cameraPosition.x, desiredX, 0.04, hxd.Timer.dt),
 					HMath.lerpTime(cameraPosition.y, desiredY, 0.04, hxd.Timer.dt), HMath.lerpTime(cameraPosition.z, desiredZ, 0.04, hxd.Timer.dt));
 			}
+
+			stage.updateParallax(cameraPosition);
 		}
 		// sync cameraPosition
 		{
@@ -521,7 +537,7 @@ class Gameplay extends K3Scene {
 		if (cameraZoomTween != null)
 			@:privateAccess cameraZoomTween.stop(null, false, false);
 
-		 var targetZoom = zoom * (!stageRelative ? 1 : stage.data.zoom);
+		var targetZoom = zoom * (!stageRelative ? 1 : stage.data.zoom);
 		var targetZoom = zoom;
 
 		if (duration > 0)

@@ -19,6 +19,9 @@ import h2d.animate.internal.FlashTileLayerContent;
 import h2d.animate.internal.shaders.ColorAdd;
 
 class K2Sprite extends Object implements IKSprite {
+	@:reference(_base.zIndex)
+	public var zIndex:Int;
+
 	@:reference(_base.frames)
 	public var frames:KFrameCollection;
 	@:reference(_base.frame)

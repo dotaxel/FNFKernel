@@ -1,0 +1,538 @@
+{
+      "characters": ["dad", "bf", "gf"],
+      "events": [
+            {
+                  "time": 0,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 2.4,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 4.8,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 7.2,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 9.6,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 12,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 14.4,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 16.8,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 19.2,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 21.6,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 24,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 26.400000000000002,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 28.8,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 31.2,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 33.6,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 36,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 38.4,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 40.800000000000004,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 43.2,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 45.6,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 48,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 50.4,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 52.800000000000004,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 55.2,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 57.6,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 60,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 62.4,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 64.8,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 67.2,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 69.600000000000009,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 72,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "dad",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            },
+            {
+                  "time": 74.4,
+                  "event": "FocusCamera",
+                  "data": {
+                        "character": "bf",
+                        "kind": "focus",
+                        "x": 0,
+                        "y": 0,
+                        "z": 0
+                  }
+            }
+      ],
+      "strumlines": [
+            {
+                  "notes": [
+                        { "lane": 2, "length": 0, "time": 0 },
+                        { "lane": 3, "length": 0.6, "time": 0.6 },
+                        { "lane": 3, "length": 0.6, "time": 1.2 },
+                        { "lane": 1, "length": 0.4875, "time": 4.8 },
+                        { "lane": 0, "length": 0.45, "time": 5.4 },
+                        { "lane": 3, "length": 0.6, "time": 6 },
+                        { "lane": 1, "length": 0.3375, "time": 9.6 },
+                        { "lane": 3, "length": 0, "time": 10.200000000000001 },
+                        { "lane": 0, "length": 0, "time": 10.5 },
+                        { "lane": 1, "length": 0.6, "time": 10.8 },
+                        { "lane": 3, "length": 0, "time": 14.4 },
+                        { "lane": 1, "length": 0, "time": 14.700000000000001 },
+                        { "lane": 0, "length": 0, "time": 15.3 },
+                        { "lane": 2, "length": 0.6, "time": 15.6 },
+                        { "lane": 0, "length": 0, "time": 19.2 },
+                        { "lane": 3, "length": 0, "time": 19.5 },
+                        { "lane": 1, "length": 0.9, "time": 19.8 },
+                        { "lane": 1, "length": 0, "time": 24 },
+                        { "lane": 3, "length": 0, "time": 24.3 },
+                        { "lane": 0, "length": 0.9, "time": 24.6 },
+                        { "lane": 2, "length": 0, "time": 28.8 },
+                        { "lane": 3, "length": 0, "time": 29.1 },
+                        {
+                              "lane": 0,
+                              "length": 1.2,
+                              "time": 29.400000000000002
+                        },
+                        { "lane": 2, "length": 0, "time": 33.3 },
+                        { "lane": 0, "length": 0, "time": 33.6 },
+                        { "lane": 3, "length": 0, "time": 33.9 },
+                        { "lane": 2, "length": 0, "time": 34.5 },
+                        { "lane": 0, "length": 0, "time": 34.575 },
+                        {
+                              "lane": 1,
+                              "length": 0.75,
+                              "time": 34.800000000000004
+                        },
+                        { "lane": 2, "length": 0.6, "time": 38.4 },
+                        { "lane": 3, "length": 0.4875, "time": 39 },
+                        { "lane": 0, "length": 0.6, "time": 39.6 },
+                        { "lane": 1, "length": 0, "time": 43.2 },
+                        { "lane": 2, "length": 0, "time": 43.800000000000004 },
+                        { "lane": 1, "length": 0, "time": 44.4 },
+                        { "lane": 1, "length": 0, "time": 44.550000000000004 },
+                        { "lane": 1, "length": 0, "time": 44.7 },
+                        { "lane": 2, "length": 0, "time": 45 },
+                        { "lane": 2, "length": 0.6, "time": 48 },
+                        { "lane": 3, "length": 0.4875, "time": 48.6 },
+                        { "lane": 0, "length": 0.6, "time": 49.2 },
+                        {
+                              "lane": 3,
+                              "length": 1.95,
+                              "time": 52.800000000000004
+                        },
+                        { "lane": 2, "length": 0, "time": 57.6 },
+                        { "lane": 3, "length": 0, "time": 57.9 },
+                        { "lane": 0, "length": 1.2, "time": 58.2 },
+                        { "lane": 2, "length": 0, "time": 62.1 },
+                        { "lane": 0, "length": 0, "time": 62.4 },
+                        { "lane": 3, "length": 0, "time": 62.7 },
+                        { "lane": 2, "length": 0, "time": 63.300000000000004 },
+                        { "lane": 0, "length": 0, "time": 63.375 },
+                        { "lane": 1, "length": 0.75, "time": 63.6 },
+                        { "lane": 2, "length": 0, "time": 67.2 },
+                        { "lane": 3, "length": 0, "time": 67.5 },
+                        { "lane": 0, "length": 0, "time": 67.8 },
+                        { "lane": 2, "length": 0, "time": 68.1 },
+                        { "lane": 1, "length": 0.6, "time": 68.4 },
+                        { "lane": 2, "length": 0, "time": 71.7 },
+                        { "lane": 0, "length": 0, "time": 72 },
+                        { "lane": 3, "length": 0, "time": 72.3 },
+                        { "lane": 2, "length": 0, "time": 72.9 },
+                        { "lane": 0, "length": 0, "time": 72.975000000000009 },
+                        { "lane": 1, "length": 0.75, "time": 73.2 }
+                  ],
+                  "role": "opponent",
+                  "visible": true,
+                  "pivot": 0.25,
+                  "singers": ["dad"],
+                  "spacing": 1
+            },
+            {
+                  "notes": [
+                        { "lane": 2, "length": 0, "time": 2.4 },
+                        { "lane": 3, "length": 0.6, "time": 3 },
+                        { "lane": 3, "length": 0.6, "time": 3.6 },
+                        { "lane": 1, "length": 0.4875, "time": 7.2 },
+                        { "lane": 0, "length": 0.45, "time": 7.8 },
+                        { "lane": 3, "length": 0.6, "time": 8.4 },
+                        { "lane": 1, "length": 0.3375, "time": 12 },
+                        { "lane": 3, "length": 0, "time": 12.6 },
+                        { "lane": 0, "length": 0, "time": 12.9 },
+                        {
+                              "lane": 1,
+                              "length": 0.6,
+                              "time": 13.200000000000001
+                        },
+                        { "lane": 3, "length": 0, "time": 16.8 },
+                        { "lane": 1, "length": 0, "time": 17.1 },
+                        { "lane": 0, "length": 0, "time": 17.7 },
+                        { "lane": 2, "length": 0.6, "time": 18 },
+                        { "lane": 0, "length": 0, "time": 21.6 },
+                        { "lane": 3, "length": 0, "time": 21.900000000000002 },
+                        { "lane": 1, "length": 0.9, "time": 22.2 },
+                        { "lane": 1, "length": 0, "time": 26.400000000000002 },
+                        { "lane": 3, "length": 0, "time": 26.7 },
+                        { "lane": 0, "length": 0.9, "time": 27 },
+                        { "lane": 2, "length": 0, "time": 31.2 },
+                        { "lane": 3, "length": 0, "time": 31.5 },
+                        { "lane": 0, "length": 1.2, "time": 31.8 },
+                        { "lane": 2, "length": 0, "time": 35.7 },
+                        { "lane": 0, "length": 0, "time": 36 },
+                        { "lane": 3, "length": 0, "time": 36.300000000000004 },
+                        { "lane": 2, "length": 0, "time": 36.9 },
+                        { "lane": 0, "length": 0, "time": 36.975 },
+                        { "lane": 1, "length": 0.75, "time": 37.2 },
+                        {
+                              "lane": 2,
+                              "length": 0.6,
+                              "time": 40.800000000000004
+                        },
+                        { "lane": 3, "length": 0.4875, "time": 41.4 },
+                        { "lane": 0, "length": 0.6, "time": 42 },
+                        { "lane": 1, "length": 0, "time": 45.6 },
+                        { "lane": 2, "length": 0, "time": 46.2 },
+                        { "lane": 1, "length": 0, "time": 46.800000000000004 },
+                        { "lane": 1, "length": 0, "time": 46.95 },
+                        { "lane": 1, "length": 0, "time": 47.1 },
+                        { "lane": 2, "length": 0, "time": 47.4 },
+                        { "lane": 2, "length": 0.6, "time": 50.4 },
+                        { "lane": 3, "length": 0.4875, "time": 51 },
+                        { "lane": 0, "length": 0.6, "time": 51.6 },
+                        { "lane": 3, "length": 1.95, "time": 55.2 },
+                        { "lane": 2, "length": 0, "time": 60 },
+                        { "lane": 3, "length": 0, "time": 60.300000000000004 },
+                        { "lane": 0, "length": 1.2, "time": 60.6 },
+                        { "lane": 2, "length": 0, "time": 64.5 },
+                        { "lane": 0, "length": 0, "time": 64.8 },
+                        { "lane": 3, "length": 0, "time": 65.1 },
+                        { "lane": 2, "length": 0, "time": 65.7 },
+                        { "lane": 0, "length": 0, "time": 65.775 },
+                        { "lane": 1, "length": 0.75, "time": 66 },
+                        { "lane": 2, "length": 0, "time": 69.600000000000009 },
+                        { "lane": 3, "length": 0, "time": 69.9 },
+                        { "lane": 0, "length": 0, "time": 70.2 },
+                        { "lane": 2, "length": 0, "time": 70.5 },
+                        { "lane": 1, "length": 0.6, "time": 70.8 },
+                        { "lane": 2, "length": 0, "time": 74.100000000000009 },
+                        { "lane": 0, "length": 0, "time": 74.4 },
+                        { "lane": 3, "length": 0, "time": 74.7 },
+                        { "lane": 2, "length": 0, "time": 75.3 },
+                        { "lane": 0, "length": 0, "time": 75.375 },
+                        {
+                              "lane": 1,
+                              "length": 0.75,
+                              "time": 75.600000000000009
+                        }
+                  ],
+                  "role": "player",
+                  "visible": true,
+                  "pivot": 0.75,
+                  "singers": ["bf"],
+                  "spacing": 1
+            },
+            {
+                  "notes": [],
+                  "role": "extra",
+                  "visible": false,
+                  "pivot": 1.25,
+                  "singers": ["gf"],
+                  "spacing": 1
+            }
+      ],
+      "stage": "mainStage",
+      "bpm": 100,
+      "vocals": "split_by_singer",
+      "speed": 1.6,
+      "displayName": "Bopeebo"
+}

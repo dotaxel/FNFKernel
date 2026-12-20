@@ -1,5 +1,6 @@
 package kernel.game;
 
+import kernel.game.data.KData;
 import kernel.system.anim.animate.KAnimateFrames;
 import h3d.col.Bounds;
 import h3d.Vector;
@@ -11,20 +12,30 @@ import kernel.game.data.KCharacterData;
 import haxe.ds.StringMap;
 import kernel.system.anim.KFrameCollection;
 import kernel.system.anim.KAtlasFrames;
+import json2object.JsonParser;
+
+enum abstract CharacterRole(String) to String {
+	public var OPPONENT:CharacterRole = "opponent";
+	public var PLAYER:CharacterRole = "player";
+	public var EXTRA:CharacterRole = "extra";
+}
 
 @:registryConstructor("CharacterRegistry", "characters")
 class Character extends K3Sprite implements IRegistryGen<KCharacterData> {
+	static final parser:JsonParser<KCharacterData> = new JsonParser<KCharacterData>();
 	static final CHARACTER_ANIMATIONS:Array<String> = ['singLEFT', 'singDOWN', 'singUP', 'singRIGHT'];
 
 	public var id:String;
 	public var data:KCharacterData;
 	public var characterOrigin:Vector;
 
+	public var role:CharacterRole;
+
 	public var idleBounds:Bounds;
 
 	var idleQueue:Bool = false;
 	var missed:Bool = false;
-	var offsetTable:StringMap<Array<Int>> = new StringMap<Array<Int>>();
+	var offsetTable:StringMap<KVec2> = new StringMap<KVec2>();
 
 	var isAnimate:Bool;
 
@@ -32,43 +43,42 @@ class Character extends K3Sprite implements IRegistryGen<KCharacterData> {
 		super();
 
 		this.id = id;
-		this.data = cast Json.parse(Assets.rData('characters/$id.json').toText());
+		this.data = cast parser.fromJson(Assets.rData('characters/$id.json').toText(), id);
 
-		{
-			var f = data.assets[0];
-
-			// u cant combine different type frames
-			if (f.type == SPARROW) {
+		// load frames
+		switch (data.frames.type) {
+			case SPARROW:
 				var atlasFrames = new KAtlasFrames();
-				for (asset in data.assets)
-					atlasFrames.addAtlas(Assets.loadSparrowFrames(asset.path));
+				for (asset in data.frames.assets)
+					atlasFrames.addAtlas(Assets.loadSparrowFrames(asset));
 				frames = atlasFrames;
-				isAnimate = false;
-			} else if (f.type == ANIMATE) {
+			case ANIMATE:
 				var animateFrames = new KAnimateFrames();
-				for (asset in data.assets)
-					animateFrames.addLibrary(Assets.loadAnimateLib(asset.path));
+				for (asset in data.frames.assets)
+					animateFrames.addLibrary(Assets.loadAnimateLib(asset));
 				frames = animateFrames;
-				isAnimate = true;
-			}
 		}
 
 		flipX = data.flip;
 		kScale.set(data.scale, data.scale);
 
 		for (anim in data.animations) {
-			if (isAnimate) {
-				animator.registerByLabel(anim.name, anim.prefix, anim.fps, anim.loop);
-			} else {
-				if (anim.indices != null && anim.indices.length > 0)
-					animator.registerByIndices(anim.name, anim.prefix, anim.indices, anim.fps, anim.loop);
-				else
-					animator.registerByPrefix(anim.name, anim.prefix, anim.fps, anim.loop);
+			switch (data.frames.type) {
+				case SPARROW:
+					if (anim.indices != null && anim.indices.length > 0)
+						animator.registerByIndices(anim.name, anim.prefix, anim.indices, anim.fps, anim.loop);
+					else
+						animator.registerByPrefix(anim.name, anim.prefix, anim.fps, anim.loop);
+				case ANIMATE:
+					animator.registerByLabel(anim.name, anim.prefix, anim.fps, anim.loop);
 			}
+
 			offsetTable.set(anim.name, anim.offsets);
 		}
 
 		dance();
+
+		characterOrigin = new Vector(width / 2, height);
 	}
 
 	public function setup() {
@@ -99,8 +109,8 @@ class Character extends K3Sprite implements IRegistryGen<KCharacterData> {
 
 		final offset = offsetTable.get(name);
 		if (offset != null) {
-			kOffset.x = offset[0];
-			kOffset.y = offset[1];
+			kOffset.x = offset.x;
+			kOffset.y = offset.y;
 		}
 
 		return true;

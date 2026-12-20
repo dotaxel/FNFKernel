@@ -4,6 +4,7 @@ import haxe.Json;
 import sys.io.File;
 import InputFormats;
 import OutputFormats;
+import json2object.JsonParser;
 
 using StringTools;
 
@@ -18,6 +19,7 @@ class CharConvert {
 		var content = Util.inputFile("arrastra el archivo");
 
 		var output:KCharacterData = null;
+		var writer = new json2object.JsonWriter<KCharacterData>(true);
 
 		switch (inputConvert) {
 			case PSYCH:
@@ -29,18 +31,24 @@ class CharConvert {
 					flip: inputFmt.flip_x,
 					antialiasing: !inputFmt.no_antialiasing,
 
-					positionOffsets: inputFmt.position,
-					cameraOffsets: inputFmt.camera_position,
+					position: {
+						x: inputFmt.position[0],
+						y: inputFmt.position[1],
+					},
+					cameraOffsets: {
+						x: inputFmt.camera_position[0],
+						y: inputFmt.camera_position[1],
+					},
 
 					animations: [],
-					assets: []
+					frames: {
+						type: SPARROW,
+						assets: []
+					}
 				};
 
 				for (psychAsset in inputFmt.image.split(',')) {
-					output.assets.push({
-						path: psychAsset.trim(),
-						type: SPARROW
-					});
+					output.frames.assets.push(psychAsset.trim());
 				}
 				for (psychAnim in inputFmt.animations) {
 					output.animations.push({
@@ -49,13 +57,54 @@ class CharConvert {
 						indices: (psychAnim.indices != null && psychAnim.indices.length > 0) ? psychAnim.indices : null,
 						fps: psychAnim.fps,
 						loop: psychAnim.loop,
-						offsets: psychAnim.offsets
+						offsets: {
+							x: psychAnim.offsets[0],
+							y: psychAnim.offsets[1],
+						}
 					});
 				}
 
 			case VSLICE:
+				var inputFmt:VSliceCharacterData = new JsonParser<VSliceCharacterData>().fromJson(content, "character.json");
+				output = {
+					name: inputFmt.name,
+
+					scale: inputFmt.scale ?? 1,
+					flip: inputFmt.flipX ?? false,
+					antialiasing: true,
+					position: {
+						x: inputFmt.offsets[0],
+						y: inputFmt.offsets[1],
+					},
+					cameraOffsets: {
+						x: inputFmt.cameraOffsets[0],
+						y: inputFmt.cameraOffsets[1],
+					},
+					animations: [],
+					frames: {
+						type: (inputFmt.renderType == AnimateAtlas || inputFmt.renderType == MultiAnimateAtlas) ? ANIMATE : SPARROW,
+						assets: [inputFmt.assetPath.replace("gameplay/", "")]
+					}
+				};
+
+				for (vsliceAnim in inputFmt.animations) {
+					output.animations.push({
+						name: vsliceAnim.name,
+						prefix: vsliceAnim.prefix,
+						indices: (vsliceAnim.frameIndices != null && vsliceAnim.frameIndices.length > 0) ? vsliceAnim.frameIndices : null,
+						fps: vsliceAnim.frameRate,
+						loop: vsliceAnim.looped,
+						offsets: {
+							x: vsliceAnim.offsets[0],
+							y: vsliceAnim.offsets[1],
+						}
+					});
+
+					if (vsliceAnim.assetPath != null && !output.frames.assets.contains(vsliceAnim.assetPath.replace("gameplay/", "")))
+						output.frames.assets.push(vsliceAnim.assetPath.replace("gameplay/", ""));
+				}
 		}
 
-		File.saveContent(Sys.getCwd() + '/char_output.json', Json.stringify(output));
+		File.saveContent(Sys.getCwd() + '/char_output.json', writer.write(output));
 	}
 }

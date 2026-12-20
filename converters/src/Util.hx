@@ -1,7 +1,11 @@
 package;
 
+import haxe.Json;
+import haxe.ds.Either;
 import sys.FileSystem;
 import sys.io.File;
+import hxjsonast.Json as JsonAst;
+import hxjsonast.Tools;
 
 using StringTools;
 
@@ -44,5 +48,29 @@ class Util {
 			s = s.substr(1, s.length - 2);
 		}
 		return s.trim();
+	}
+
+	// vslice shit
+	public static function parseEitherFloatOrFloats(json:hxjsonast.Json, name:String):Null<Either<Float, Array<Float>>> {
+		switch (json.value) {
+			case JNumber(f):
+				return Either.Left(Std.parseFloat(f));
+			case JArray(fields):
+				return Either.Right(fields.map((field) -> cast Tools.getValue(field)));
+			default:
+				throw 'Expected property $name to be one or multiple floats, but it was ${json.value}.';
+		}
+	}
+
+	public static function writeEitherFloatOrFloats(value:Null<Either<Float, Array<Float>>>):String {
+		switch (value) {
+			case null:
+				return '${1.0}';
+			case Left(inner):
+				return '$inner';
+			case Right(inner):
+				// Is this cheating? Yes. Do I care? No.
+				return Json.stringify(inner);
+		}
 	}
 }

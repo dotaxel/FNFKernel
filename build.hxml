@@ -10,7 +10,7 @@
 
 -lib emitter
 -lib actuate
--lib slide
+-lib json2object
 
 #-lib haxeui-heaps
 #-lib haxeui-core

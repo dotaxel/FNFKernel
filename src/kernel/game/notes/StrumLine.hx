@@ -1,5 +1,6 @@
 package kernel.game.notes;
 
+import kernel.game.Character.CharacterRole;
 import emitter.signals.SignalType;
 import emitter.Emitter;
 import h3d.scene.Mesh;
@@ -44,7 +45,7 @@ class StrumLine extends Object {
 
 	public var data:KStrumLine;
 	@:redirect(data.role)
-	public var role:KStrumLineRole;
+	public var role:CharacterRole;
 
 	public var singers:Array<Character>;
 

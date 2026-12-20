@@ -1,5 +1,6 @@
 package kernel.game.data;
 
+import kernel.game.Character.CharacterRole;
 import haxe.DynamicAccess;
 
 typedef KChartData = {
@@ -22,14 +23,6 @@ enum abstract KVocals(String) to String
     public var SPLIT_BY_SINGER:KVocals = "split_by_singer";
 }
 
-enum abstract KStrumLineRole(String) to String
-{
-    public var OPPONENT:KStrumLineRole = "opponent";
-    public var PLAYER:KStrumLineRole = "player";
-    public var DJ:KStrumLineRole = "dj";
-    public var EXTRA:KStrumLineRole = "extra";
-}
-
 typedef KChartEvent = {
     event: String,
     time: Float,
@@ -37,7 +30,7 @@ typedef KChartEvent = {
 }
 typedef KStrumLine = {
     singers:Array<String>,
-    role: KStrumLineRole,
+    role: CharacterRole,
     visible:Bool,
     pivot:Float,
     spacing:Float,

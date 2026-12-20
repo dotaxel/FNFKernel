@@ -7,8 +7,7 @@ import haxe.ds.StringMap;
 import h2d.Tile;
 
 @:access(kernel.system.anim.KFrame)
-class KFrameCollection
-{
+class KFrameCollection {
 	public var frames:Array<KFrame>;
 	public var byName:StringMap<KFrame>;
 
@@ -27,6 +26,19 @@ class KFrameCollection
 		frame.u2 = frame.v2 = 1;
 		addFrame(frame);
 		return frame;
+	}
+
+	public function addFrameFromRect(tex:Texture, x:Float, y:Float, width:Float, height:Float) {
+		final frame = new KFrame(tex);
+		frame.x = x;
+		frame.y = y;
+		frame.width = width;
+		frame.height = height;
+		frame.sourceWidth = width;
+		frame.sourceHeight = height;
+		frame.u = frame.v = 0;
+		frame.u2 = frame.v2 = 1;
+		return addFrame(frame);
 	}
 
 	public function exists(name:String):Bool

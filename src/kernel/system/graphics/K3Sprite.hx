@@ -24,6 +24,9 @@ import h2d.animate.internal.ColorTransform;
 import h2d.Tile;
 
 class K3Sprite extends Mesh implements IKSprite {
+	@:reference(_base.zIndex)
+	public var zIndex:Int;
+
 	@:reference(_base.frames)
 	public var frames:KFrameCollection;
 	@:reference(_base.frame)
@@ -120,6 +123,9 @@ class K3Sprite extends Mesh implements IKSprite {
 
 				_arr.resize(3 * 4);
 			}
+
+			@:privateAccess _batcher.mesh.material.mainPass.layer = this.material.mainPass.layer;
+
 			_animateRender.reset();
 			_animateRenderCtx.matrix.identity();
 
