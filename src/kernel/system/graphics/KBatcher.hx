@@ -18,7 +18,12 @@ import hxd.FloatBuffer;
 import hxd.IndexBuffer;
 
 // TODO: make this start with a smallest capacity
-// TODO: make able to do multi batching (different passes)
+
+typedef KBatcherPass = {
+	texture:Texture,
+	start:Int,
+	count:Int
+}
 
 @:access(h2d.Tile)
 class KBatcher extends Object {
@@ -30,8 +35,12 @@ class KBatcher extends Object {
 
 	public var texture(default, set):Texture;
 
-	inline function set_texture(_) {
-		//mesh.material.texture = _;
+	public var passes(default, null):Array<KBatcherPass>;
+
+	function set_texture(_:Texture) {
+		if (insideBatch && this.texture != _) {
+			flush();
+		}
 		shader.texture = _;
 		return this.texture = _;
 	}
@@ -59,9 +68,8 @@ class KBatcher extends Object {
 		buffer = new FloatBuffer();
 		buffer.grow(capacity * FLOATS_PER_QUAD);
 
-		prim = new KBatcherPrim(capacity);
+		prim = new KBatcherPrim(this, capacity);
 
-		// var mat = h3d.mat.Material.create();
 		var mat = h3d.mat.Material.create(null);
 		shader = new KBatcherShader();
 		mat.mainPass.addShader(shader);
@@ -79,6 +87,8 @@ class KBatcher extends Object {
 
 		mesh = new Mesh(prim, mat, this);
 
+		passes = [];
+
 		this.texture = tex;
 	}
 
@@ -88,9 +98,12 @@ class KBatcher extends Object {
 		insideBatch = true;
 		vertCount = 0;
 		quadCount = 0;
+		lastPassStart = 0;
 
 		minX = minY = minZ = Math.POSITIVE_INFINITY;
 		maxX = maxY = maxZ = Math.NEGATIVE_INFINITY;
+
+		passes = [];
 	}
 
 	var _v0 = new Vector();
@@ -105,6 +118,8 @@ class KBatcher extends Object {
 			throw "not in batch";
 		if (quadCount >= capacity)
 			wtf();
+
+		// this.texture = s.getTexture();
 
 		var ox = s.dx * scale.x;
 		var oy = s.dy * scale.y;
@@ -159,6 +174,8 @@ class KBatcher extends Object {
 		if (quadCount >= capacity)
 			wtf();
 
+		// this.texture = sourceRect.getTexture();
+
 		pushVertColorVec(verts[0], verts[1], verts[2], sourceRect.u, sourceRect.v, color, colorOffset);
 		pushVertColorVec(verts[3], verts[4], verts[5], sourceRect.u2, sourceRect.v, color, colorOffset);
 		pushVertColorVec(verts[6], verts[7], verts[8], sourceRect.u, sourceRect.v2, color, colorOffset);
@@ -167,6 +184,7 @@ class KBatcher extends Object {
 	}
 
 	// x  y  z  u  v  r  g  b  a  or  og  ob  oa
+	// nota: no tiene Tile, así que usa la última `texture` asignada (fallback)
 	public function uploadVerts(verts:Array<Float>) {
 		if (!insideBatch)
 			throw "not in batch";
@@ -186,12 +204,27 @@ class KBatcher extends Object {
 		quadCount += Math.floor(vertexTotal / VERTS_PER_QUAD);
 	}
 
-	// public function uploadVertsSparrow()
+	var lastPassStart = 0;
+
+	public function flush() {
+		final count = quadCount - lastPassStart;
+		if (count <= 0)
+			return;
+		final pass:KBatcherPass = {
+			texture: texture,
+			start: lastPassStart * TRIS_PER_QUAD,
+			count: count * TRIS_PER_QUAD
+		}
+		passes.push(pass);
+
+		lastPassStart = quadCount;
+	}
 
 	public function endBatch() {
 		if (!insideBatch)
 			throw "not in batch";
 		insideBatch = false;
+		flush();
 
 		prim.setBounds(minX, minY, minZ, maxX, maxY, maxZ);
 		prim.upload(buffer, vertCount, quadCount);
@@ -213,23 +246,18 @@ class KBatcher extends Object {
 		if (z > maxZ)
 			maxZ = z;
 
-		// position
 		buffer[i] = x;
 		buffer[i + 1] = y;
 		buffer[i + 2] = z;
-		// normals
 		buffer[i + 3] = 0.0;
 		buffer[i + 4] = 0.0;
 		buffer[i + 5] = 1.0;
-		// uv
 		buffer[i + 6] = u;
 		buffer[i + 7] = v;
-		// color
 		buffer[i + 8] = r;
 		buffer[i + 9] = g;
 		buffer[i + 10] = b;
 		buffer[i + 11] = a;
-		// color offset
 		buffer[i + 12] = or;
 		buffer[i + 13] = og;
 		buffer[i + 14] = ob;
@@ -254,23 +282,18 @@ class KBatcher extends Object {
 		if (z > maxZ)
 			maxZ = z;
 
-		// position
 		buffer[i] = x;
 		buffer[i + 1] = y;
 		buffer[i + 2] = z;
-		// normals
 		buffer[i + 3] = 0.0;
 		buffer[i + 4] = 0.0;
 		buffer[i + 5] = 1.0;
-		// uv
 		buffer[i + 6] = u;
 		buffer[i + 7] = v;
-		// color
 		buffer[i + 8] = c.x;
 		buffer[i + 9] = c.y;
 		buffer[i + 10] = c.z;
 		buffer[i + 11] = c.w;
-		// color offset
 		buffer[i + 12] = o.x;
 		buffer[i + 13] = o.y;
 		buffer[i + 14] = o.z;
@@ -294,7 +317,7 @@ private class KBatcherShader extends hxsl.Shader {
 	static var SRC = {
 		@param var texture:Sampler2D;
 		@input var input:{
-		var uv:Vec2;
+			var uv:Vec2;
 			var color:Vec4;
 			var offset:Vec4;
 		};
@@ -309,26 +332,11 @@ private class KBatcherShader extends hxsl.Shader {
 @:access(h3d.Engine)
 private class KBatcherPrim extends Primitive {
 	static final FORMAT:BufferFormat = BufferFormat.make([
-		{
-			name: "position",
-			type: DVec3
-		},
-		{
-			name: "normal",
-			type: DVec3
-		},
-		{
-			name: "uv",
-			type: DVec2
-		},
-		{
-			name: "color",
-			type: DVec4
-		},
-		{
-			name: "offset",
-			type: DVec4
-		},
+		{name: "position", type: DVec3},
+		{name: "normal", type: DVec3},
+		{name: "uv", type: DVec2},
+		{name: "color", type: DVec4},
+		{name: "offset", type: DVec4},
 	]);
 
 	var gpuVerts:Buffer;
@@ -336,9 +344,11 @@ private class KBatcherPrim extends Primitive {
 	var trisCount:Int = 0;
 	var maxQuads:Int;
 	var bounds:Bounds;
+	var parent:KBatcher;
 
-	public function new(maxQuads:Int) {
+	public function new(parent:KBatcher, maxQuads:Int) {
 		this.maxQuads = maxQuads;
+		this.parent = parent;
 
 		gpuVerts = new Buffer(maxQuads * 4, FORMAT, [Dynamic]);
 		bounds = new Bounds();
@@ -367,7 +377,15 @@ private class KBatcherPrim extends Primitive {
 	override function render(engine:Engine) {
 		if (trisCount == 0)
 			return;
-		engine.renderIndexed(gpuVerts, gpuIdx, 0, trisCount);
+
+		for (pass in parent.passes) {
+			if (pass.count <= 0)
+				continue;
+			@:privateAccess
+			parent.shader.texture = pass.texture;
+
+			engine.renderIndexed(gpuVerts, gpuIdx, pass.start, pass.count);
+		}
 	}
 
 	override function dispose() {

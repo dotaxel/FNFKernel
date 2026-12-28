@@ -138,12 +138,13 @@ class K3Sprite extends Mesh implements IKSprite {
 			frame.animateTimeline.draw(null, _animateRenderCtx);
 
 			var limbs = _animateRender.limbs;
-			_batcher.texture = limbs[0].tile.getTexture();
 
 			_batcher.beginBatch();
 
 			for (q in limbs) {
 				var vIdx = 0;
+
+				_batcher.texture = q.tile.getTexture();
 
 				final x0 = q.tile.dx;
 				final y0 = q.tile.dy;
