@@ -13,6 +13,9 @@ import h3d.scene.RenderContext;
 import kernel.impl.KSparrow;
 
 // this class manages rendering and some of animatioon
+// TODO: use KAnimator
+// TODO: arrow paths render
+// TODO: 3d mesh notes support ?
 @:access(h2d.Tile)
 class StrumLineRenderer extends Object {
 	static final posVec:Vector = new Vector();
@@ -135,11 +138,12 @@ class StrumLineRenderer extends Object {
 		renderer.uploadQuad(posVec, scaleVec, colorVec, colorOffVec, rotVec, frame);
 	}
 
-	//  TODO: optimize this (until the logic its finished first)
 	var _m = new Matrix();
 
+	//  TODO: optimize this (until the logic its finished first)
 	inline function drawHold(note:Note) {
 		final modSamples = Modman.instance.mods.getHoldSamples(note);
+		final colorMult:Float = note.state == Missed ? 0.7 : 1.;
 
 		var frame = strumLine.noteSkin.holdBody[note.lane];
 		var halfWidth = frame.width * 0.7 * .5;
@@ -151,19 +155,19 @@ class StrumLineRenderer extends Object {
 		var color = [];
 		var colorOff = [];
 
-		inline function pushVert(x, y, z, u, v, r, g, b, a, or, og, ob, oa) {
+		inline function pushVert(x, y, z, u, v, r:Float, g:Float, b:Float, a:Float, or:Float, og:Float, ob:Float, oa:Float) {
 			verts.push(x);
 			verts.push(y);
 			verts.push(z);
 			verts.push(u);
 			verts.push(v);
-			verts.push(r);
-			verts.push(g);
-			verts.push(b);
+			verts.push(r * colorMult);
+			verts.push(g * colorMult);
+			verts.push(b * colorMult);
 			verts.push(a);
-			verts.push(or);
-			verts.push(og);
-			verts.push(ob);
+			verts.push(or * colorMult);
+			verts.push(og * colorMult);
+			verts.push(ob * colorMult);
 			verts.push(oa);
 		}
 
@@ -264,6 +268,7 @@ class StrumLineRenderer extends Object {
 		// throw '';
 	}
 
+	// legacy (without modchart) hold rendering, maaybe this will still be used
 	//		inline function drawHold(note:Note) {
 	//			inline function drawHoldPiece(frame:Tile, oX, oY, height) {
 	//				var halfWidth = frame.width * Constants.NOTE_SCALE * .5;

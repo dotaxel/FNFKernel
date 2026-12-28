@@ -1,5 +1,287 @@
 {
-    "name": "phillyStreets",
-    "zoom": 0.77,
-    "characters": []
+      "characters": [
+            {
+                  "cameraOffsets": { "x": 500, "y": -100 },
+                  "name": "opponent",
+                  "parallax": { "x": 1, "y": 1 },
+                  "position": { "x": 920, "y": 1310, "z": 0 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 350
+            },
+            {
+                  "cameraOffsets": { "x": -350, "y": -100 },
+                  "name": "player",
+                  "parallax": { "x": 1, "y": 1 },
+                  "position": { "x": 2151, "y": 1228, "z": 0 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 400
+            },
+            {
+                  "cameraOffsets": { "x": 0, "y": 0 },
+                  "name": "extra",
+                  "parallax": { "x": 1, "y": 1 },
+                  "position": { "x": 1453, "y": 1100, "z": 0 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 300
+            }
+      ],
+      "name": "Philly (Streets)",
+      "props": [
+            {
+                  "animations": [],
+                  "asset": { "path": "#8E9191", "type": "solid" },
+                  "name": "solid",
+                  "parallax": { "x": 0, "y": 0 },
+                  "position": { "x": -500, "y": -1000 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 4000, "y": 3000, "z": 1 },
+                  "zIndex": 0
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyStreets/philly-skyline",
+                        "type": "texture"
+                  },
+                  "name": "phillySkyline",
+                  "parallax": { "x": 0.2, "y": 0.2 },
+                  "position": { "x": -545, "y": -273 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 20
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyStreets/philly-foreground-city",
+                        "type": "texture"
+                  },
+                  "name": "phillyForegroundCity2",
+                  "parallax": { "x": 0.3, "y": 0.3 },
+                  "position": { "x": 1865, "y": 220 },
+                  "rotation": { "z": 5 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 30
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyStreets/philly-construction",
+                        "type": "texture"
+                  },
+                  "name": "phillyConstruction",
+                  "parallax": { "x": 0.7, "y": 1 },
+                  "position": { "x": 1800, "y": 364 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 40
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyStreets/philly-highway-lights",
+                        "type": "texture"
+                  },
+                  "name": "phillyHighwayLights",
+                  "parallax": { "x": 0.8, "y": 0.8 },
+                  "position": { "x": 122, "y": 201 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 50
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyStreets/philly-highway-lightmap",
+                        "type": "texture"
+                  },
+                  "name": "phillyHighwayLights_lightmap",
+                  "parallax": { "x": 0.8, "y": 0.8 },
+                  "position": { "x": 122, "y": 201 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 50
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyStreets/philly-highway",
+                        "type": "texture"
+                  },
+                  "name": "phillyHighway",
+                  "parallax": { "x": 0.8, "y": 0.8 },
+                  "position": { "x": -23, "y": 105 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 60
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyStreets/philly-smog",
+                        "type": "texture"
+                  },
+                  "name": "phillySmog",
+                  "parallax": { "x": 0.8, "y": 1 },
+                  "position": { "x": -6, "y": 305 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 70
+            },
+            {
+                  "animations": [
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "car1",
+                              "offsets": { "x": 0, "y": 0 },
+                              "prefix": "car1"
+                        },
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "car2",
+                              "offsets": { "x": 0, "y": 0 },
+                              "prefix": "car2"
+                        },
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "car3",
+                              "offsets": { "x": 0, "y": 0 },
+                              "prefix": "car3"
+                        },
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "car4",
+                              "offsets": { "x": 0, "y": 0 },
+                              "prefix": "car4"
+                        }
+                  ],
+                  "asset": {
+                        "path": "stages/phillyStreets/philly-cars",
+                        "type": "sparrow"
+                  },
+                  "name": "phillyCars",
+                  "parallax": { "x": 0.9, "y": 1 },
+                  "position": { "x": 1200, "y": 818 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 80
+            },
+            {
+                  "animations": [
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "car1",
+                              "offsets": { "x": 0, "y": 0 },
+                              "prefix": "car1"
+                        },
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "car2",
+                              "offsets": { "x": 0, "y": 0 },
+                              "prefix": "car2"
+                        },
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "car3",
+                              "offsets": { "x": 0, "y": 0 },
+                              "prefix": "car3"
+                        },
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "car4",
+                              "offsets": { "x": 0, "y": 0 },
+                              "prefix": "car4"
+                        }
+                  ],
+                  "asset": {
+                        "path": "stages/phillyStreets/philly-cars",
+                        "type": "sparrow"
+                  },
+                  "name": "phillyCars2",
+                  "parallax": { "x": 0.9, "y": 1 },
+                  "position": { "x": 1200, "y": 818 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 78
+            },
+            {
+                  "animations": [
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "togreen",
+                              "offsets": { "x": 0, "y": 0 },
+                              "prefix": "redtogreen"
+                        },
+                        {
+                              "fps": 24,
+                              "loop": false,
+                              "name": "tored",
+                              "offsets": { "x": 0, "y": 0 },
+                              "prefix": "greentored"
+                        }
+                  ],
+                  "asset": {
+                        "path": "stages/phillyStreets/philly-traffic",
+                        "type": "sparrow"
+                  },
+                  "name": "phillyTraffic",
+                  "parallax": { "x": 0.9, "y": 1 },
+                  "position": { "x": 1840, "y": 608 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 90
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyStreets/philly-traffic-lightmap",
+                        "type": "texture"
+                  },
+                  "name": "phillyTraffic_lightmap",
+                  "parallax": { "x": 0.9, "y": 1 },
+                  "position": { "x": 1840, "y": 608 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 90
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyStreets/philly-foreground",
+                        "type": "texture"
+                  },
+                  "name": "phillyForeground",
+                  "parallax": { "x": 1, "y": 1 },
+                  "position": { "x": 88, "y": 317 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 100
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyStreets/spraycans",
+                        "type": "texture"
+                  },
+                  "name": "spraycanPile",
+                  "parallax": { "x": 1, "y": 1 },
+                  "position": { "x": 920, "y": 1045 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 690
+            }
+      ],
+      "zoom": 0.77
 }

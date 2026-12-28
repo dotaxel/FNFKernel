@@ -7,6 +7,7 @@ interface IController {
 	public var clock:IClockSource;
 
 	public function update(time:Float):Void;
+	public function dispose():Void;
 	public function pollEvents():Array<ControllerEvent>;
 }
 

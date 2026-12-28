@@ -19,7 +19,7 @@ typedef KStageProp = {
 
 	@:default([]) @:optional
 	var animations:Array<KSpriteAnimationData>;
-	@:default("") @:optional
+	@:default(null) @:optional
 	var defaultAnimation:String;
 
 	@:default(0) @:optional

@@ -13,6 +13,7 @@ import h2d.col.Point;
 import h3d.Matrix;
 import haxe.ds.StringMap;
 
+// TODO: kRotation
 @:allow(kernel.system.graphics.K2Sprite)
 @:allow(kernel.system.graphics.K3Sprite)
 class KSpriteBase implements IKSprite {

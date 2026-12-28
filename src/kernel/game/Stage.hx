@@ -57,7 +57,8 @@ class Stage extends Object implements IRegistryGen<KStageData> {
 						else
 							propSpr.animator.registerByPrefix(anim.name, anim.prefix, anim.fps, anim.loop);
 					}
-					propSpr.animator.play(prop.defaultAnimation);
+					if (prop.defaultAnimation != null)
+					      propSpr.animator.play(prop.defaultAnimation);
 			}
 			addProp(propSpr);
 		}

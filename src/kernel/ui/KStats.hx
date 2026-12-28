@@ -47,16 +47,18 @@ class KStats extends Object {
 	}
 
 	var timesUpdated = 0;
+	var fpsLerp = 60.;
 
 	override function sync(ctx:RenderContext) {
 		super.sync(ctx);
 
 		updateTmr -= Timer.dt;
 
+		fpsLerp = hxd.Math.lerpTime(fpsLerp, Timer.fps(), 0.9, Timer.dt);
+
 		if (updateTmr <= 0) {
-			var currentFps = timesUpdated == 0 ? 0 : Timer.fps();
 			var currentMem = Util.getRamBytes();
-			fpsCounter.text = Std.string(Math.round(currentFps));
+			fpsCounter.text = Std.string(Math.round(fpsLerp));
 			memLabel.text = Std.string(Util.formatBytes(currentMem, 1));
 
 			fpsCounter.x = 4.8;
@@ -72,14 +74,11 @@ class KStats extends Object {
 			final bgH = fpsLabel.textHeight + memLabel.textHeight - 4.8;
 
 			fpsBack.clear();
-			fpsBack.beginFill(0xFF000000, 0.4);
+			fpsBack.beginFill(0xFF000000, 0.55);
 			fpsBack.drawRoundedRect(0, 0, bgW, bgH, 4.8);
 			fpsBack.endFill();
 
-			if (timesUpdated > 0)
-				updateTmr = 1.5;
-			else
-				updateTmr = 0.2;
+			updateTmr = 0.2;
 
 			timesUpdated++;
 		}

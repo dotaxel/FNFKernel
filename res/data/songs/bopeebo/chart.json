@@ -1012,7 +1012,7 @@
                   "spacing": 1
             }
       ],
-      "stage": "tankmanBattlefield",
+      "stage": "mainStage",
       "bpm": 100,
       "vocals": "split_by_singer",
       "speed": 1.6,

@@ -1,0 +1,47 @@
+import kernel.game.Song;
+import kernel.game.Character;
+import kernel.scenes.Gameplay;
+import hxd.Timer;
+import hxd.fmt.hmd.Library;
+import h3d.prim.ModelCache;
+import h3d.scene.Object;
+import h3d.scene.Mesh;
+import kernel.Assets;
+import hxd.fmt.hmd.Reader;
+import haxe.io.Path;
+
+class BopeeboSong extends Song
+{
+      var model:Object;
+
+      public function new()
+      {
+            super("bopeebo");
+      }
+
+      public function setup()
+      {
+            super.setup();
+
+//            final lib = Assets.load3DModel("sonic/sonic.fbx");
+//            model = lib.makeObject((tex) -> {
+//                  return Assets.load3DModelTexture(lib, tex);
+//            });
+//
+//            model.rotate(0, -Math.PI/2, Math.PI /2);
+//            model.scale(0.45);
+//            model.x += 600;
+//            model.y += 550;
+//            model.z += 400;
+//
+//            var anim = lib.loadAnimation();
+//            model.playAnimation(anim);
+//
+//            Gameplay.instance.addChildGame(model);
+      }
+
+      override public function update()
+      {
+            //model.rotate(0, (Math.PI / 2) * Timer.dt);
+      }
+}

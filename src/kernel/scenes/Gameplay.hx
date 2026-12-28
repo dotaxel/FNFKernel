@@ -1,6 +1,7 @@
 package kernel.scenes;
 
 import kernel.game.components.HealthIcon;
+import kernel.game.components.GameJudge;
 import motion.Actuate;
 import motion.actuators.IGenericActuator;
 import kernel.game.events.SongEvent.FocusCameraKind;
@@ -88,27 +89,26 @@ class Gameplay extends K3Scene {
 	public var playerHealthLerp:Float = 1;
 
 	public var scoreText:Text;
+	public var judge:GameJudge;
 	public var comboPopup:ComboPopup;
 	public var missSoundCache:Array<Any> = [];
-
-	public var songScore:Float = 0;
-	public var songCombo:Int = 0;
 
 	public var modman:Modman;
 	public var eventTimeline:SongEventTimeline;
 
 	var cameraPosition:Vector;
 	var cameraZoom:Float = 1;
-
 	var cameraZoomTween:IGenericActuator;
-	var camTmr:Float = 0;
-	var camCharacter:Character;
+
 	var camPoint:Vector = new Vector();
-	var camZoom:Float = 1;
-	var camEasing:IEasing;
-	var camDur:Float;
+
+	var camSet:Bool = false;
+
+	var camCharacter:Character;
 	var camTween:Bool = false;
-	var camTp:Bool = false;
+	var camTweenEasing:IEasing;
+	var camTweenDuration:Float;
+	var camTweenTimer:Float = 0;
 
 	var lastSongScore:Float = 0;
 
@@ -159,7 +159,6 @@ class Gameplay extends K3Scene {
 			inst = Util.buildAudioStream(Assets.rData('songs/${song.id}/Inst.ogg'));
 			audio.uploadChannel(inst);
 
-			// TODO: resolve playerVocal or sum
 			switch (chart.vocals) {
 				case SINGLE:
 					final track = Util.buildAudioStream(Assets.rData('songs/${song.id}/Voices.ogg'));
@@ -180,9 +179,6 @@ class Gameplay extends K3Scene {
 
 			audio.play();
 
-			// TODO: make this use BASS
-			// i havent made bindings for SampleLoad so we cannot use that
-			// and i have no space for installing again the msvc lol
 			for (i in 0...3) {
 				final snd = Assets.rSounds('miss$i.ogg');
 				missSoundCache.push(snd);
@@ -194,7 +190,6 @@ class Gameplay extends K3Scene {
 			stage = Stage.registry.fetchByID(chart.stage) ?? Stage.registry.fetchByID("default");
 			addChildGame(stage);
 
-			// load characters
 			characters = new StringMap();
 
 			for (charID in chart.characters) {
@@ -203,7 +198,6 @@ class Gameplay extends K3Scene {
 				if (character == null)
 					continue;
 
-				// character.setup();
 				characters.set(charID, character);
 			}
 
@@ -221,7 +215,6 @@ class Gameplay extends K3Scene {
 
 				var strumLine = new StrumLine(data, i, audio, singers);
 				strumLine.x = -Constants.NOTE_WIDTH * 2 + data.pivot * Kernel.WIDTH;
-				// classic vslice offset
 				strumLine.x -= 48;
 				strumLine.y = Constants.NOTE_WIDTH * .25 + 24;
 				strumLine.controller = data.role == PLAYER ? new InputController(strumLine, audio) : new CPUController(strumLine, audio);
@@ -242,7 +235,6 @@ class Gameplay extends K3Scene {
 		// foreground hud
 		{
 			final healthBarTex = Assets.rImages("healthBar.png").toTexture();
-			healthBarTex.filter = Filter.Nearest;
 
 			healthBarBG = new K2Sprite();
 			healthBarBG.loadTexture(healthBarTex);
@@ -257,11 +249,11 @@ class Gameplay extends K3Scene {
 			healthBar.scaleY = healthBarBG.height - 8;
 			addChildHUD2(healthBar);
 
-			healthIconLeft = opponentStrumline.getMainSinger().makeHealthIcon();
+			healthIconLeft = opponentStrumline?.getMainSinger()?.makeHealthIcon() ?? new HealthIcon("face");
 			healthIconLeft.y = healthBar.y - (healthIconLeft.height / 2);
 			addChildHUD2(healthIconLeft);
 
-			healthIconRight = playerStrumline.getMainSinger().makeHealthIcon();
+			healthIconRight = playerStrumline?.getMainSinger()?.makeHealthIcon() ?? new HealthIcon("face");
 			healthIconRight.y = healthIconRight.y = healthBar.y - (healthIconRight.height / 2);
 			healthIconRight.flipX = !healthIconRight.flipX;
 			addChildHUD2(healthIconRight);
@@ -287,18 +279,20 @@ class Gameplay extends K3Scene {
 			eventTimeline = new SongEventTimeline();
 			eventTimeline.build(chart.events);
 
+			judge = new GameJudge();
+
 			modman = new Modman();
 			modman.attachStrumlines(strumLines);
 
 			if (playerStrumline != null) {
 				playerStrumline.onNoteHit.on(StrumLine.SIGNAL, onNoteHit);
 				playerStrumline.onNoteMiss.on(StrumLine.SIGNAL, onNoteMiss);
-				playerStrumline.onHoldFrame.on(StrumLine.SIGNAL, onHoldFrame);
-				playerStrumline.onHoldIncomplete.on(StrumLine.SIGNAL, onHoldIncomplete);
+				playerStrumline.onHoldTick.on(StrumLine.SIGNAL, onHoldTick);
+				playerStrumline.onHoldDrop.on(StrumLine.SIGNAL, onHoldDrop);
 			}
 		}
 
-		// setup all stuff
+		// setup components
 		{
 			for (char in characters)
 				char.setup();
@@ -320,6 +314,9 @@ class Gameplay extends K3Scene {
 			gDebugGfx.visible = hDebugGfx.visible = false;
 			gDebugGfx.material.mainPass.depthTest = hDebugGfx.material.mainPass.depthTest = Always;
 		}
+
+		if (characters.iterator().hasNext())
+			focusCameraPos(characters.iterator().next(), 0, 0, 0);
 	}
 
 	override function sync(ctx:RenderContext) {
@@ -358,17 +355,17 @@ class Gameplay extends K3Scene {
 
 			desiredZ = camPoint.z;
 
-			if (camTp) {
+			if (camSet) {
 				cameraPosition.set(desiredX, desiredY, desiredZ);
-				camTp = false;
+				camSet = false;
 			} else if (camTween) {
-				final durSeconds = audio.stepDuration * camDur;
-				final k = camEasing.calculate(camTmr / durSeconds);
+				final durSeconds = audio.stepDuration * camTweenDuration;
+				final k = camTweenEasing.calculate(camTweenTimer / durSeconds);
 
 				cameraPosition.set(HMath.lerpTime(cameraPosition.x, desiredX, k, dt), HMath.lerpTime(cameraPosition.y, desiredY, k, dt),
 					HMath.lerpTime(cameraPosition.z, desiredZ, k, dt));
 
-				camTmr = Math.min(durSeconds, camTmr + dt);
+				camTweenTimer = Math.min(durSeconds, camTweenTimer + dt);
 			} else {
 				cameraPosition.set(HMath.lerpTime(cameraPosition.x, desiredX, 0.04, hxd.Timer.dt),
 					HMath.lerpTime(cameraPosition.y, desiredY, 0.04, hxd.Timer.dt), HMath.lerpTime(cameraPosition.z, desiredZ, 0.04, hxd.Timer.dt));
@@ -400,10 +397,10 @@ class Gameplay extends K3Scene {
 
 		// update hud
 		{
-			if (lastSongScore != songScore)
-				scoreText.text = 'Score: ${Util.formatMoney(songScore, false, true)}';
+			if (lastSongScore != judge.score)
+				scoreText.text = 'Score: ${Util.formatMoney(judge.score, false, true)}';
 
-			lastSongScore = songScore;
+			lastSongScore = judge.score;
 
 			playerHealth = hxd.Math.clamp(playerHealth, 0, 2);
 			playerHealthLerp = hxd.Math.lerpTime(playerHealthLerp, playerHealth, 0.15, hxd.Timer.dt);
@@ -414,6 +411,11 @@ class Gameplay extends K3Scene {
 			healthIconLeft.x = healthBarBG.x
 				+ (healthBarBG.width * (KMath.scaleNum(1 - healthBar.percent, 0, 2, 100, 0) * 0.01))
 				- (healthIconLeft.width - POSITION_OFFSET);
+		}
+
+		// update components
+		{
+			song.update();
 		}
 
 		super.sync(ctx);
@@ -474,88 +476,66 @@ class Gameplay extends K3Scene {
 	override function dispose() {
 		super.dispose();
 
+		for (id => strumline in strumLines)
+			strumline.dispose();
+
 		audio.stop();
 	}
 
 	// input
-	function onNoteHit(diff:Float) {
+	inline function onNoteHit(diff:Float) {
 		final noteDiff = diff * 1000;
 
-		var score = Scoring.scoreNote(noteDiff);
-		var daRating = Scoring.judgeNote(noteDiff);
+		var judgement = judge.judgementFor(noteDiff);
 
-		var healthChange = 0.0;
-		var isComboBreak = false;
-		switch (daRating) {
-			case 'sick':
-				healthChange = Constants.HEALTH_SICK_BONUS;
-				isComboBreak = Scoring.JUDGEMENT_SICK_COMBO_BREAK;
-			case 'good':
-				healthChange = Constants.HEALTH_GOOD_BONUS;
-				isComboBreak = Scoring.JUDGEMENT_GOOD_COMBO_BREAK;
-			case 'bad':
-				healthChange = Constants.HEALTH_BAD_BONUS;
-				isComboBreak = Scoring.JUDGEMENT_BAD_COMBO_BREAK;
-			case 'shit':
-				healthChange = Constants.HEALTH_SHIT_BONUS;
-				isComboBreak = Scoring.JUDGEMENT_SHIT_COMBO_BREAK;
-		}
+		var healthChange = judge.healthForJudgement(judgement);
 
-		applyScore(score, healthChange, false);
-		popUpScore(daRating);
+		judge.scoreHit(diff);
+		judge.updateCombo(judgement);
+
+		playerHealth += healthChange;
+
+		comboPopup.displayRating(judgement);
+		if (judge.combo >= 10)
+			comboPopup.displayCombo(judge.combo);
 	}
 
-	function onNoteMiss(diff:Float) {
-		var score = Scoring.getMissScore();
-		applyScore(score, Constants.HEALTH_MISS_PENALTY, true);
+	inline function onNoteMiss(diff:Float) {
+		final noteDiff = diff * 1000;
+
+		var healthChange = judge.healthForJudgement(MISS);
+
+		judge.scoreMiss(diff);
+		judge.updateCombo(MISS);
+
+		playerHealth += healthChange;
+
 		playMissSound();
 	}
 
-	function onHoldFrame(progress:Float) {
+	inline function onHoldTick(progress:Float) {
 		final dt = hxd.Timer.dt;
 
-		playerHealth += Constants.HEALTH_HOLD_BONUS_PER_SECOND * dt;
-		songScore += Scoring.SCORE_HOLD_BONUS_PER_SECOND * dt;
+		playerHealth += judge.healthForHoldTick();
+
+		judge.scoreHoldTick();
 	}
 
-	function onHoldIncomplete(remain:Float) {
-		var healthChangeUncapped = remain * Constants.HEALTH_HOLD_DROP_PENALTY_PER_SECOND;
-		var healthChange = hxd.Math.clamp(healthChangeUncapped, Constants.HEALTH_HOLD_DROP_PENALTY_MAX, 0);
-		var scoreChange:Float = Scoring.SCORE_HOLD_DROP_PENALTY_PER_SECOND * remain;
+	inline function onHoldDrop(remain:Float) {
+		playerHealth += judge.healthForHoldDrop(remain);
 
-		applyScore(scoreChange, healthChange, true);
+		judge.scoreHoldDrop(remain);
+		judge.updateCombo(MISS);
 
 		playMissSound();
 	}
 
-	function applyScore(scoreAdd:Float, healthAdd:Float, cBreak:Bool) {
-		songScore += scoreAdd;
-		playerHealth += healthAdd;
-
-		if (cBreak)
-			songCombo = 0;
-		else
-			songCombo++;
-	}
-
-	function popUpScore(daRating:String, ?combo:Int):Void {
-		if (daRating == 'miss') {
-			return;
-		}
-		if (combo == null)
-			combo = songCombo;
-
-		comboPopup.displayRating(daRating);
-		if (combo >= 10)
-			comboPopup.displayCombo(combo);
-	}
-
-	function playMissSound() {
+	inline function playMissSound() {
 		final res = missSoundCache[Math.round(Math.random() * 2)].toSound();
 		res.play();
 	}
 
-	public function tweenCameraZoom(zoom:Float, stageRelative:Bool, duration:Float = 0, ?easing:IEasing) {
+	inline public function tweenCameraZoom(zoom:Float, stageRelative:Bool, duration:Float = 0, ?easing:IEasing) {
 		if (cameraZoomTween != null)
 			@:privateAccess cameraZoomTween.stop(null, false, false);
 
@@ -568,62 +548,57 @@ class Gameplay extends K3Scene {
 			cameraZoom = targetZoom;
 	}
 
-	public function tweenCameraPos(character:Null<Character>, x:Float, y:Float, z:Float, easing:IEasing, duration:Float) {
+	inline public function tweenCameraPos(character:Null<Character>, x:Float, y:Float, z:Float, easing:IEasing, duration:Float) {
 		camCharacter = character;
 		camPoint.set(x, y, z);
-		camTmr = 0;
-		camEasing = easing;
-		camDur = duration;
+		camTweenTimer = 0;
+		camTweenEasing = easing;
+		camTweenDuration = duration;
 		camTween = true;
 	}
 
-	public function focusCameraPos(character:Null<Character>, x:Float, y:Float, z:Float) {
+	inline public function focusCameraPos(character:Null<Character>, x:Float, y:Float, z:Float) {
 		camCharacter = character;
 		camPoint.set(x, y, z);
 		camTween = false;
 	}
 
-	public function setCameraPos(character:Null<Character>, x:Float, y:Float, z:Float) {
+	inline public function setCameraPos(character:Null<Character>, x:Float, y:Float, z:Float) {
 		camPoint.set(x, y, z);
-		camTp = true;
+		camSet = true;
 		camTween = false;
 	}
 
-	public function addChildGame(o)
+	inline public function addChildGame(o)
 		return gameContainer.addChild(o);
 
-	public function removeChildGame(o)
+	inline public function removeChildGame(o)
 		return gameContainer.removeChild(o);
 
-	public function addChildHUD3(o)
+	inline public function addChildHUD3(o)
 		return hud3Container.addChild(o);
 
-	public function removeChildHUD3(o)
+	inline public function removeChildHUD3(o)
 		return hud3Container.removeChild(o);
 
-	public function addChildHUD2(o)
+	inline public function addChildHUD2(o)
 		return hud2Container.addChild(o);
 
-	public function removeChildHUD2(o)
+	inline public function removeChildHUD2(o)
 		return hud2Container.removeChild(o);
 
-	inline static final nZIndex:Float = 0.0001;
-	inline static final nZIndexSub:Float = 0.00001;
-
 	private inline function emitDebugGfx(gfx, src, col) {
+		if (!debugMode)
+			return;
+
 		gfx.clear();
 		gfx.lineStyle(1, col, 1);
 
 		inline function drawBounds(bounds) {
-			// top l
 			gfx.moveTo(bounds.xMin, bounds.yMin, bounds.zMin);
-			// top r
 			gfx.lineTo(bounds.xMax, bounds.yMin, bounds.zMin);
-			// bottom r
 			gfx.lineTo(bounds.xMax, bounds.yMax, bounds.zMin);
-			// bottom l
 			gfx.lineTo(bounds.xMin, bounds.yMax, bounds.zMin);
-			// top l
 			gfx.lineTo(bounds.xMin, bounds.yMin, bounds.zMin);
 		}
 

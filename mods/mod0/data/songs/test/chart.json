@@ -1,7 +1,8 @@
 {
       "characters": [
             "dad",
-            "opponent"
+            "bf",
+            "gf"
       ],
       "events": [],
       "strumlines": [
@@ -419,11 +420,11 @@
                               "time": 13.620832948564029
                         }
                   ],
-                  "role": "player",
+                  "role": "extra",
                   "visible": true,
                   "pivot": 0.75,
                   "singers": [
-                        "boyfriend"
+                        "bf"
                   ],
                   "spacing": 1
             }

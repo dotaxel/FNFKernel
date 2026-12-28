@@ -86,13 +86,13 @@ class CharConvert {
 						assets: [inputFmt.assetPath.replace("gameplay/", "")]
 					},
 					healthIcon: {
-						id: inputFmt.healthIcon.id,
-						scale: inputFmt.healthIcon.scale,
-						flip: inputFmt.healthIcon.flipX,
-						offsets: {
-							x: inputFmt.healthIcon.offsets[0],
-							y: inputFmt.healthIcon.offsets[1],
-						}
+						id: inputFmt.healthIcon?.id ?? null,
+						scale: inputFmt.healthIcon?.scale ?? null,
+						flip: inputFmt.healthIcon?.flipX ?? null
+						//offsets: {
+						//	x: inputFmt.healthIcon?.offsets[0] ?? null,
+						//	y: inputFmt.healthIcon?.offsets[1] ?? null,
+						//}
 					}
 				};
 

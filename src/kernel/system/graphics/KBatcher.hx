@@ -31,7 +31,8 @@ class KBatcher extends Object {
 	public var texture(default, set):Texture;
 
 	inline function set_texture(_) {
-		mesh.material.texture = _;
+		//mesh.material.texture = _;
+		shader.texture = _;
 		return this.texture = _;
 	}
 
@@ -42,6 +43,7 @@ class KBatcher extends Object {
 	var insideBatch:Bool = false;
 
 	var prim:KBatcherPrim;
+	var shader:KBatcherShader;
 	var mesh:Mesh;
 
 	var minX = 0.;
@@ -61,7 +63,8 @@ class KBatcher extends Object {
 
 		// var mat = h3d.mat.Material.create();
 		var mat = h3d.mat.Material.create(null);
-		mat.mainPass.addShader(new KBatcherShader());
+		shader = new KBatcherShader();
+		mat.mainPass.addShader(shader);
 
 		mat.blendMode = Alpha;
 		mat.mainPass.depth(false, LessEqual);
@@ -289,13 +292,16 @@ class KBatcher extends Object {
 
 private class KBatcherShader extends hxsl.Shader {
 	static var SRC = {
+		@param var texture:Sampler2D;
 		@input var input:{
+		var uv:Vec2;
 			var color:Vec4;
 			var offset:Vec4;
 		};
 		var pixelColor:Vec4;
 		function fragment() {
-			pixelColor = vec4(pixelColor.rgb * input.color.rgb + input.offset.rgb * pixelColor.a, pixelColor.a * (input.color.a + input.offset.a));
+			var texColor = texture.get(input.uv);
+			pixelColor = vec4(texColor.rgb * input.color.rgb + input.offset.rgb * texColor.a, texColor.a * (input.color.a + input.offset.a));
 		}
 	};
 }

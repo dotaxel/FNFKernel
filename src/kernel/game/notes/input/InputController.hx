@@ -59,6 +59,9 @@ class InputController implements IController {
 
 	public function update(time:Float):Void {}
 
+	public function dispose():Void
+		Kernel.window.removeEventTarget(onEvent);
+
 	public function pollEvents():Array<ControllerEvent> {
 		var _ = queuedInputs;
 		queuedInputs = [];

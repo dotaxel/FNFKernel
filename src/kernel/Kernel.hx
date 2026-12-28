@@ -1,6 +1,7 @@
 package kernel;
 
 // import haxe.ui.Toolkit;
+import hl.Gc;
 import hxd.Event;
 import hxd.Res;
 import hxd.Key;
@@ -24,22 +25,39 @@ import motion.actuators.SimpleActuator;
 import motion.Actuate;
 
 class Kernel extends App {
-	inline public static var WIDTH:Float = 1280;
-	inline public static var HEIGHT:Float = 720;
+	inline public static var MODS_ROOT:String = "./mods/";
+
+	inline public static var WIDTH:Int = 1280;
+	inline public static var HEIGHT:Int = 720;
 
 	inline public static var HWIDTH:Float = .5 * WIDTH;
 	inline public static var HHEIGHT:Float = .5 * HEIGHT;
-	inline static var MODS_ROOT:String = "./mods/";
 
 	public static var TIME_SCALE:Float = 1;
 
-	public var gameplay:Gameplay;
+	public static var enginee:Engine;
+	public static var window:Window;
+	public static var insideReload:Bool = false;
+
+	var gameplay:Gameplay;
 
 	var foreground:KScene;
 	var stats:KStats;
 
 	override function init() {
 		super.init();
+
+		window = Window.getInstance();
+		enginee = engine;
+
+		window.addEventTarget(onEvent);
+		window.vsync = true;
+
+		#if hldx
+		@:privateAccess window.window.setDarkMode(true);
+		#end
+
+		engine.backgroundColor = 0xFFa8a8a8;
 
 		// setup shi
 		{
@@ -69,11 +87,6 @@ class Kernel extends App {
 		}
 
 		loadApp();
-
-		Window.getInstance().addEventTarget(onEvent);
-		Window.getInstance().vsync = true;
-
-		h3d.Engine.getCurrent().backgroundColor = 0xFFa8a8a8;
 	}
 
 	override function render(e:Engine) {
@@ -82,7 +95,6 @@ class Kernel extends App {
 	}
 
 	override function update(dt:Float) {
-		final engine = h3d.Engine.getCurrent();
 		if (engine.width <= 0 || engine.height <= 0)
 			return;
 
@@ -114,7 +126,10 @@ class Kernel extends App {
 
 			setScene(new Scene(), true);
 
-			// Polymod.clearScripts();
+			 Polymod.clearScripts();
+
+			KUpdater.reset();
+			insideReload = true;
 		}
 
 		Polymod.addDefaultImport(hxd.Math, "HeapsMath");
@@ -130,10 +145,14 @@ class Kernel extends App {
 		NoteSkin.registry.loadEntries();
 		Song.registry.loadEntries();
 
-		gameplay = new Gameplay("milf");
+		gameplay = new Gameplay("bopeebo");
 		setScene(gameplay);
 
 		// final test = new AnimateTest();
 		// setScene(test);
+
+		Gc.major();
+
+		insideReload = false;
 	}
 }

@@ -16,6 +16,9 @@ class KUpdater {
 		items.remove(obj);
 	}
 
+	public static function reset()
+	      items.resize(0);
+
 	public static function run() {
 		var r = [];
 

@@ -63,8 +63,8 @@ class StrumLine extends Object {
 
 	public var onNoteHit:Emitter;
 	public var onNoteMiss:Emitter;
-	public var onHoldFrame:Emitter;
-	public var onHoldIncomplete:Emitter;
+	public var onHoldTick:Emitter;
+	public var onHoldDrop:Emitter;
 
 	var renderer:StrumLineRenderer;
 
@@ -82,8 +82,8 @@ class StrumLine extends Object {
 
 		onNoteHit = new Emitter();
 		onNoteMiss = new Emitter();
-		onHoldFrame = new Emitter();
-		onHoldIncomplete = new Emitter();
+		onHoldTick = new Emitter();
+		onHoldDrop = new Emitter();
 	}
 
 	override function sync(ctx) {
@@ -108,7 +108,7 @@ class StrumLine extends Object {
 				hold.holdProgress = Math.max(0, clock.getCurrentTime() - hold.time);
 
 				bStrum[hold.lane].animTmr = 1;
-				_onHoldFrame(hold.holdProgress, hold.lane);
+				_onHoldTick(hold.holdProgress, hold.lane);
 			}
 
 		for (i in 0...bStrum.length) {
@@ -126,6 +126,9 @@ class StrumLine extends Object {
 
 		super.sync(ctx);
 	}
+
+	public function dispose()
+	      controller.dispose();
 
 	public function forEachSinger(fn:Character->Void) {
 		if (singers.length == 0)
@@ -261,7 +264,7 @@ class StrumLine extends Object {
 			note.state = (delta < -Constants.INPUT_HOLD_DROP_TRESHHOLD) ? Uncompleted : Done;
 
 			if (note.state == Uncompleted)
-				_onHoldIncomplete(note.length - note.holdProgress, lane);
+				_onHoldDrop(note.length - note.holdProgress, lane);
 
 			bActiveHold[lane] = null;
 		} else {
@@ -284,18 +287,18 @@ class StrumLine extends Object {
 		onNoteMiss.emit(SIGNAL, ms);
 	}
 
-	function _onHoldFrame(prog:Float, lane:Int) {
+	function _onHoldTick(prog:Float, lane:Int) {
 		forEachSinger((char) -> {
 			char.playDirection(lane);
 		});
-		onHoldFrame.emit(SIGNAL, prog);
+		onHoldTick.emit(SIGNAL, prog);
 	}
 
-	function _onHoldIncomplete(remain:Float, lane:Int) {
+	function _onHoldDrop(remain:Float, lane:Int) {
 		forEachSinger(char -> {
 			char.playMissedDirection(lane);
 		});
-		onHoldIncomplete.emit(SIGNAL, remain);
+		onHoldDrop.emit(SIGNAL, remain);
 	}
 
 	static inline var STRUM_DECAY:Float = 9;

@@ -3,13 +3,15 @@ package kernel.game.notes.mod.mods;
 import kernel.system.util.KUpdater;
 import kernel.system.util.IKUpdatable;
 import kernel.scenes.Gameplay;
+import kernel.Util;
 import kernel.game.notes.mod.mods.MModIO;
-import kernel.game.notes.mod.Util;
+import kernel.game.notes.mod.Util.MProp;
 import kernel.game.notes.Note;
 import kernel.game.notes.Strum;
 import haxe.ds.StringMap;
 import haxe.ds.Vector;
 
+// TODO: nodes, splines
 class ModProcessor implements IKUpdatable {
 	static var __entriesArray:Array<Float> = {
 		final _ = [];

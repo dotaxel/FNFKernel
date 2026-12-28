@@ -1,0 +1,113 @@
+{
+      "characters": [
+            {
+                  "cameraOffsets": { "x": 200, "y": -100 },
+                  "name": "opponent",
+                  "parallax": { "x": 1, "y": 1 },
+                  "position": { "x": 468, "y": 885, "z": 0 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 200
+            },
+            {
+                  "cameraOffsets": { "x": -200, "y": -100 },
+                  "name": "player",
+                  "parallax": { "x": 1, "y": 1 },
+                  "position": { "x": 1020.5, "y": 885, "z": 0 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 300
+            },
+            {
+                  "cameraOffsets": { "x": 0, "y": 0 },
+                  "name": "extra",
+                  "parallax": { "x": 1, "y": 1 },
+                  "position": { "x": 751.5, "y": 787, "z": 0 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 100
+            }
+      ],
+      "name": "Philly (Train)",
+      "props": [
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyTrain/sky",
+                        "type": "texture"
+                  },
+                  "name": "sky",
+                  "parallax": { "x": 0.1, "y": 0.1 },
+                  "position": { "x": -100, "y": 0 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 10
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyTrain/city",
+                        "type": "texture"
+                  },
+                  "name": "city",
+                  "parallax": { "x": 0.3, "y": 0.3 },
+                  "position": { "x": -255, "y": 45 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 0.9, "y": 0.9, "z": 1 },
+                  "zIndex": 20
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyTrain/win",
+                        "type": "texture"
+                  },
+                  "name": "lights",
+                  "parallax": { "x": 0.3, "y": 0.3 },
+                  "position": { "x": -184, "y": 155 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 0.9, "y": 0.9, "z": 1 },
+                  "zIndex": 30
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyTrain/behind-train",
+                        "type": "texture"
+                  },
+                  "name": "behindTrain",
+                  "parallax": { "x": 1, "y": 1 },
+                  "position": { "x": -299, "y": 144 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 50
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyTrain/train",
+                        "type": "texture"
+                  },
+                  "name": "train",
+                  "parallax": { "x": 1, "y": 1 },
+                  "position": { "x": 2000, "y": 360 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 60
+            },
+            {
+                  "animations": [],
+                  "asset": {
+                        "path": "stages/phillyTrain/street",
+                        "type": "texture"
+                  },
+                  "name": "street",
+                  "parallax": { "x": 1, "y": 1 },
+                  "position": { "x": -299, "y": 144 },
+                  "rotation": { "z": 0 },
+                  "scale": { "x": 1, "y": 1, "z": 1 },
+                  "zIndex": 72
+            }
+      ],
+      "zoom": 1.1
+}

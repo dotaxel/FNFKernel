@@ -67,6 +67,8 @@ class CPUController implements IController {
 		}
 	}
 
+	public function dispose():Void {}
+
 	public function pollEvents():Array<ControllerEvent> {
 		var _ = queuedInputs;
 		queuedInputs = [];

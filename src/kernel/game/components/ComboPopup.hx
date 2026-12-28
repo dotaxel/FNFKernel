@@ -7,6 +7,7 @@ import kernel.scenes.Gameplay;
 import kernel.system.audio.KConductor;
 import motion.Actuate;
 import kernel.system.graphics.K2Sprite;
+import kernel.game.components.GameJudge;
 import kernel.impl.KSparrow;
 import h2d.Object;
 

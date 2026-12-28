@@ -19,6 +19,7 @@ class Song implements IRegistryGen<KSongData> {
 	}
 
 	public function setup() {}
+	public function update() {}
 
 	public function dispose() {}
 }

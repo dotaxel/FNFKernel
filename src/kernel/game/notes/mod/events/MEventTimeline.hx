@@ -80,7 +80,7 @@ class MEventTimeline {
 		if (ev.last != null)
 			return ev.last.easeFn != null ? ev.last.value * ev.last.easeFn(1) : ev.last.value;
 		else
-			return ev.lastV = modman.mods.getValue(ev.mod, ev.player, ev.column);
+			return ev.lastV ?? (ev.lastV = modman.mods.getValue(ev.mod, ev.player, ev.column));
 	}
 
 	public function pre() {}

@@ -113,15 +113,30 @@ class KAnimator {
 			return null;
 		}
 
-		final usedTimeline = timeline ?? frames.getTimeline();
+		var usedTimeline = timeline ?? frames.getTimeline();
 		if (usedTimeline == null) {
 			trace('no main timeline found to register "$name" from');
 			return;
 		}
 
-		final found = usedTimeline.findFrameLabelIndices(label);
+		var found = usedTimeline.findFrameLabelIndices(label);
+
 		if (found.length == 0) {
-			trace('no frames found with label "$label" in timeline "${usedTimeline.name}"');
+		      for (lib in frames.libraries)
+			{
+			      found = lib.timeline.findFrameLabelIndices(label);
+
+				if (found.length == 0)
+				      continue;
+
+				usedTimeline = lib.timeline;
+				break;
+			}
+		}
+
+		// were fucked then lo
+		if (found.length == 0) {
+			trace('no frames found with label "$label" in the timeline(s)');
 			return;
 		}
 
@@ -143,7 +158,7 @@ class KAnimator {
 			return;
 		}
 
-		_register(name, new KAnimateClip(usedTimeline, animIndices, framerate ?? (frames.getTimeline()?.parent.frameRate ?? 24), loop, flipX, flipY));
+		_register(name, new KAnimateClip(usedTimeline, animIndices, framerate ?? (usedTimeline.parent.frameRate ?? 24), loop, flipX, flipY));
 	}
 
 	public function has(name:String):Bool

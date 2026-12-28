@@ -1,23 +1,55 @@
 import kernel.game.Song;
+import kernel.Assets;
+import kernel.Kernel;
 import kernel.scenes.Gameplay;
 import kernel.Constants;
 import kernel.game.notes.mod.Easing;
+import h2d.Text;
+import h2d.Object;
+import h2d.Align;
+import h2d.filter.Outline;
+import Std;
+import kernel.game.notes.mod.db.MDBPlayerMods;
 
+// TODO: make an actual modman debug class, that contains the list of per lane mods, modman debug should be instanced per player
 class TestSong extends Song
 {
+      var modmanDebugs:Array<MDBPlayerMods> = [];
+
       public function new(id)
       {
             super("test");
       }
 
+      override public function update()
+      {
+            super.update();
+
+            for (d in modmanDebugs)
+                  d.updateInfo();
+      }
       override public function setup()
       {
-            final modman = Gameplay.instance.modman;
+            final game = Gameplay.instance;
+            final modman = game.modman;
+
+            game.gameContainer.scaleX = 0;
+
+		for (plr => st in game.strumLines)
+		{
+		      var modmanDebug = new MDBPlayerMods(plr);
+			modmanDebug.x = st.x + Constants.NOTE_WIDTH * 2;
+			modmanDebug.y = Kernel.HHEIGHT;
+			modmanDebug.scaleX = modmanDebug.scaleY = 0.75;
+			modmanDebug.alpha = 0.5;
+			modmanDebugs.push(modmanDebug);
+			game.addChildHUD2(modmanDebug);
+		}
 
             Constants.HOLD_MOD_GRAIN = 2.5;
-            modman.setValueByName(.5, "scrollspeedmult");
+            modman.setValueByName(.85, "scrollspeedmult");
             modman.setValueByName(1, "bumpyPeriod");
-            modman.setValueByName(1, "bumpyXPeriod");
+            modman.setValueByName(5, "bumpyXPeriod");
 
             modman.events.pre();
             var x = 1;
@@ -80,7 +112,19 @@ class TestSong extends Song
             }
             modman.events.eSet(8, "confusionOffset", -Math.PI * 2);
             modman.events.eEase(8, 4, "confusionOffset", 0, Easing.outCubic);
-            modman.events.eEase(6, 4, "sudden", 1, Easing.outCubic);
+
+            modman.events.eEase(6, 4, "reverse", 1, Easing.outCubic);
+            modman.events.eEase(6, 4, "twirl", 1, Easing.outCubic);
+
+            modman.events.eEase(16, 2, "twirl", 0, Easing.outCubic);
+            modman.events.eEase(16, 2, "wave", 2, Easing.outCubic);
+
+            modman.events.eSet(16, "stealth", 0.5);
+            modman.events.eEase(16, 2, "stealth", 0, Easing.outCubic);
+
+            modman.events.eEase(24, 4, "sudden", 1, Easing.outCubic);
+
+            modman.events.eEase(29.5, 2.5, "bumpyX", 6, Easing.bounce);
 
             modman.events.post();
       }

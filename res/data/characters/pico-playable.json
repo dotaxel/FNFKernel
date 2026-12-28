@@ -1,192 +1,209 @@
 {
-      "idleLoop": [
-            "idle"
-      ],
-      "cameraOffsets": {
-            "x": 200,
-            "y": 40
-      },
-      "position": {
-            "x": 0,
-            "y": 300
-      },
-      "name": "",
-      "scale": 1,
-      "flip": false,
-      "frames": {
-            "type": "sparrow",
-            "assets": [
-                  "characters/Pico_FNF_assetss",
-                  "characters/picoAnims/Pico_Intro",
-                  "characters/picoAnims/Pico_Shooting"
-            ]
-      },
-      "antialiasing": true,
       "animations": [
             {
-                  "prefix": "Pico Idle Dance",
+                  "fps": 24,
+                  "loop": false,
                   "name": "idle",
-                  "offsets": [
-                        3,
-                        0
-                  ],
-                  "indices": null,
-                  "fps": 24,
-                  "loop": false
+                  "offsets": { "x": 0, "y": 0 },
+                  "prefix": "Idle"
             },
             {
-                  "prefix": "pico Up note0",
-                  "name": "singUP",
-                  "offsets": [
-                        21,
-                        27
-                  ],
-                  "indices": null,
                   "fps": 24,
-                  "loop": false
-            },
-            {
-                  "prefix": "Pico Down Note0",
-                  "name": "singDOWN",
-                  "offsets": [
-                        84,
-                        -80
-                  ],
-                  "indices": null,
-                  "fps": 24,
-                  "loop": false
-            },
-            {
-                  "prefix": "Pico Down Note MISS",
-                  "name": "singDOWNmiss",
-                  "offsets": [
-                        80,
-                        -38
-                  ],
-                  "indices": null,
-                  "fps": 24,
-                  "loop": false
-            },
-            {
-                  "prefix": "pico Up note miss",
-                  "name": "singUPmiss",
-                  "offsets": [
-                        28,
-                        67
-                  ],
-                  "indices": null,
-                  "fps": 24,
-                  "loop": false
-            },
-            {
-                  "prefix": "Pico Note Right0",
+                  "loop": false,
                   "name": "singRIGHT",
-                  "offsets": [
-                        -48,
-                        2
-                  ],
-                  "indices": null,
-                  "fps": 24,
-                  "loop": false
+                  "offsets": { "x": 0, "y": 0 },
+                  "prefix": "Right"
             },
             {
-                  "prefix": "Pico NOTE LEFT0",
+                  "fps": 24,
+                  "loop": false,
+                  "name": "singDOWN",
+                  "offsets": { "x": 0, "y": 0 },
+                  "prefix": "Down"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "singUP",
+                  "offsets": { "x": 0, "y": 0 },
+                  "prefix": "Up"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
                   "name": "singLEFT",
-                  "offsets": [
-                        85,
-                        -10
-                  ],
-                  "indices": null,
-                  "fps": 24,
-                  "loop": false
+                  "offsets": { "x": 0, "y": 0 },
+                  "prefix": "Left"
             },
             {
-                  "prefix": "Pico Note Right Miss",
-                  "name": "singRIGHTmiss",
-                  "offsets": [
-                        -45,
-                        50
-                  ],
-                  "indices": null,
                   "fps": 24,
-                  "loop": false
-            },
-            {
-                  "prefix": "Pico NOTE LEFT miss",
+                  "loop": false,
                   "name": "singLEFTmiss",
-                  "offsets": [
-                        83,
-                        28
-                  ],
-                  "indices": null,
-                  "fps": 24,
-                  "loop": false
+                  "offsets": { "x": 138, "y": 168 },
+                  "prefix": "Left Miss"
             },
             {
-                  "prefix": "Pico Shoot Hip Full0",
-                  "name": "shoot",
-                  "offsets": [
-                        256,
-                        232
-                  ],
-                  "indices": null,
                   "fps": 24,
-                  "loop": false
+                  "loop": false,
+                  "name": "singDOWNmiss",
+                  "offsets": { "x": 138, "y": 168 },
+                  "prefix": "Down Miss"
             },
             {
-                  "prefix": "Pico Hit Can0",
+                  "fps": 24,
+                  "loop": false,
+                  "name": "singUPmiss",
+                  "offsets": { "x": 138, "y": 168 },
+                  "prefix": "Up Miss"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "singRIGHTmiss",
+                  "offsets": { "x": 138, "y": 168 },
+                  "prefix": "Right Miss"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
                   "name": "shootMISS",
-                  "offsets": [
-                        0,
-                        0
-                  ],
-                  "indices": null,
-                  "fps": 24,
-                  "loop": false
+                  "offsets": { "x": 138, "y": 168 },
+                  "prefix": "Hit"
             },
             {
-                  "prefix": "Pico Reload0",
+                  "fps": 24,
+                  "loop": false,
+                  "name": "firstDeath",
+                  "offsets": { "x": 100, "y": 195 },
+                  "prefix": "Death Intro"
+            },
+            {
+                  "fps": 24,
+                  "loop": true,
+                  "name": "deathLoop",
+                  "offsets": { "x": 100, "y": 195 },
+                  "prefix": "Death Loop"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "deathConfirm",
+                  "offsets": { "x": 100, "y": 195 },
+                  "prefix": "Death Confirm"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "firstDeath-explosion",
+                  "offsets": { "x": 335, "y": 990 },
+                  "prefix": "intro"
+            },
+            {
+                  "fps": 24,
+                  "loop": true,
+                  "name": "deathLoop-explosion",
+                  "offsets": { "x": 335, "y": 990 },
+                  "prefix": "Loop Start"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "deathConfirm-explosion",
+                  "offsets": { "x": 335, "y": 990 },
+                  "prefix": "Confirm"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "hey",
+                  "offsets": { "x": 138, "y": 168 },
+                  "prefix": "Hey"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "cheer",
+                  "offsets": { "x": 138, "y": 168 },
+                  "prefix": "Cheer"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
                   "name": "cock",
-                  "offsets": [
-                        0,
-                        0
-                  ],
-                  "indices": null,
-                  "fps": 24,
-                  "loop": false
+                  "offsets": { "x": 138, "y": 168 },
+                  "prefix": "Gun Reload"
             },
             {
-                  "prefix": "Pico Gets Pissed0",
+                  "fps": 24,
+                  "loop": false,
+                  "name": "shoot",
+                  "offsets": { "x": 138, "y": 168 },
+                  "prefix": "Shoot"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
                   "name": "intro1",
-                  "offsets": [
-                        60,
-                        0
-                  ],
-                  "indices": null,
-                  "fps": 24,
-                  "loop": false
+                  "offsets": { "x": 138, "y": 168 },
+                  "prefix": "Pissed Off"
             },
             {
-                  "prefix": "cutscene cock0",
-                  "name": "cockCutscene",
-                  "offsets": [
-                        0,
-                        0
-                  ],
-                  "indices": null,
                   "fps": 24,
-                  "loop": false
-            },
-            {
-                  "prefix": "shoot and return0",
+                  "loop": false,
                   "name": "intro2",
-                  "offsets": [
-                        255,
-                        231
-                  ],
-                  "indices": null,
+                  "offsets": { "x": 138, "y": 168 },
+                  "prefix": "Shoot and Return"
+            },
+            {
                   "fps": 24,
-                  "loop": false
+                  "loop": false,
+                  "name": "burpShit",
+                  "offsets": { "x": 138, "y": 168 },
+                  "prefix": "*BURP* ... Shit"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "burpSmile",
+                  "offsets": { "x": 138, "y": 168 },
+                  "prefix": "Burp Smile"
+            },
+            {
+                  "fps": 24,
+                  "indices": [
+                        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+                        16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 25, 26, 27, 28,
+                        29, 30, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31,
+                        31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31,
+                        31, 31, 31, 31
+                  ],
+                  "loop": false,
+                  "name": "burpSmileLong",
+                  "offsets": { "x": 138, "y": 168 },
+                  "prefix": "Burp Smile"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "shit",
+                  "offsets": { "x": 138, "y": 168 },
+                  "prefix": "Burp Censor"
             }
-      ]
+      ],
+      "antialiasing": true,
+      "cameraOffsets": { "x": -19, "y": 32 },
+      "flip": false,
+      "frames": {
+            "assets": [
+                  "characters/pico-basic-animations",
+                  "characters/pico-playable-animations",
+                  "characters/pico-death",
+                  "characters/pico-death-explosion"
+            ],
+            "type": "animate"
+      },
+      "healthIcon": { "flip": false, "id": "pico" },
+      "name": "Pico (Playable)",
+      "position": { "x": 19, "y": 1 },
+      "scale": 1
 }

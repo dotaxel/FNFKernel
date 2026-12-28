@@ -1,0 +1,50 @@
+{
+      "animations": [
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "idle",
+                  "offsets": { "x": 0, "y": 0 },
+                  "prefix": "Idle"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "singRIGHT",
+                  "offsets": { "x": 0, "y": 0 },
+                  "prefix": "Left"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "singDOWN",
+                  "offsets": { "x": 0, "y": 0 },
+                  "prefix": "Down"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "singUP",
+                  "offsets": { "x": 0, "y": 0 },
+                  "prefix": "Up"
+            },
+            {
+                  "fps": 24,
+                  "loop": false,
+                  "name": "singLEFT",
+                  "offsets": { "x": 0, "y": 0 },
+                  "prefix": "Right"
+            }
+      ],
+      "antialiasing": true,
+      "cameraOffsets": { "x": 23, "y": 28 },
+      "flip": true,
+      "frames": {
+            "assets": ["characters/pico-basic-animations"],
+            "type": "animate"
+      },
+      "healthIcon": { "offsets": {} },
+      "name": "Pico",
+      "position": { "x": -23, "y": 1 },
+      "scale": 1
+}
