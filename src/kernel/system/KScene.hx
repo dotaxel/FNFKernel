@@ -2,8 +2,12 @@ package kernel.system;
 
 import h2d.RenderContext;
 import h2d.Scene;
+import h3d.Engine;
 
-class KScene extends Scene {
+// TODO: separate render and sync pass
+@:allow(kernel.system.KSceneMan)
+class KScene extends Scene implements IKScene {
+	public var closed(default, null):Bool = false;
 	public var fixed(default, set):Bool;
 
 	inline function set_fixed(v) {
@@ -20,10 +24,42 @@ class KScene extends Scene {
 		checkResize();
 	}
 
+	public function close():Void
+		closed = true;
+
 	override function sync(ctx:RenderContext) {
 		checkResize();
 
 		super.sync(ctx);
+	}
+
+	inline function kSceneSync(engine:Engine) {
+		ctx.engine = engine;
+		ctx.frame++;
+		ctx.time += ctx.elapsedTime;
+		ctx.globalAlpha = alpha;
+		mark("s2d sync");
+		ctx.engine.driver.beginEvent("Render 2D");
+		sync(ctx);
+		ctx.engine.driver.endEvent();
+	}
+
+	inline function kSceneRender(engine:Engine) {
+		ctx.engine = engine;
+		ctx.frame++;
+		ctx.time += ctx.elapsedTime;
+		ctx.globalAlpha = alpha;
+		mark("s2d draw");
+		ctx.engine.driver.beginEvent("Render 2D");
+		if (children.length != 0) {
+			ctx.begin();
+			#if sceneprof h3d.impl.SceneProf.begin("2d", ctx.frame); #end
+			ctx.drawScene();
+			#if sceneprof h3d.impl.SceneProf.end(); #end
+			ctx.end();
+		}
+		ctx.engine.driver.endEvent();
+		mark("vsync");
 	}
 
 	override public function checkResize() {

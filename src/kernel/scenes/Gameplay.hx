@@ -4,26 +4,18 @@ import kernel.game.components.HealthIcon;
 import kernel.game.components.GameJudge;
 import motion.Actuate;
 import motion.actuators.IGenericActuator;
-import kernel.game.events.SongEvent.FocusCameraKind;
 import hxd.res.Any;
-import hxd.res.Resource;
 import kernel.game.components.ComboPopup;
-import kernel.game.notes.input.Scoring;
 import h2d.filter.Outline;
 import kernel.system.KScene;
 import h2d.Text;
-import h3d.mat.Texture;
-import h3d.mat.Data.Filter;
 import kernel.game.Song;
 import kernel.game.notes.mod.Modman;
 import kernel.system.K3Scene;
 import motion.easing.IEasing;
 import kernel.game.events.SongEventTimeline;
 import h3d.Vector;
-import h3d.Matrix;
 import hxd.Key;
-import hxd.Event;
-import kernel.system.graphics.K3Sprite;
 import h3d.scene.Graphics;
 import kernel.game.Character;
 import kernel.game.Stage;
@@ -35,16 +27,12 @@ import haxe.ds.StringMap;
 import h3d.scene.Object;
 import kernel.game.notes.input.CPUController;
 import kernel.game.notes.input.InputController;
-import hxd.Window;
 import kernel.game.notes.StrumLine;
-import haxe.Json;
 import kernel.game.data.KChartData;
 import kernel.Util;
 import kernel.system.audio.KAudioChannel;
 import kernel.system.audio.KConductor;
 import h3d.scene.RenderContext;
-import h3d.scene.CameraController;
-import h2d.Scene as Scene2D;
 import h2d.Camera as Camera2D;
 import kernel.system.graphics.KUIBar;
 import kernel.system.graphics.K2Sprite;
@@ -95,6 +83,8 @@ class Gameplay extends K3Scene {
 
 	public var modman:Modman;
 	public var eventTimeline:SongEventTimeline;
+
+	public var paused:Bool = false;
 
 	var cameraPosition:Vector;
 	var cameraZoom:Float = 1;
@@ -322,8 +312,27 @@ class Gameplay extends K3Scene {
 	override function sync(ctx:RenderContext) {
 		final dt = Util.getDeltaTime();
 
-		if (Key.isPressed(Key.F2))
-			debugMode = !debugMode;
+		if (paused) {
+			audio.play();
+			paused = false;
+		}
+
+		// stuff
+		{
+			if (Key.isPressed(Key.F2))
+				debugMode = !debugMode;
+
+			if (Key.isPressed(Key.ENTER)) {
+				paused = true;
+
+				audio.pause();
+				Kernel.instance.sceneman.pushSubscene2(new kernel.scenes.subscenes.GamePause());
+				
+				return;
+			}
+		}
+		if (paused)
+			throw '';
 
 		eventTimeline.update(audio.time);
 
@@ -421,14 +430,16 @@ class Gameplay extends K3Scene {
 		super.sync(ctx);
 	}
 
-	override function render(engine:Engine) {
+	override function kSceneSync(engine:Engine) {
 		// sync pass
 		{
 			gDebugGfx.visible = hDebugGfx.visible = gameContainer.visible = hud3Container.visible = true;
-			_syncPass(engine);
+			super.kSceneSync(engine);
 			gDebugGfx.visible = hDebugGfx.visible = gameContainer.visible = hud3Container.visible = false;
 		}
+	}
 
+	override function kSceneRender(engine:Engine) {
 		// game render pass
 		{
 			camera = gameCamera;
@@ -436,7 +447,7 @@ class Gameplay extends K3Scene {
 			gameContainer.visible = true;
 			hud3Container.visible = false;
 
-			_renderNoSyncPass(engine);
+			super.kSceneRender(engine);
 		}
 		// clear depth buf
 		engine.clear(null, 1);
@@ -448,7 +459,7 @@ class Gameplay extends K3Scene {
 			gameContainer.visible = false;
 			hud3Container.visible = true;
 
-			_renderNoSyncPass(engine);
+			super.kSceneRender(engine);
 		}
 
 		// hud2 render pass
@@ -464,12 +475,12 @@ class Gameplay extends K3Scene {
 			gDebugGfx.visible = true;
 			hDebugGfx.visible = false;
 			camera = gameCamera;
-			_renderNoSyncPass(engine);
+			super.kSceneRender(engine);
 
 			gDebugGfx.visible = false;
 			hDebugGfx.visible = true;
 			camera = hud3Camera;
-			_renderNoSyncPass(engine);
+			super.kSceneRender(engine);
 		}
 	}
 

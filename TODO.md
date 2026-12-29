@@ -1,9 +1,6 @@
 Priority from top (highest) to bottom (lowest)
 This applies to class headers todos too
 
-- Scene management?
-- Subscene system?
-
 - Script APIs (IGameplayScriptedClass)
 
 - Design WELL the data formats (characters, stages, noteskins, song)

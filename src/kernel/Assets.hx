@@ -38,6 +38,10 @@ class Assets {
 		return 'models/$path';
 	}
 
+	static function pFonts(path:String) {
+		return 'fonts/$path';
+	}
+
 	static function pImages(path:String) {
 		return 'images/$path';
 	}
@@ -53,6 +57,10 @@ class Assets {
 	// RESOURCE CALLS //
 	static function rModels(path:String, ?fcu:Bool) {
 		return resolveRes(pModels(path), fcu);
+	}
+
+	static function rFonts(path:String, ?fcu:Bool) {
+		return resolveRes(pFonts(path), fcu);
 	}
 
 	static function rImages(path:String, ?fcu:Bool) {
@@ -72,7 +80,7 @@ class Assets {
 	}
 
 	static function loadFont(name:String):Font {
-		return new BitmapFont(resolveRes('fonts/$name.fnt').entry).toFont();
+		return new BitmapFont(rFonts('$name.fnt').entry).toFont();
 	}
 
 	static function load3DModelTexture(lib:hxd.fmt.hmd.Library, name:String) {
@@ -96,6 +104,13 @@ class Assets {
 
 	static function loadSparrowFrames(path:String):KAtlasFrames {
 		return KAtlasFrames.fromSparrow(Assets.rImages('$path.png'), Assets.rImages('$path.xml'));
+	}
+
+	static function loadMultisparrowFrames(paths:Array<String>):KAtlasFrames {
+		var atlasFrames = new KAtlasFrames();
+		for (asset in paths)
+			atlasFrames.addAtlas(Assets.loadSparrowFrames(asset));
+		return atlasFrames;
 	}
 
 	static function loadAnimateFrames(path:String):KAnimateFrames {

@@ -16,7 +16,6 @@ interface IKSprite {
 	public var frames(get, set):KFrameCollection;
 
 	public var animator(get, set):KAnimator;
-	public var animationOffsets(get, set):StringMap<Vector>;
 
 	public var kOffset(get, set):Vector;
 	public var kScale(get, set):Vector;

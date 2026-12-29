@@ -4,8 +4,14 @@ import h3d.scene.Renderer;
 import h3d.scene.Scene;
 import h3d.Engine;
 
-class K3Scene extends Scene {
-	private function _syncPass(engine:Engine) {
+@:allow(kernel.system.KSceneMan)
+class K3Scene extends Scene implements IKScene {
+	public var closed(default, null):Bool = false;
+
+	public function close():Void
+		closed = true;
+
+	private function kSceneSync(engine:Engine) {
 		if (!allocated)
 			onAdd();
 
@@ -14,7 +20,7 @@ class K3Scene extends Scene {
 	}
 
 	// renders the sync without the syncing pass
-	private function _renderNoSyncPass(engine:Engine) @:privateAccess {
+	private function kSceneRender(engine:Engine) @:privateAccess {
 		if (!allocated)
 			onAdd();
 

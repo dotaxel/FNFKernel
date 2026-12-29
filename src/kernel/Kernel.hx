@@ -23,6 +23,7 @@ import kernel.system.util.KUpdater;
 import kernel.ui.KStats;
 import motion.actuators.SimpleActuator;
 import motion.Actuate;
+import kernel.system.KSceneMan;
 
 class Kernel extends App {
 	inline public static var MODS_ROOT:String = "./mods/";
@@ -35,9 +36,12 @@ class Kernel extends App {
 
 	public static var TIME_SCALE:Float = 1;
 
+	public static var instance:Kernel;
 	public static var enginee:Engine;
 	public static var window:Window;
 	public static var insideReload:Bool = false;
+
+	public var sceneman:KSceneMan;
 
 	var gameplay:Gameplay;
 
@@ -46,6 +50,8 @@ class Kernel extends App {
 
 	override function init() {
 		super.init();
+
+		instance = this;
 
 		window = Window.getInstance();
 		enginee = engine;
@@ -73,6 +79,8 @@ class Kernel extends App {
 			Character.initRegistry();
 			NoteSkin.initRegistry();
 			Song.initRegistry();
+
+			sceneman = new KSceneMan();
 		}
 
 		{
@@ -91,6 +99,8 @@ class Kernel extends App {
 
 	override function render(e:Engine) {
 		super.render(e);
+
+		sceneman.render(e);
 		foreground.render(e);
 	}
 
@@ -126,9 +136,11 @@ class Kernel extends App {
 
 			setScene(new Scene(), true);
 
-			 Polymod.clearScripts();
+			Polymod.clearScripts();
 
 			KUpdater.reset();
+			sceneman.dispose();
+
 			insideReload = true;
 		}
 
@@ -146,7 +158,7 @@ class Kernel extends App {
 		Song.registry.loadEntries();
 
 		gameplay = new Gameplay("bopeebo");
-		setScene(gameplay);
+		sceneman.setScene3(gameplay);
 
 		// final test = new AnimateTest();
 		// setScene(test);

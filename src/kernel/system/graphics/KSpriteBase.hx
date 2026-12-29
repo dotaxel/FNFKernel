@@ -53,9 +53,6 @@ class KSpriteBase implements IKSprite {
 	@:emptyGetSet
 	public var frame:KFrame;
 
-	@:emptyGetSet
-	public var animationOffsets:StringMap<Vector>;
-
 	function set_frame(newf) {
 		if (newf != null) {
 			frameWidth = newf.sourceWidth;

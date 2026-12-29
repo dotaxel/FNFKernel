@@ -1,5 +1,11 @@
 {
     "files.associations": {
         "*.hxc": "haxe"
+    },
+    "haxe.configurations": [
+        ["build.hxml"]
+    ],
+    "haxe.displayServer": {
+        "arguments": ["-v"]
     }
 }

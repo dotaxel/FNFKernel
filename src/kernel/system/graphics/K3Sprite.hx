@@ -34,8 +34,6 @@ class K3Sprite extends Mesh implements IKSprite {
 	public var frame:KFrame;
 	@:reference(_base.animator)
 	public var animator:KAnimator;
-	@:reference(_base.animationOffsets)
-	public var animationOffsets:StringMap<Vector>;
 
 	@:reference(_base.kOffset)
 	public var kOffset:Vector;
