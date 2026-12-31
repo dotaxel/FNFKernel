@@ -139,21 +139,41 @@ class StrumLineRenderer extends Object {
 	}
 
 	var _m = new Matrix();
+	var _v0:Vector = new Vector();
+	var _v1:Vector = new Vector();
+	var _v2:Vector = new Vector();
+	var _v3:Vector = new Vector();
 
-	//  TODO: optimize this (until the logic its finished first)
+	var verts:Array<Float> = [];
+
 	inline function drawHold(note:Note) {
 		final modSamples = Modman.instance.mods.getHoldSamples(note);
+		final modSamplesLen = @:privateAccess Modman.instance.mods.holdSamplesLen;
 		final colorMult:Float = note.state == Missed ? 0.7 : 1.;
 
 		var frame = strumLine.noteSkin.holdBody[note.lane];
 		var halfWidth = frame.width * 0.7 * .5;
 
 		var i = 1;
+		verts.resize(0);
 
-		var verts = [];
-		var normals = [];
-		var color = [];
-		var colorOff = [];
+		var grain = Gameplay.instance.audio.stepDuration / Constants.HOLD_MOD_GRAIN;
+		var clip = note.state == Holding ? note.holdProgress : 0.;
+		var totalSegs = modSamplesLen - 2;
+
+		var left0X = 0.;
+		var left0Y = 0.;
+		var left0Z = 0.;
+		var right0X = 0.;
+		var right0Y = 0.;
+		var right0Z = 0.;
+
+		var left1X = 0.;
+		var left1Y = 0.;
+		var left1Z = 0.;
+		var right1X = 0.;
+		var right1Y = 0.;
+		var right1Z = 0.;
 
 		inline function pushVert(x, y, z, u, v, r:Float, g:Float, b:Float, a:Float, or:Float, og:Float, ob:Float, oa:Float) {
 			verts.push(x);
@@ -170,102 +190,122 @@ class StrumLineRenderer extends Object {
 			verts.push(ob * colorMult);
 			verts.push(oa);
 		}
+		inline function transformVec(x:Float, y:Float, z:Float, out:Vector) {
+			out.set(x * _m._11 + y * _m._21 + z * _m._31, x * _m._12 + y * _m._22 + z * _m._32, x * _m._13 + y * _m._23 + z * _m._33);
+		}
 
-		// compute normals
-		while (i < modSamples.length) {
-			var sample0 = modSamples[i - 1];
-			var sample1 = modSamples[i];
+		while (i <= totalSegs) {
+			final sample0 = modSamples[i - 1];
+			final sample1 = modSamples[i];
 
-			var v0 = new Vector(sample0.x, sample0.y);
-			var v1 = new Vector(sample1.x, sample1.y);
-			var norm = (v1 - v0).normalized();
-			norm.scale(halfWidth * sample1.sx);
+			// calc normal
+			var dx = sample1.x - sample0.x;
+			var dy = sample1.y - sample0.y;
+			var invLen = 1. / Math.sqrt(dx * dx + dy * dy);
 
-			v1.z = sample1.z;
+			dx *= invLen * halfWidth * sample1.sx;
+			dy *= invLen * halfWidth * sample1.sx;
 
-			var left = new Vector(-norm.y, norm.x);
-			var right = new Vector(norm.y, -norm.x);
+			var lx = -dy;
+			var ly = dx;
+			var rx = dy;
+			var ry = -dx;
 
+			// twirl
 			_m.identity();
 			_m.rotate(0, hxd.Math.degToRad(sample1.ry), 0);
 
-			left = left * _m + v1;
-			right = right * _m + v1;
+			// should i inline this? less allocations
+			// final left = new Vector(nlx, nly);
+			// final right = new Vector(nrx, nry);
 
-			left.x += Constants.NOTE_WIDTH * .5;
-			left.y += Constants.NOTE_WIDTH * .5;
+			// final transformedLeft = left * _m;
+			// final transformedRight = right * _m;
+			// yep
+			transformVec(lx, ly, 0, _v0);
+			transformVec(rx, ry, 0, _v1);
 
-			right.x += Constants.NOTE_WIDTH * .5;
-			right.y += Constants.NOTE_WIDTH * .5;
+			left0X = _v0.x + sample1.x + Constants.NOTE_WIDTH * .5;
+			left0Y = _v0.y + sample1.y + Constants.NOTE_WIDTH * .5;
+			left0Z = _v0.z + sample1.z;
 
-			normals.push(left);
-			normals.push(right);
+			right0X = _v1.x + sample1.x + Constants.NOTE_WIDTH * .5;
+			right0Y = _v1.y + sample1.y + Constants.NOTE_WIDTH * .5;
+			right0Z = _v1.z + sample1.z;
 
-			color.push(new Vector4(sample1.r, sample1.g, sample1.b, sample1.a));
-			colorOff.push(new Vector4(sample1.or, sample1.og, sample1.ob, sample1.oa));
+			final nextSample = modSamples[i + 1];
 
-			i++;
-		}
+			// calc normal
+			var ndx = nextSample.x - sample1.x;
+			var ndy = nextSample.y - sample1.y;
+			var nInvLen = 1. / Math.sqrt(ndx * ndx + ndy * ndy);
 
-		var nIdx = 0;
-		var totalSegs = Math.floor(normals.length / 2) - 1;
+			ndx *= nInvLen * halfWidth * nextSample.sx;
+			ndy *= nInvLen * halfWidth * nextSample.sx;
 
-		var grain = Gameplay.instance.audio.stepDuration / Constants.HOLD_MOD_GRAIN;
-		var clip = note.state == Holding ? note.holdProgress : 0.;
+			var nlx = -ndy;
+			var nly = ndx;
+			var nrx = ndy;
+			var nry = -ndx;
 
-		while (nIdx < totalSegs) {
-			var left0 = normals[nIdx * 2 + 0];
-			var right0 = normals[nIdx * 2 + 1];
-			var left1 = normals[nIdx * 2 + 2];
-			var right1 = normals[nIdx * 2 + 3];
+			// twirl
+			_m.identity();
+			_m.rotate(0, hxd.Math.degToRad(nextSample.ry), 0);
 
-			var tv = hxd.Math.lerp(frame.v, frame.v2, nIdx / totalSegs);
-			var bv = hxd.Math.lerp(frame.v, frame.v2, (1 + nIdx) / totalSegs);
+			transformVec(nlx, nly, 0, _v0);
+			transformVec(nrx, nry, 0, _v1);
 
-			if (nIdx == totalSegs - 1) {
+			left1X = _v0.x + nextSample.x + Constants.NOTE_WIDTH * .5;
+			left1Y = _v0.y + nextSample.y + Constants.NOTE_WIDTH * .5;
+			left1Z = _v0.z + nextSample.z;
+
+			right1X = _v1.x + nextSample.x + Constants.NOTE_WIDTH * .5;
+			right1Y = _v1.y + nextSample.y + Constants.NOTE_WIDTH * .5;
+			right1Z = _v1.z + nextSample.z;
+
+			var tv = hxd.Math.lerp(frame.v, frame.v2, (i - 1) / totalSegs);
+			var bv = hxd.Math.lerp(frame.v, frame.v2, i / totalSegs);
+
+			if (i == totalSegs) {
 				frame = strumLine.noteSkin.holdEnd[note.lane];
 				tv = frame.v;
 				bv = frame.v2;
 			}
 
-			var t0 = grain * nIdx;
-			var t1 = grain * (nIdx + 1);
+			var t0 = grain * (i - 1);
+			var t1 = grain * i;
 
 			if (t1 <= clip) {
-				nIdx++;
+				i++;
 				continue;
 			}
 
 			if (t0 < clip) {
 				final factor = (clip - t0) / (t1 - t0);
 
-				left0.x = hxd.Math.lerp(left0.x, left1.x, factor);
-				left0.y = hxd.Math.lerp(left0.y, left1.y, factor);
-				left0.z = hxd.Math.lerp(left0.z, left1.z, factor);
+				left0X = hxd.Math.lerp(left0X, left1X, factor);
+				left0Y = hxd.Math.lerp(left0Y, left1Y, factor);
+				left0Z = hxd.Math.lerp(left0Z, left1Z, factor);
 
-				right0.x = hxd.Math.lerp(right0.x, right1.x, factor);
-				right0.y = hxd.Math.lerp(right0.y, right1.y, factor);
-				right0.z = hxd.Math.lerp(right0.z, right1.z, factor);
+				right0X = hxd.Math.lerp(right0X, right1X, factor);
+				right0Y = hxd.Math.lerp(right0Y, right1Y, factor);
+				right0Z = hxd.Math.lerp(right0Z, right1Z, factor);
 
 				tv = hxd.Math.lerp(tv, bv, factor);
 			}
 
-			var c0 = color[nIdx];
-			var co0 = colorOff[nIdx];
+			final c0 = modSamples[i - 1];
+			final c1 = sample1;
 
-			var c1 = color[1 + nIdx];
-			var co1 = colorOff[1 + nIdx];
+			pushVert(left0X, left0Y, left0Z, frame.u, tv, c0.r, c0.g, c0.b, c0.a, c0.or, c0.og, c0.ob, c0.oa);
+			pushVert(right0X, right0Y, right0Z, frame.u2, tv, c0.r, c0.g, c0.b, c0.a, c0.or, c0.og, c0.ob, c0.oa);
+			pushVert(left1X, left1Y, left1Z, frame.u, bv, c1.r, c1.g, c1.b, c1.a, c1.or, c1.og, c1.ob, c1.oa);
+			pushVert(right1X, right1Y, right1Z, frame.u2, bv, c1.r, c1.g, c1.b, c1.a, c1.or, c1.og, c1.ob, c1.oa);
 
-			pushVert(left0.x, left0.y, left0.z, frame.u, tv, c0.x, c0.y, c0.z, c0.w, co0.x, co0.y, co0.z, co0.w);
-			pushVert(right0.x, right0.y, right0.z, frame.u2, tv, c0.x, c0.y, c0.z, c0.w, co0.x, co0.y, co0.z, co0.w);
-			pushVert(left1.x, left1.y, left1.z, frame.u, bv, c1.x, c1.y, c1.z, c1.w, co1.x, co1.y, co1.z, co1.w);
-			pushVert(right1.x, right1.y, right1.z, frame.u2, bv, c1.x, c1.y, c1.z, c1.w, co1.x, co1.y, co1.z, co1.w);
-
-			nIdx++;
+			i++;
 		}
 
 		renderer.uploadVerts(verts);
-		// throw '';
 	}
 
 	// legacy (without modchart) hold rendering, maaybe this will still be used

@@ -205,7 +205,6 @@ class Storymenu extends KScene {
 		final spr = new K2Sprite();
 		spr.loadTexture(Assets.rImages('ui/storymenu/difficulties/$difficulty.png').toTexture());
 		spr.setPosition((difficultyLeftArrow.x + difficultyLeftArrow.frameWidth + difficultyRightArrow.x - spr.width) * .5, difficultyLeftArrow.y);
-
 		difficultySprites.set(difficulty, spr);
 
 		return spr;

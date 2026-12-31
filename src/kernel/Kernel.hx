@@ -64,7 +64,6 @@ class Kernel extends App {
 		#if hldx
 		@:privateAccess window.window.setDarkMode(true);
 		#end
-
 		// engine.backgroundColor = 0xff898989;
 		engine.backgroundColor = 0xff000000;
 
@@ -162,11 +161,11 @@ class Kernel extends App {
 		Song.registry.loadEntries();
 		Level.registry.loadEntries();
 
-		// gameplay = new Gameplay("bopeebo");
-		// sceneman.setScene3(gameplay);
+		gameplay = new Gameplay("bopeebo");
+		sceneman.setScene3(gameplay);
 
-		final story = new Storymenu();
-		sceneman.setScene2(story);
+		// final story = new Storymenu();
+		// sceneman.setScene2(story);
 
 		// final test = new AnimateTest();
 		// setScene(test);

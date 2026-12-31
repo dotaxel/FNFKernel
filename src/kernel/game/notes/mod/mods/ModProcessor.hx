@@ -102,6 +102,9 @@ class ModProcessor implements IKUpdatable {
 		return id * Modman.MAX_PLAYERS * Modman.MAX_COLS + player * Modman.MAX_COLS + col;
 
 	// Sample for Hold Note
+	var holdSamples:Array<MModOutput> = [];
+	var holdSamplesLen:Int = 0;
+
 	inline public function getHoldSamples(prop:MProp):Array<MModOutput> {
 		resetIO();
 
@@ -118,17 +121,27 @@ class ModProcessor implements IKUpdatable {
 
 		var segmentCount = Math.floor(len / grain);
 
-		var samples = [];
+		// this wacky stuff basicly makes this allocate just a few segments and then it gets reused
+		var outputIdx = 0;
+		inline function getOutput() {
+			final output = outputIdx < holdSamples.length ? holdSamples[outputIdx] : {
+				final _:MModOutput = {};
+				holdSamples.push(_);
+				_;
+			};
+
+			outputIdx++;
+			return output;
+		}
+		holdSamplesLen = 1 + segmentCount + 2;
 
 		// TODO: document/explain dis
-		for (segment in 0...1 + segmentCount + 2) {
+		for (segment in 0...holdSamplesLen) {
 			final interpTime = time + (grain * (segment - 1));
 			final smp = getSampleCommon(Util.calcNoteXPos(column, sl.data.spacing), 0, interpTime, column, sl.bStrum.length, player, len,
-				Util.calcNoteYPos(interpTime, Gameplay.instance.audio));
-
-			samples.push(smp);
+				Util.calcNoteYPos(interpTime, Gameplay.instance.audio), getOutput());
 		}
-		return samples;
+		return holdSamples;
 	}
 
 	// Sample for Tap note or strum
@@ -160,10 +173,10 @@ class ModProcessor implements IKUpdatable {
 		}
 
 		return getSampleCommon(Util.calcNoteXPos(column, sl.data.spacing) + Constants.NOTE_WIDTH * .5, Constants.NOTE_WIDTH * .5, time, column,
-			sl.bStrum.length, player, len, prop.isStrum() ? 0 : Util.calcNoteYPos(time, Gameplay.instance.audio));
+			sl.bStrum.length, player, len, prop.isStrum() ? 0 : Util.calcNoteYPos(time, Gameplay.instance.audio), _modOutput);
 	}
 
-	inline private function getSampleCommon(baseX, baseY, time, column, totalColumns, player, length, yDist) {
+	inline private function getSampleCommon(baseX, baseY, time, column, totalColumns, player, length, yDist, output = null) {
 		// Setup input
 		_modInput.baseX = baseX;
 		_modInput.baseY = baseY;
@@ -184,31 +197,59 @@ class ModProcessor implements IKUpdatable {
 
 		_modInput.dTotalColumns = totalColumns;
 
-		var modOutput:MModOutput = {
-			x: _modInput.baseX,
-			y: _modInput.baseY,
-			z: 0,
+		var modOutput:MModOutput = null;
+		if (output == null) {
+			modOutput = {
+				x: _modInput.baseX,
+				y: _modInput.baseY,
+				z: 0,
 
-			sx: 1,
-			sy: 1,
+				sx: 1,
+				sy: 1,
 
-			r: 1,
-			g: 1,
-			b: 1,
-			a: 1,
+				r: 1,
+				g: 1,
+				b: 1,
+				a: 1,
 
-			or: 0,
-			og: 0,
-			ob: 0,
-			oa: 0,
+				or: 0,
+				og: 0,
+				ob: 0,
+				oa: 0,
 
-			rx: 0,
-			ry: 0,
-			rz: 0,
+				rx: 0,
+				ry: 0,
+				rz: 0,
 
-			skx: 0,
-			sky: 0
-		};
+				skx: 0,
+				sky: 0
+			};
+		} else {
+			modOutput = output;
+			modOutput.x = _modInput.baseX;
+			modOutput.y = _modInput.baseY;
+			modOutput.z = 0;
+
+			modOutput.sx = 1;
+			modOutput.sy = 1;
+
+			modOutput.r = 1;
+			modOutput.g = 1;
+			modOutput.b = 1;
+			modOutput.a = 1;
+
+			modOutput.or = 0;
+			modOutput.og = 0;
+			modOutput.ob = 0;
+			modOutput.oa = 0;
+
+			modOutput.rx = 0;
+			modOutput.ry = 0;
+			modOutput.rz = 0;
+
+			modOutput.skx = 0;
+			modOutput.sky = 0;
+		}
 
 		for (mod in modList) {
 			var i:Int = 0;
@@ -268,44 +309,45 @@ class ModProcessor implements IKUpdatable {
 	};
 
 	inline function resetIO() {
-		_modInput = {
-			inputs: [],
-			yDistance: 0,
-			nTime: 0,
-			nLength: 0,
-			nProgress: 0,
-			nColumn: 0,
-			nPlayer: 0,
-			mBPM: 0,
-			mTime: 0,
-			mStep: 0,
-			mBeat: 0,
-			mBar: 0,
-			sSpeed: 1,
-			dTotalColumns: 0,
-			baseX: 0,
-			baseY: 0
-		};
+		_modInput.inputs = __entriesArray;
+		_modInput.yDistance = 0;
+		_modInput.nTime = 0;
+		_modInput.nLength = 0;
+		_modInput.nProgress = 0;
+		_modInput.nColumn = 0;
+		_modInput.nPlayer = 0;
+		_modInput.mBPM = 0;
+		_modInput.mTime = 0;
+		_modInput.mStep = 0;
+		_modInput.mBeat = 0;
+		_modInput.mBar = 0;
+		_modInput.sSpeed = 1;
+		_modInput.dTotalColumns = 0;
+		_modInput.baseX = 0;
+		_modInput.baseY = 0;
 
-		_modOutput = {
-			x: 0,
-			y: 0,
-			z: 0,
-			r: 0,
-			g: 0,
-			b: 0,
-			a: 0,
-			or: 0,
-			og: 0,
-			ob: 0,
-			oa: 0,
-			rx: 0,
-			ry: 0,
-			rz: 0,
-			sx: 0,
-			sy: 0,
-			skx: 0,
-			sky: 0
-		};
+		_modOutput.x = 0;
+		_modOutput.y = 0;
+		_modOutput.z = 0;
+
+		_modOutput.r = 1;
+		_modOutput.g = 1;
+		_modOutput.b = 1;
+		_modOutput.a = 1;
+
+		_modOutput.or = 0;
+		_modOutput.og = 0;
+		_modOutput.ob = 0;
+		_modOutput.oa = 0;
+
+		_modOutput.rx = 0;
+		_modOutput.ry = 0;
+		_modOutput.rz = 0;
+
+		_modOutput.sx = 1;
+		_modOutput.sy = 1;
+
+		_modOutput.skx = 0;
+		_modOutput.sky = 0;
 	}
 }
