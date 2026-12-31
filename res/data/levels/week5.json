@@ -1,0 +1,30 @@
+{
+      "name": "Week 5",
+      "description": "RED SNOW",
+      "asset": "ui/storymenu/levels/week5.png",
+      "props": {
+            "left": {
+                  "asset": "ui/storymenu/props/parents-xmas",
+                  "offsets": {
+                        "x": 10,
+                        "y": 60
+                  }
+            },
+            "right": {
+                  "asset": "ui/storymenu/props/gf",
+                  "offsets": {
+                        "x": 200,
+                        "y": 80
+                  }
+            },
+            "middle": {
+                  "asset": "ui/storymenu/props/bf",
+                  "offsets": {
+                        "x": 150,
+                        "y": 80
+                  }
+            }
+      },
+      "songs": ["cocoa", "eggnog", "winter horrorland"],
+      "background": "#F9CF51"
+}

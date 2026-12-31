@@ -33,7 +33,7 @@ class KScene extends Scene implements IKScene {
 		super.sync(ctx);
 	}
 
-	inline function kSceneSync(engine:Engine) {
+	private function kSyncPass(engine:Engine) {
 		ctx.engine = engine;
 		ctx.frame++;
 		ctx.time += ctx.elapsedTime;
@@ -44,7 +44,7 @@ class KScene extends Scene implements IKScene {
 		ctx.engine.driver.endEvent();
 	}
 
-	inline function kSceneRender(engine:Engine) {
+	private function kRenderPass(engine:Engine) {
 		ctx.engine = engine;
 		ctx.frame++;
 		ctx.time += ctx.elapsedTime;

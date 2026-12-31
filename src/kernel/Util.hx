@@ -27,6 +27,28 @@ class Util {
 		return result;
 	}
 
+	inline public static function sortDefaultThenAlphabetic(defaultValues:Array<String>, a:String, b:String):Int {
+		if (a == b)
+			return 0;
+		if (defaultValues.contains(a) && defaultValues.contains(b)) {
+			// Sort by index in defaultValues
+			return defaultValues.indexOf(a) - defaultValues.indexOf(b);
+		};
+		if (defaultValues.contains(a))
+			return -1;
+		if (defaultValues.contains(b))
+			return 1;
+		return sortAlphabetic(a, b);
+	}
+
+	inline public static function sortAlphabetic(a:String, b:String):Int {
+		a = a.toUpperCase();
+		b = b.toUpperCase();
+
+		// Sort alphabetically. Yes that's how this works.
+		return a == b ? 0 : a > b ? 1 : -1;
+	}
+
 	inline public static function getAnimateAtlasMaxSize(lib:AnimateLibrary):Point @:privateAccess {
 		var size = new Point();
 		var b = new Bounds();

@@ -22,7 +22,7 @@ class KStats extends Object {
 	public function new() {
 		super(null);
 
-		font = Assets.loadFont("consolas");
+		font = Assets.loadBitmapFont("consolas");
 		font.resizeTo(33);
 
 		fpsBack = new Graphics();
@@ -74,7 +74,7 @@ class KStats extends Object {
 			final bgH = fpsLabel.textHeight + memLabel.textHeight - 4.8;
 
 			fpsBack.clear();
-			fpsBack.beginFill(0xFF000000, 0.55);
+			fpsBack.beginFill(0xFF000000, 0.3);
 			fpsBack.drawRoundedRect(0, 0, bgW, bgH, 4.8);
 			fpsBack.endFill();
 

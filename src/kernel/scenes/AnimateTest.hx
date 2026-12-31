@@ -53,7 +53,7 @@ class AnimateTest extends Scene {
 		spr.animator.play("0");
 		addChild(spr);
 
-		final font = Assets.loadFont("vcr-mono");
+		final font = Assets.loadBitmapFont("vcr-mono");
 		font.resizeTo(32);
 
 		text = new Text(font);

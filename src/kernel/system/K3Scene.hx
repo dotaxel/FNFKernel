@@ -11,7 +11,7 @@ class K3Scene extends Scene implements IKScene {
 	public function close():Void
 		closed = true;
 
-	private function kSceneSync(engine:Engine) {
+	private function kSyncPass(engine:Engine) {
 		if (!allocated)
 			onAdd();
 
@@ -20,7 +20,7 @@ class K3Scene extends Scene implements IKScene {
 	}
 
 	// renders the sync without the syncing pass
-	private function kSceneRender(engine:Engine) @:privateAccess {
+	private function kRenderPass(engine:Engine) @:privateAccess {
 		if (!allocated)
 			onAdd();
 

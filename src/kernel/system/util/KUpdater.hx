@@ -20,19 +20,25 @@ class KUpdater {
 	      items.resize(0);
 
 	public static function run() {
-		var r = [];
+		if (paused)
+			return;
 
-		for (i => item in items) {
-			if (item == null) {
-				r.push(i);
+		var writeIndex = 0;
+		final len = items.length;
 
+		for (readIndex in 0...len) {
+			final item = items[readIndex];
+
+			if (item == null)
 				continue;
-			}
 
 			item.update(Timer.dt);
+
+			items[writeIndex] = item;
+			writeIndex++;
 		}
 
-		for (i in r)
-			items.splice(i, 1);
+		if (writeIndex != len)
+			items.resize(writeIndex);
 	}
 }

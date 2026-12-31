@@ -5,7 +5,6 @@ enum KDynamicScene {
 	S3D(s3d:K3Scene);
 }
 
-// TODO: separate render and sync pass so pausing works
 class KSceneMan {
 	public var currentScene(default, null):KDynamicScene;
 	public var subScenes(default, null):Array<KDynamicScene>;
@@ -74,12 +73,12 @@ class KSceneMan {
 			_resolveScene(currentScene, (s2d, s3d) -> {
 				if (s2d != null) {
 					if (!hasSubscenes)
-						s2d.kSceneSync(e);
-					s2d.kSceneRender(e);
+						s2d.kSyncPass(e);
+					s2d.kRenderPass(e);
 				} else if (s3d != null) {
 					if (!hasSubscenes)
-						s3d.kSceneSync(e);
-					s3d.kSceneRender(e);
+						s3d.kSyncPass(e);
+					s3d.kRenderPass(e);
 				}
 			});
 		}

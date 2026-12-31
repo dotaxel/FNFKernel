@@ -2,6 +2,7 @@ Priority from top (highest) to bottom (lowest)
 This applies to class headers todos too
 
 - Script APIs (IGameplayScriptedClass)
+- Asset Cache
 
 - Design WELL the data formats (characters, stages, noteskins, song)
 - Design WELL the Gameplay public api (GameScoring, etc)
@@ -11,3 +12,6 @@ This applies to class headers todos too
 
 - Use matrix on KSprite(s)?
 - Finish Animate atlas support
+
+(DEEP STUFF)
+- Read the graphics classes again and try to find any possibles memory leaks.

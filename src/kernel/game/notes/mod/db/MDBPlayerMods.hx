@@ -21,7 +21,7 @@ class MDBPlayerMods extends Object
 
             this.plr = plr;
 
-		txt = new Text(Assets.loadFont("consolas"));
+		txt = new Text(Assets.loadBitmapFont("consolas"));
 		txt.font.resizeTo(38);
 		txt.textAlign = Align.MultilineCenter;
 		txt.filter = new Outline(1.5);

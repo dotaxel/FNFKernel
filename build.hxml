@@ -22,6 +22,8 @@
 -lib moonchart
 -lib heaps-animate
 
+-lib hlfreetype
+
 --macro addGlobalMetadata('kernel', '@:build(kernel.system.macros.RedirectMacro.build())', true, true)
 --macro addGlobalMetadata('kernel', '@:build(kernel.system.macros.ReferenceMacro.build())', true, true)
 --macro addGlobalMetadata('kernel', '@:build(kernel.system.macros.EmptyGetSetMacro.build())', true, true)

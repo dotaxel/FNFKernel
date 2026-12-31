@@ -1,0 +1,30 @@
+{
+      "name": "Week 4",
+      "description": "MOMMY MUST MURDER",
+      "asset": "ui/storymenu/levels/week4.png",
+      "props": {
+            "left": {
+                  "asset": "ui/storymenu/props/mom",
+                  "offsets": {
+                        "x": 120,
+                        "y": 50
+                  }
+            },
+            "right": {
+                  "asset": "ui/storymenu/props/gf",
+                  "offsets": {
+                        "x": 200,
+                        "y": 80
+                  }
+            },
+            "middle": {
+                  "asset": "ui/storymenu/props/bf",
+                  "offsets": {
+                        "x": 150,
+                        "y": 80
+                  }
+            }
+      },
+      "songs": ["santin-panties", "high", "milf"],
+      "background": "#F9CF51"
+}

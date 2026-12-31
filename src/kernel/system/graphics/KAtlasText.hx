@@ -11,89 +11,159 @@ import kernel.system.anim.KFrameCollection;
 
 typedef KAtlasTextFont = {
 	frames:KFrameCollection,
-	allowCases:Bool
+	casesAllowed:KATCases
+}
+
+enum KATCases {
+	Both;
+	Lower;
+	Upper;
 }
 
 // adapted from Funkin
+// TODO: alignments
 class KAtlasText extends SpriteBatch {
 	inline static var CHARACTER_WIDTH:Int = 30;
 	inline static var LINE_HEIGHT:Int = 40;
 
-	public var text(default, set):String;
+	public var maxHeight:Float = 0;
 
-	public function set_text(newText) {
-		if (newText != this.text) {
-			regenText(newText);
+	public var text(default, set):String = "";
+
+	inline function set_text(value) {
+		value ??= '';
+
+		var caseValue:String = restrictCase(value);
+		var caseText:String = restrictCase(this.text);
+
+		this.text = value;
+		if (caseText == caseValue)
+			return value; // cancel redraw
+
+		if (caseValue.indexOf(caseText) == 0) {
+			// new text is just old text with additions at the end, append the difference
+			appendTextCased(caseValue.substr(caseText.length));
+			return this.text;
 		}
 
-		return this.text = newText;
+		value = caseValue;
+
+		clear();
+		characters.resize(0);
+
+		if (value == '')
+			return this.text;
+
+		appendTextCased(caseValue);
+		return this.text;
 	}
 
 	public var letterSpacing:Float = 1;
 	public var align:Align = Left;
 
+	public var font(default, set):KAtlasTextFont;
+
+	inline function set_font(newFont) {
+		if (font != null && font.frames == newFont.frames)
+			return this.font;
+
+		spr.frames = newFont.frames;
+
+		for (frame in newFont.frames.frames)
+			maxHeight = Math.max(maxHeight, frame.height);
+
+		this.tile = Tile.fromTexture(newFont.frames.getByIndex(0).getTexture());
+
+		return this.font = newFont;
+	}
+
 	// var batches:IntMap<SpriteBatch>;
 	var characters:Array<KATCharacter>;
+	@:redirect(font.frames)
 	var frames:KFrameCollection;
 
 	@:redirect(spr.animator)
 	var animator:KAnimator;
 	var spr:KSpriteBase;
 
-	var font:KAtlasTextFont;
-
 	public function new(font:KAtlasTextFont) {
-		this.font = font;
-		this.frames = font.frames;
+		super(null);
 
 		characters = [];
-
 		spr = new KSpriteBase();
-		spr.frames = frames;
 
-		super(Tile.fromTexture(frames.getByIndex(0).getTexture()));
+		this.font = font;
 	}
 
-	public function regenText(text:String) {
-		characters.resize(0);
+	// from VSlice AtlasText
+	function restrictCase(str:String):String {
+		return switch (font.casesAllowed) {
+			case Both:
+				str;
+			case Lower:
+				return str.toLowerCase();
+			case Upper:
+				return str.toUpperCase();
+		}
+	}
 
-		for (i => char in text.split("")) {
-			final isSpace = char == " ";
+	function appendTextCased(str:String):Void {
+		var charCount:Int = characters.length;
+		var xPos:Float = 0;
+		var yPos:Float = 0;
 
-			var character:BatchElement = null;
+		if (charCount == -1) {
+			charCount = 0;
+		} else if (charCount > 0) {
+			var lastChar:KATCharacter = characters[charCount - 1];
+			xPos = lastChar.x + lastChar.width - x;
+			yPos = lastChar.y + lastChar.height - maxHeight - y;
+		}
 
-			if (!isSpace) {
-				final prefix = KATCharacter.charPrefix(char);
-				if (!animator.animations.exists(prefix))
-					animator.registerByPrefix(prefix, prefix);
+		for (splitStr in str.split('')) {
+			switch (splitStr) {
+				case ' ':
+					xPos += 40;
+				case '\n':
+					xPos = 0;
+					yPos += maxHeight;
+				case char:
+					final prefix = KATCharacter.charPrefix(char);
+					if (!animator.animations.exists(prefix))
+						animator.registerByPrefix(prefix, prefix);
 
-				characters.push({
-					char: prefix,
-					frames: animator.animations.get(prefix),
-					frameIndex: 0
-				});
-				animator.play(prefix);
+					animator.play(prefix);
+					@:privateAccess
+					spr._render();
 
-				@:privateAccess
-				spr._render();
+					final uv = @:privateAccess spr._renderRect;
 
-				final uv = @:privateAccess spr._renderRect;
+					var charSprite:KATCharacter;
+					charSprite = new KATCharacter(tile.sub(uv.x, uv.y, uv.width, uv.height));
+					charSprite.x = xPos;
+					charSprite.y = yPos + maxHeight - charSprite.height;
+					charSprite.char = prefix;
+					charSprite.frames = animator.animations.get(prefix);
+					add(charSprite);
 
-				var elem:BatchElement = new BatchElement(tile.sub(uv.x, uv.y, uv.width, uv.height));
-                elem.x += -elem.t.width * .5 + CHARACTER_WIDTH * (0.5 + i);
-                elem.y = LINE_HEIGHT - elem.t.height;
-                add(elem);
+					characters.push(charSprite);
+
+					xPos += charSprite.width;
+					charCount++;
 			}
-
 		}
 	}
 }
 
-@:structInit
-class KATCharacter {
+class KATCharacter extends BatchElement {
 	public var char:String;
 	public var frames:IKClip;
-	public var frameIndex:Int;
+	public var frameIndex:Int = 0;
+
+	@:reference(@:privateAccess t.width)
+	public var width:Float;
+	@:reference(@:privateAccess t.height)
+	public var height:Float;
 
 	inline public static function charPrefix(char:String):String {
 		return switch (char) {

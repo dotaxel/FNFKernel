@@ -1,0 +1,30 @@
+{
+      "name": "Week 7",
+      "description": "TANKMAN FT. JOHNNYUTAH",
+      "asset": "ui/storymenu/levels/week7.png",
+      "props": {
+            "left": {
+                  "asset": "ui/storymenu/props/tankman",
+                  "offsets": {
+                        "x": 100,
+                        "y": 100
+                  }
+            },
+            "right": {
+                  "asset": "ui/storymenu/props/gf",
+                  "offsets": {
+                        "x": 200,
+                        "y": 80
+                  }
+            },
+            "middle": {
+                  "asset": "ui/storymenu/props/bf",
+                  "offsets": {
+                        "x": 150,
+                        "y": 80
+                  }
+            }
+      },
+      "songs": ["ugh", "guns", "stress"],
+      "background": "#F9CF51"
+}

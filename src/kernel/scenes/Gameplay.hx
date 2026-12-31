@@ -248,7 +248,7 @@ class Gameplay extends K3Scene {
 			healthIconRight.flipX = !healthIconRight.flipX;
 			addChildHUD2(healthIconRight);
 
-			final font = Assets.loadFont("vcr-mono");
+			final font = Assets.loadBitmapFont("vcr-mono");
 			font.resizeTo(16);
 
 			scoreText = new Text(font);
@@ -327,10 +327,11 @@ class Gameplay extends K3Scene {
 
 				audio.pause();
 				Kernel.instance.sceneman.pushSubscene2(new kernel.scenes.subscenes.GamePause());
-				
+
 				return;
 			}
 		}
+
 		if (paused)
 			throw '';
 
@@ -430,16 +431,16 @@ class Gameplay extends K3Scene {
 		super.sync(ctx);
 	}
 
-	override function kSceneSync(engine:Engine) {
+	override function kSyncPass(engine:Engine) {
 		// sync pass
 		{
 			gDebugGfx.visible = hDebugGfx.visible = gameContainer.visible = hud3Container.visible = true;
-			super.kSceneSync(engine);
+			super.kSyncPass(engine);
 			gDebugGfx.visible = hDebugGfx.visible = gameContainer.visible = hud3Container.visible = false;
 		}
 	}
 
-	override function kSceneRender(engine:Engine) {
+	override function kRenderPass(engine:Engine) {
 		// game render pass
 		{
 			camera = gameCamera;
@@ -447,7 +448,7 @@ class Gameplay extends K3Scene {
 			gameContainer.visible = true;
 			hud3Container.visible = false;
 
-			super.kSceneRender(engine);
+			super.kRenderPass(engine);
 		}
 		// clear depth buf
 		engine.clear(null, 1);
@@ -459,7 +460,7 @@ class Gameplay extends K3Scene {
 			gameContainer.visible = false;
 			hud3Container.visible = true;
 
-			super.kSceneRender(engine);
+			super.kRenderPass(engine);
 		}
 
 		// hud2 render pass
@@ -475,12 +476,12 @@ class Gameplay extends K3Scene {
 			gDebugGfx.visible = true;
 			hDebugGfx.visible = false;
 			camera = gameCamera;
-			super.kSceneRender(engine);
+			super.kRenderPass(engine);
 
 			gDebugGfx.visible = false;
 			hDebugGfx.visible = true;
 			camera = hud3Camera;
-			super.kSceneRender(engine);
+			super.kRenderPass(engine);
 		}
 	}
 

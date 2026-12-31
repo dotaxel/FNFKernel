@@ -1,0 +1,30 @@
+{
+      "name": "Week 2",
+      "description": "SPOOKY KIDS",
+      "asset": "ui/storymenu/levels/week2.png",
+      "props": {
+            "left": {
+                  "asset": "ui/storymenu/props/spooky",
+                  "offsets": {
+                        "x": 100,
+                        "y": 120
+                  }
+            },
+            "right": {
+                  "asset": "ui/storymenu/props/gf",
+                  "offsets": {
+                        "x": 200,
+                        "y": 80
+                  }
+            },
+            "middle": {
+                  "asset": "ui/storymenu/props/bf",
+                  "offsets": {
+                        "x": 150,
+                        "y": 80
+                  }
+            }
+      },
+      "songs": ["spookeez", "south", "monster"],
+      "background": "#F9CF51"
+}

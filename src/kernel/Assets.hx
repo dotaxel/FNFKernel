@@ -79,8 +79,22 @@ class Assets {
 		return resolveRes(pSounds(path), fcu);
 	}
 
-	static function loadFont(name:String):Font {
-		return new BitmapFont(rFonts('$name.fnt').entry).toFont();
+	static function loadBitmapFont(name:String, size:Int = 32):Font {
+		final font = new BitmapFont(rFonts('$name.fnt').entry).toFont();
+		font.resizeTo(size);
+		return font;
+	}
+
+	static function loadFont(name:String, size:Int = 32):Font {
+		var res = rFonts('$name.ttf');
+		if (res == null)
+			res = rFonts('$name.otf');
+		final font = freetype.heaps.FreeTypeFont.fromBytes(res.entry.getBytes(), size, {
+			chars: hxd.Charset.DEFAULT_CHARS,
+			kerning: true,
+		});
+
+		return font;
 	}
 
 	static function load3DModelTexture(lib:hxd.fmt.hmd.Library, name:String) {

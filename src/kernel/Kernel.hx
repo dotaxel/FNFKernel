@@ -1,6 +1,7 @@
 package kernel;
 
 // import haxe.ui.Toolkit;
+import kernel.scenes.Storymenu;
 import hl.Gc;
 import hxd.Event;
 import hxd.Res;
@@ -12,6 +13,7 @@ import h2d.Scene;
 import h3d.Engine;
 import bass.BASS;
 import polymod.Polymod;
+import kernel.game.Level;
 import kernel.game.Song;
 import kernel.game.Stage;
 import kernel.game.Character;
@@ -63,7 +65,8 @@ class Kernel extends App {
 		@:privateAccess window.window.setDarkMode(true);
 		#end
 
-		engine.backgroundColor = 0xFFa8a8a8;
+		// engine.backgroundColor = 0xff898989;
+		engine.backgroundColor = 0xff000000;
 
 		// setup shi
 		{
@@ -79,6 +82,7 @@ class Kernel extends App {
 			Character.initRegistry();
 			NoteSkin.initRegistry();
 			Song.initRegistry();
+			Level.initRegistry();
 
 			sceneman = new KSceneMan();
 		}
@@ -156,9 +160,13 @@ class Kernel extends App {
 		Character.registry.loadEntries();
 		NoteSkin.registry.loadEntries();
 		Song.registry.loadEntries();
+		Level.registry.loadEntries();
 
-		gameplay = new Gameplay("bopeebo");
-		sceneman.setScene3(gameplay);
+		// gameplay = new Gameplay("bopeebo");
+		// sceneman.setScene3(gameplay);
+
+		final story = new Storymenu();
+		sceneman.setScene2(story);
 
 		// final test = new AnimateTest();
 		// setScene(test);

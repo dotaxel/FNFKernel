@@ -1,0 +1,30 @@
+{
+      "name": "Week 6",
+      "description": "HATING SIMULATOR FT. MOAWLING",
+      "asset": "ui/storymenu/levels/week6.png",
+      "props": {
+            "left": {
+                  "asset": "ui/storymenu/props/senpai",
+                  "offsets": {
+                        "x": 60,
+                        "y": 100
+                  }
+            },
+            "right": {
+                  "asset": "ui/storymenu/props/gf",
+                  "offsets": {
+                        "x": 200,
+                        "y": 80
+                  }
+            },
+            "middle": {
+                  "asset": "ui/storymenu/props/bf",
+                  "offsets": {
+                        "x": 150,
+                        "y": 80
+                  }
+            }
+      },
+      "songs": ["senpai", "roses", "thorns"],
+      "background": "#F9CF51"
+}
